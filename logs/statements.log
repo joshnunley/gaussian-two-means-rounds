@@ -1,0 +1,254 @@
+def GaussianRounds.charge.{u_1} : {E : Type u_1} → [NormedAddCommGroup E] → ℕ → (ℕ → ℝ) → (ℕ → E) → ℝ :=
+fun {E} [NormedAddCommGroup E] n k x => ∑ i ∈ Finset.range n, k i * ‖x i‖ ^ 2
+def GaussianRounds.remTerm : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ :=
+fun c z J d τ => 2 * d * (τ - c * z) + z * J * (6 * c * z - 5 * τ)
+def GaussianRounds.forwardScale : ℝ → ℝ → ℝ :=
+fun d e => √(e / d)
+def GaussianRounds.delayed.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] → [InnerProductSpace ℝ E] → ℕ → (ℕ → ℝ) → (ℕ → E) → E :=
+fun {E} [NormedAddCommGroup E] [InnerProductSpace ℝ E] n d x =>
+  ∑ i ∈ Finset.range n, GaussianRounds.forwardScale (d i) (d (i + 1)) • x i
+GaussianRounds.priceSquare.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (x y : E) {k R : ℝ}
+  (h : k * R = 1) : k * ‖x‖ ^ 2 + R * ‖y‖ ^ 2 - 2 * inner ℝ x y = k * ‖x - R • y‖ ^ 2
+GaussianRounds.minCharge.{u_1} {E : Type u_1} [NormedAddCommGroup E] (n : ℕ) (k : ℕ → ℝ) (x : ℕ → E)
+  (h : ∀ (i : ℕ), k 0 ≤ k i) : k 0 * ∑ i ∈ Finset.range n, ‖x i‖ ^ 2 ≤ GaussianRounds.charge n k x
+GaussianRounds.duality.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (n : ℕ) (k R : ℕ → ℝ)
+  (x y : ℕ → E) (h : ∀ (i : ℕ), k i * R i = 1) :
+  GaussianRounds.charge n k x + GaussianRounds.charge n R y - 2 * ∑ i ∈ Finset.range n, inner ℝ (x i) (y i) =
+    GaussianRounds.charge n k fun i => x i - R i • y i
+GaussianRounds.dualBound.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (n : ℕ) (k R : ℕ → ℝ)
+  (x y : ℕ → E) (h : ∀ (i : ℕ), k i * R i = 1) (hm : ∀ (i : ℕ), k 0 ≤ k i) :
+  k 0 * ∑ i ∈ Finset.range n, ‖x i - R i • y i‖ ^ 2 + 2 * ∑ i ∈ Finset.range n, inner ℝ (x i) (y i) ≤
+    GaussianRounds.charge n k x + GaussianRounds.charge n R y
+GaussianRounds.remExpansion (c z J d τ : ℝ) :
+  τ * (2 * d - 5 * z * J) + 2 * c * z * (3 * z * J - d) = GaussianRounds.remTerm c z J d τ
+GaussianRounds.remLower {c z J d τ : ℝ} (hτ : τ ≤ c * z) (hd : d ≤ 3 * z * J) :
+  z * J * τ ≤ GaussianRounds.remTerm c z J d τ
+GaussianRounds.remNonneg {c z J d τ : ℝ} (hz : 0 ≤ z) (hJ : 0 ≤ J) (hp : 0 ≤ τ) (hτ : τ ≤ c * z) (hd : d ≤ 3 * z * J) :
+  0 ≤ GaussianRounds.remTerm c z J d τ
+GaussianRounds.slopeDrops {m c z J N d r : ℝ} (hm : 0 < m) (hz : 0 < z) (hJ : 0 ≤ J) (hN : 0 ≤ N) (hr : 0 ≤ r)
+  (hd : c * d ≤ 3 * z * J) : -2 * z * J + c * d - ((m + J) * (N + z) + z * (r + J + (m + J))) < 0
+GaussianRounds.centeredFlux (w c z J N φ k : ℝ) :
+  -w * (N + z) * z + w * (c * J - φ) + w * (φ - k) = w * (c * J - z * (N + z) - k)
+GaussianRounds.ratioBounds {w F c z : ℝ} (hw : 0 < w) (hF : 0 ≤ F) (hf : 0 ≤ w * c * z - F) : 0 ≤ F / w ∧ F / w ≤ c * z
+GaussianRounds.centeredCancellation (φ k D H P G : ℝ) :
+  D * φ + G + (φ - k) * (H + P - D) = (φ - k) * H + ((φ - k) * P + G) + k * D
+GaussianRounds.covarianceGain {D k C W k' : ℝ} (hk : 0 ≤ k) (hD : k ≤ D) (hC : 0 < C) (hW : 0 ≤ W)
+  (he : k' = C + W + k * D) : k ^ 2 < k'
+GaussianRounds.logSlope {M D : ℝ → ℝ} {x M₂ : ℝ} (hd : HasDerivAt M (D x) x) (hdd : HasDerivAt D M₂ x) (hp : 0 < M x) :
+  HasDerivAt (fun t => D t / (2 * M t)) ((M x * M₂ - D x ^ 2) / (2 * M x ^ 2)) x
+GaussianRounds.curvature {M D D₂ : ℝ} (hM : 0 < M) (h : (D / (2 * M)) ^ 2 < (M * D₂ - D ^ 2) / (2 * M ^ 2)) :
+  3 * D ^ 2 < 2 * M * D₂
+GaussianRounds.movingDeriv {M R : ℝ → ℝ} {x d m : ℝ} (h : HasDerivAt M d x) (hR : HasDerivAt R (-m) x) :
+  HasDerivAt (fun t => M t * R t ^ 2) (d * R x ^ 2 - 2 * m * M x * R x) x
+GaussianRounds.movingSecond {M D R : ℝ → ℝ} {x m e : ℝ} (h : HasDerivAt M (D x) x) (hd : HasDerivAt D e x)
+  (hR : HasDerivAt R (-m) x) :
+  HasDerivAt (fun t => D t * R t ^ 2 - 2 * m * M t * R t) (e * R x ^ 2 - 4 * m * D x * R x + 2 * m ^ 2 * M x) x
+GaussianRounds.criticalSlope {d M R m : ℝ} (hR : 0 < R) (hm : 0 < m) (hM : 0 < M) (h : d * R ^ 2 - 2 * m * M * R = 0) :
+  d * R = 2 * m * M ∧ 0 < d
+GaussianRounds.noFlatPeak {d e M R m : ℝ} (hM : 0 < M) (hR : 0 < R) (hd : d * R = 2 * m * M)
+  (hc : 3 * d ^ 2 < 2 * M * e) : 0 < e * R ^ 2 - 4 * m * d * R + 2 * m ^ 2 * M
+GaussianRounds.excludePeak {f D : ℝ → ℝ} {a b x e : ℝ} (hx : x ∈ Set.Ioo a b) (hf : ContinuousOn f (Set.Icc a b))
+  (hd : ∀ t ∈ Set.Ioo a b, HasDerivAt f (D t) t) (he : HasDerivAt D e x) (hp : 0 < e) : ¬IsMaxOn f (Set.Icc a b) x
+GaussianRounds.forcedPeak {f h d : ℝ → ℝ} {a b B : ℝ} (hab : a < b) (hf : ContinuousOn f (Set.Icc a b))
+  (hh : ContinuousOn h (Set.Icc a b)) (he : h a = h b) (hd : ∀ t ∈ Set.Ioo a b, HasDerivAt h (d t) t) (ha : f a ≤ B)
+  (hb : f b ≤ B) (hzero : ∀ t ∈ Set.Ioo a b, d t = 0 → f t = B) : ∃ x ∈ Set.Ioo a b, IsMaxOn f (Set.Icc a b) x
+GaussianRounds.excludeAffineGap {M D E R h : ℝ → ℝ} {a b B m : ℝ} (hab : a < b) (hm : 0 < m)
+  (hf : ContinuousOn (fun x => M x * R x ^ 2) (Set.Icc a b)) (hh : ContinuousOn h (Set.Icc a b)) (he : h a = h b)
+  (hd : ∀ x ∈ Set.Ioo a b, HasDerivAt h (M x - B / R x ^ 2) x) (ha : M a * R a ^ 2 ≤ B) (hb : M b * R b ^ 2 ≤ B)
+  (hp : ∀ x ∈ Set.Ioo a b, 0 < M x ∧ 0 < R x) (hM : ∀ x ∈ Set.Ioo a b, HasDerivAt M (D x) x)
+  (hD : ∀ x ∈ Set.Ioo a b, HasDerivAt D (E x) x) (hR : ∀ x ∈ Set.Ioo a b, HasDerivAt R (-m) x)
+  (hc : ∀ x ∈ Set.Ioo a b, 0 < D x → 3 * D x ^ 2 < 2 * M x * E x) : False
+GaussianRounds.strictCrossing {M F : ℝ → ℝ} {x e P W D : ℝ} (hp : 0 < M x) (hf : HasDerivAt M (F x) x)
+  (he : HasDerivAt F e x) (h : 0 ≤ F x) (hc : HasDerivAt (fun t => F t / (2 * M t)) (P + W + F x / (2 * M x) * D) x)
+  (hP : 0 < P) (hW : 0 ≤ W) (hD : F x / (2 * M x) ≤ D) : 3 * F x ^ 2 < 2 * M x * e
+GaussianRounds.crossingToContact {M F E R h P W D : ℝ → ℝ} {a b B m : ℝ} (hab : a < b) (hm : 0 < m)
+  (hf : ContinuousOn (fun x => M x * R x ^ 2) (Set.Icc a b)) (hh : ContinuousOn h (Set.Icc a b)) (he : h a = h b)
+  (hd : ∀ x ∈ Set.Ioo a b, HasDerivAt h (M x - B / R x ^ 2) x) (ha : M a * R a ^ 2 ≤ B) (hb : M b * R b ^ 2 ≤ B)
+  (hp : ∀ x ∈ Set.Ioo a b, 0 < M x ∧ 0 < R x) (hM : ∀ x ∈ Set.Ioo a b, HasDerivAt M (F x) x)
+  (hF : ∀ x ∈ Set.Ioo a b, HasDerivAt F (E x) x) (hR : ∀ x ∈ Set.Ioo a b, HasDerivAt R (-m) x)
+  (hc : ∀ x ∈ Set.Ioo a b, 0 < F x → HasDerivAt (fun t => F t / (2 * M t)) (P x + W x + F x / (2 * M x) * D x) x)
+  (hs : ∀ x ∈ Set.Ioo a b, 0 < F x → 0 < P x ∧ 0 ≤ W x ∧ F x / (2 * M x) ≤ D x) : False
+GaussianRounds.initialGap {M h : ℝ → ℝ} {a b B R : ℝ} (hab : a < b) (hr : 0 < R) (hs : StrictMonoOn M (Set.Icc a b))
+  (he : h a = h b) (hh : ContinuousOn h (Set.Icc a b)) (hd : ∀ x ∈ Set.Ioo a b, HasDerivAt h (M x - B / R ^ 2) x)
+  (hb : M b * R ^ 2 ≤ B) : False
+GaussianRounds.contactAt {R M u d : ℝ} (hR : 0 < R) (hd : d = M - u ^ 2 / R ^ 2) (hd' : d ≤ 0) : M * R ^ 2 ≤ u ^ 2
+GaussianRounds.predictionDensity {R M u : ℝ} (hR : 0 < R) (h : M * R ^ 2 = u ^ 2) : R * M = u ^ 2 / R
+GaussianRounds.priceDensity {R M u γ : ℝ} (hR : 0 < R) (h : M * R ^ 2 = u ^ 2) : γ * M = u ^ 2 * (γ / R ^ 2)
+GaussianRounds.terminalLower {j₀ j u R R₀ : ℝ} (hR : 0 < R) (hj : 0 ≤ j) (hc : j = j₀ - u ^ 2 * (1 / R - 1 / R₀)) :
+  u ^ 2 ≤ (j₀ + u ^ 2 / R₀) * R
+GaussianRounds.edgeIdentity {A j u c I : ℝ} (h : j = u ^ 2 * (1 / c - I)) (hA : A = j + u ^ 2 * I) : A = u ^ 2 / c
+GaussianRounds.initialPrice {A R u c : ℝ} (hp : 0 < A) (hr : 0 < R) (h : u / R = u ^ 2 * (1 / c - 1 / R))
+  (ha : A = u ^ 2 / c) : R = u * (1 + u) / A
+GaussianRounds.gapAtShift (x c : ℝ) (hc : 0 ≤ c) : |if x ≥ 0 then x + c else x - c| = |x| + c
+GaussianRounds.combinedResidual {A ε C B H v c T V D D₀ : ℝ} (a : 2 * A = B + c + 2 * v)
+  (dual : 2 * T = 2 * H + C + c + V - D) (budget : C ≤ B + ε) (res : D₀ ≤ D) :
+  D₀ + 2 * (v - H - V / 2) ≤ 2 * (A + ε / 2 - T)
+GaussianRounds.controlIdentity {v x y cost e t z : ℝ} (h : v = x - cost / 2 + e / 2) (hz : z = y + cost)
+  (ht : t = v - y - cost / 2) : t = x - z + e / 2
+GaussianRounds.wrongSignCost {s x δ : ℝ} (hs : s = 1 ∨ s = -1) (hw : s * x ≤ 0) (hx : δ ≤ |x|) : 2 * δ ≤ |x| - s * x
+GaussianRounds.weightedGap {C B U D T H A k E ε : ℝ} (h : 2 * (T - H) = C + U - D) (hb : C ≤ B + ε)
+  (ha : B + 2 * H + U ≤ 2 * A) (hd : k * E ≤ D) : k * E ≤ 2 * (A - T) + ε
+GaussianRounds.signMoments {m a : ℝ} (ha : 0 < a) (he : a ^ 2 = 1 - m ^ 2) :
+  (1 + m) / 2 * ((1 - m) / a) + (1 - m) / 2 * ((-1 - m) / a) = 0 ∧
+    (1 + m) / 2 * ((1 - m) / a) ^ 2 + (1 - m) / 2 * ((-1 - m) / a) ^ 2 = 1
+GaussianRounds.derivativeIdentity {a m B x Q D : ℝ} (ha : a ^ 2 = 1 - m ^ 2) :
+  -a ^ 2 * x + m * (B + Q - D) = -(x + m * D - m * (m * x + B + Q))
+GaussianRounds.reflectionProduct (p n m : ℝ) : p - n - m * (p + n) = 2 * (p * ((1 - m) / 2) - n * ((1 + m) / 2))
+GaussianRounds.strictDerivative {a m x V c : ℝ} (ha : 0 < a) (hu : a ≤ 1) (hm : 0 ≤ m) (hc : 0 ≤ c) (hl : c * m ≤ x)
+  (he : a ^ 3 * V = -x) : V ≤ -c * m
+GaussianRounds.uniformImbalance {m c Loss : ℝ} (hm : 0 ≤ m) (hu : m ≤ 1) (hc : 0 ≤ c)
+  (hl : c * min m (1 / 2) ^ 2 ≤ Loss) : c / 4 * m ^ 2 ≤ Loss
+GaussianRounds.signTransfer {a m Y P B K : ℝ} (ha : 0 < a) (score : (P - m * Y) / a = B) (hy : |Y| ≤ K) :
+  |a * B| ≤ |P| + |m| * K
+GaussianRounds.prefixCharge {k₀ kτ e I : ℝ} (h : I ≤ (kτ - k₀) * e) : k₀ * e + I ≤ kτ * e
+GaussianRounds.retainedCost {t U C D u ε : ℝ} (ht : t < 1) (pre : U ≤ (1 - t) * C)
+  (suffix : C ≤ u ^ 2 * (D / (1 - t)) + ε) : U ≤ u ^ 2 * D + (1 - t) * ε
+GaussianRounds.deletionGap {A u F I C ε P T : ℝ} (budget : C ≤ u ^ 2 * (F - I) + ε) (sign : 2 * T ≤ C + P)
+  (price : u ^ 2 * F + P ≤ 2 * A) : T ≤ A - u ^ 2 / 2 * I + ε / 2
+GaussianRounds.excludeLargeProjection {A u k e r τ I ε T : ℝ} (hk : 0 < k) (he : 0 < e) (ht : τ = r ^ 2)
+  (hi : τ * k ≤ I) (gap : T ≤ A - u ^ 2 / 2 * I + ε / 2) (near : A - ε ≤ T) (small : 3 * ε < u ^ 2 * (e ^ 2 * k)) :
+  r < e
+GaussianRounds.rowMass {r K b e : ℝ} (hk : 0 ≤ K) (he : r ≤ e) (hb : |b| ≤ K * r) : b ^ 2 ≤ K ^ 2 * e ^ 2
+GaussianRounds.tailCount (n : ℕ) (I : Finset ℕ) (x : ℕ → ℝ) (T K : ℝ) (h : ∀ i ∈ I, T ≤ x i ^ 2)
+  (hb : ∑ i ∈ I, x i ^ 2 ≤ ↑n * K) : ↑I.card * T ≤ ↑n * K
+GaussianRounds.assignedRow.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (x c : E) :
+  ‖x‖ ^ 2 - ‖x - c‖ ^ 2 = 2 * inner ℝ c x - ‖c‖ ^ 2
+GaussianRounds.predictionError.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (c b q : E) (t : ℝ)
+  (hq : ‖q‖ = 1) :
+  ‖c - b - t • q‖ ^ 2 = ‖c‖ ^ 2 - 2 * inner ℝ c b + ‖b‖ ^ 2 - 2 * t * (inner ℝ c q - inner ℝ b q) + t ^ 2
+GaussianRounds.affineCenter.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (b q : E) (t : ℝ)
+  (hq : ‖q‖ = 1) : inner ℝ (b + t • q) q = inner ℝ b q + t
+GaussianRounds.assignedIdentity.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (cp cm b q : E)
+  (p w tp tm h : ℝ) (hq : ‖q‖ = 1) (hw : p + w = 1) (hz : p * tp + w * tm = 0) (ht : p * tp ^ 2 + w * tm ^ 2 = 1) :
+  ‖b‖ ^ 2 + h ^ 2 - (p * ‖cp - b - (tp * h) • q‖ ^ 2 + w * ‖cm - b - (tm * h) • q‖ ^ 2) =
+    p * (2 * inner ℝ cp b - ‖cp‖ ^ 2) + w * (2 * inner ℝ cm b - ‖cm‖ ^ 2) +
+      2 * h * (p * tp * inner ℝ cp q + w * tm * inner ℝ cm q)
+GaussianRounds.penaltyBound {p w d e G b h : ℝ} (hp : 0 < p) (hw : 0 ≤ w)
+  (hG : G = b + h ^ 2 - (p * d ^ 2 + w * e ^ 2)) : d ^ 2 ≤ (b + h ^ 2 - G) / p
+GaussianRounds.testExcess (A m u d : ℝ) : d + u ^ 2 + A ^ 2 - 2 * A * m - (d - m ^ 2) = u ^ 2 + (A - m) ^ 2
+GaussianRounds.groupTerms.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (cp cm b v q : E)
+  {p w t s h r : ℝ} (hq : ‖q‖ = 1) (hd : cp - cm = r • q) (hp : p * t = -(w * s)) (hv : inner ℝ q v = p * t * h) :
+  2 * inner ℝ cp (p • b + v) - p * ‖cp‖ ^ 2 + (2 * inner ℝ cm (w • b - v) - w * ‖cm‖ ^ 2) =
+    p * (2 * inner ℝ cp b - ‖cp‖ ^ 2) + w * (2 * inner ℝ cm b - ‖cm‖ ^ 2) +
+      2 * h * (p * t * inner ℝ cp q + w * s * inner ℝ cm q)
+GaussianRounds.assignmentGain.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (cp cm b v q : E)
+  {m a h r : ℝ} (hq : ‖q‖ = 1) (ha : 0 < a) (hs : a ^ 2 = 1 - m ^ 2) (hd : cp - cm = r • q)
+  (hv : inner ℝ q v = a * h / 2) :
+  have p := (1 + m) / 2;
+  have w := (1 - m) / 2;
+  have t := (1 - m) / a;
+  have s := (-1 - m) / a;
+  2 * inner ℝ cp (p • b + v) - p * ‖cp‖ ^ 2 + (2 * inner ℝ cm (w • b - v) - w * ‖cm‖ ^ 2) =
+    ‖b‖ ^ 2 + h ^ 2 - (p * ‖cp - b - (t * h) • q‖ ^ 2 + w * ‖cm - b - (s * h) • q‖ ^ 2)
+GaussianRounds.binaryFlip.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (y x : E) (s : ℝ)
+  (hs : s ^ 2 = 1) (h : ‖y - (2 * s) • x‖ ≤ ‖y‖) : ‖x‖ ^ 2 ≤ s * inner ℝ y x
+GaussianRounds.movedNorm.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (q x : E) (s N a h : ℝ)
+  (hq : ‖q‖ = 1) (hs : s ^ 2 = 1) :
+  ‖(N * a * h) • q - (2 * s) • x‖ ^ 2 = N ^ 2 * a ^ 2 * h ^ 2 - 4 * s * N * a * h * inner ℝ q x + 4 * ‖x‖ ^ 2
+GaussianRounds.movedMargin.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (q x : E) {s N a h m : ℝ}
+  (hq : ‖q‖ = 1) (hs : s ^ 2 = 1) (ha : a ^ 2 = 1 - m ^ 2)
+  (hopt : ‖(N * a * h) • q - (2 * s) • x‖ ^ 2 ≤ (N ^ 2 - (N * m - 2 * s) ^ 2) * h ^ 2) :
+  ‖x‖ ^ 2 + h ^ 2 ≤ s * N * h * (a * inner ℝ q x + m * h)
+GaussianRounds.marginNormalize {s N h a m y L : ℝ} (hN : 0 < N) (hh : 0 < h) (ha : 0 < a)
+  (hopt : L ≤ s * N * h * (a * y + m * h)) : L / (N * a * h) ≤ s * (y + m * h / a)
+GaussianRounds.tailSummation (n : ℕ) (k g : ℕ → ℝ) (hk : Monotone k) (hg : ∀ i ≤ n, 0 ≤ g i) :
+  k 0 * g 0 - k n * g n ≤ ∑ i ∈ Finset.range n, k i * (g i - g (i + 1))
+GaussianRounds.weightedTails (n : ℕ) (k p P Q : ℕ → ℝ) (hk : Monotone k) (hp : ∀ i < n, P i - P (i + 1) = p i)
+  (hq : ∀ i ≤ n, P i ≤ Q i) (hz : Q n = P n) :
+  ∑ i ∈ Finset.range n, k i * p i + k 0 * (Q 0 - P 0) ≤ ∑ i ∈ Finset.range n, k i * (Q i - Q (i + 1))
+GaussianRounds.strengthenedGrid (n : ℕ) (k p P t : ℕ → ℝ) (u : ℝ) (hk : Monotone k) (hk₀ : 0 ≤ k 0)
+  (hp : ∀ i < n, P i - P (i + 1) = p i) (hend : P n = 0) (ht : t n = 1) (hq : ∀ i ≤ n, P i ≤ u ^ 2 * (1 - t i))
+  (h0 : t 0 = 0) (hd : P 0 ≤ u ^ 2 * (1 - t 1)) :
+  ∑ i ∈ Finset.range n, k i * p i + k 0 * u ^ 2 * t 1 ≤ u ^ 2 * ∑ i ∈ Finset.range n, k i * (t (i + 1) - t i)
+GaussianRounds.finalKnown {p u t : ℝ} (ht : t = 1) (hp : 0 ≤ p) (h : p ≤ u ^ 2 * (1 - t)) : p = 0
+GaussianRounds.twoLosses.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (n : ℕ) (U T : ℕ → E)
+  (k R : ℕ → ℝ) (A u B I D W Z e : ℝ) (hk : Monotone k) (hp : 0 ≤ k 0) (hr : ∀ (i : ℕ), k i * R i = 1)
+  (hu : GaussianRounds.charge (n + 1) k U ≤ u ^ 2 * D) (ht : GaussianRounds.charge (n + 1) R T + e = W)
+  (ha : 2 * B + u ^ 2 * I + W + 2 * Z ≤ 2 * A) :
+  u ^ 2 * (I - D) + e + 2 * Z ≤ 2 * (A - (B + ∑ i ∈ Finset.range (n + 1), inner ℝ (U i) (T i)))
+GaussianRounds.initialCorrection (g z a : ℝ) : (g - z ^ 2) / a ^ 2 = g / a ^ 2 - (z / a) ^ 2
+GaussianRounds.standardizedChange (g h z a : ℝ) : (g - z ^ 2) / a ^ 2 - (h - z ^ 2) / a ^ 2 = (g - h) / a ^ 2
+GaussianRounds.relaxSign {z a e : ℝ} (ha : 0 < a) (he : 0 ≤ e) (hz : a ^ 2 = 1 - z ^ 2) : e ≤ e / a ^ 2
+GaussianRounds.twoHalves {A T X Y u q e : ℝ} (h : X + Y ≤ 2 * (A - T)) (hx : u ^ 2 / 2 * q - e ≤ X)
+  (hy : u ^ 2 / 2 * q - e ≤ Y) : u ^ 2 / 2 * q - e ≤ A - T
+GaussianRounds.massDiff.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (x y : E) :
+  |‖x‖ ^ 2 - ‖y‖ ^ 2| ≤ ‖x - y‖ * ‖x + y‖
+GaussianRounds.massVariation.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (n : ℕ) (x y : ℕ → E)
+  {e : ℝ} (he : 0 ≤ e) (hx : ∑ i ∈ Finset.range n, ‖x i‖ ^ 2 = 1) (hy : ∑ i ∈ Finset.range n, ‖y i‖ ^ 2 = 1)
+  (hd : ∑ i ∈ Finset.range n, ‖x i - y i‖ ^ 2 ≤ e ^ 2) : ∑ i ∈ Finset.range n, |‖x i‖ ^ 2 - ‖y i‖ ^ 2| ≤ 2 * e
+GaussianRounds.trimmedError (I : Finset ℕ) (g f : ℕ → ℝ) (D e : ℝ) (h : ∀ i ∈ I, |f i| ≤ D) (hD : 0 ≤ D)
+  (he : ∑ i ∈ I, |g i| ≤ e) : |∑ i ∈ I, f i * g i| ≤ D * e
+GaussianRounds.longMass (I : Finset ℕ) (d : ℕ → ℝ) {L m C : ℝ} (hl : 0 < L) (hm : 0 < m) (hd : ∀ i ∈ I, L / m ≤ d i)
+  (hs : ∑ i ∈ I, d i ^ 2 ≤ C / m) : ∑ i ∈ I, d i ≤ C / L
+GaussianRounds.keptSquares (I : Finset ℕ) (d k : ℕ → ℝ) (m : ℕ) (hc : I.card ≤ m + 1) (hk : ∀ i ∈ I, 0 ≤ k i) :
+  (∑ i ∈ I, √(k i) * d i) ^ 2 ≤ (↑m + 1) * ∑ i ∈ I, k i * d i ^ 2
+GaussianRounds.localError (I : Finset ℕ) (d g : ℕ → ℝ) (B V : ℝ) (hg : ∀ i ∈ I, 0 ≤ g i) (hd : ∀ i ∈ I, |d i| ≤ B)
+  (ht : ∑ i ∈ I, g i ≤ V) : ∑ i ∈ I, d i ^ 2 * g i ≤ B ^ 2 * V
+GaussianRounds.risingArea (a b g : ℝ) : ∫ (t : ℝ) in a..b, g * (t - a) = g / 2 * (b - a) ^ 2
+GaussianRounds.fallingArea (a b g : ℝ) : ∫ (t : ℝ) in a..b, g * (b - t) = g / 2 * (b - a) ^ 2
+GaussianRounds.pairedAreas (a b u k M γ : ℝ) (he : γ * M = u ^ 2 * k) :
+  (∫ (t : ℝ) in a..b, u ^ 2 * k * (t - a)) + ∫ (t : ℝ) in a..b, γ * M * (b - t) = u ^ 2 * k * (b - a) ^ 2
+GaussianRounds.risingBound {f : ℝ → ℝ} {a b g : ℝ} (hab : a ≤ b) (hi : IntervalIntegrable f MeasureTheory.volume a b)
+  (hl : ∀ t ∈ Set.Icc a b, g * (t - a) ≤ f t) : g / 2 * (b - a) ^ 2 ≤ ∫ (t : ℝ) in a..b, f t
+GaussianRounds.gridCharge.{u_1} {E : Type u_1} [NormedAddCommGroup E] (n : ℕ) (k P t : ℕ → ℝ) (U : ℕ → E) (u : ℝ)
+  (hk : Monotone k) (hk₀ : 0 ≤ k 0) (ht₁ : 0 ≤ t 1) (hp : ∀ i < n, P i - P (i + 1) = ‖U i‖ ^ 2) (hend : P n = 0)
+  (ht : t n = 1) (hq : ∀ i ≤ n, P i ≤ u ^ 2 * (1 - t i)) (h0 : t 0 = 0) (hd : P 0 ≤ u ^ 2 * (1 - t 1)) (hz : U n = 0) :
+  GaussianRounds.charge (n + 1) k U ≤ u ^ 2 * ∑ i ∈ Finset.range n, k i * (t (i + 1) - t i)
+GaussianRounds.converseGrid.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (n : ℕ) (U T : ℕ → E)
+  (k R P t : ℕ → ℝ) (A u B I W Z e : ℝ) (hk : Monotone k) (hk₀ : 0 ≤ k 0) (ht₁ : 0 ≤ t 1)
+  (hp : ∀ i < n, P i - P (i + 1) = ‖U i‖ ^ 2) (hend : P n = 0) (ht : t n = 1) (hq : ∀ i ≤ n, P i ≤ u ^ 2 * (1 - t i))
+  (h0 : t 0 = 0) (hd : P 0 ≤ u ^ 2 * (1 - t 1)) (hz : U n = 0) (hr : ∀ (i : ℕ), k i * R i = 1)
+  (hw : GaussianRounds.charge (n + 1) R T + e = W) (ha : 2 * B + u ^ 2 * I + W + 2 * Z ≤ 2 * A) :
+  u ^ 2 * (I - ∑ i ∈ Finset.range n, k i * (t (i + 1) - t i)) + e + 2 * Z ≤
+    2 * (A - (B + ∑ i ∈ Finset.range (n + 1), inner ℝ (U i) (T i)))
+GaussianRounds.coarseCoefficient (I : Finset ℕ) (d k : ℕ → ℝ) (m : ℕ) (u A S X Y e : ℝ) (hc : I.card ≤ m + 1)
+  (hk : ∀ i ∈ I, 0 ≤ k i) (h : X + Y ≤ 2 * (A - S)) (hx : u ^ 2 / 2 * ∑ i ∈ I, k i * d i ^ 2 - e ≤ X)
+  (hy : u ^ 2 / 2 * ∑ i ∈ I, k i * d i ^ 2 - e ≤ Y) : u ^ 2 / 2 * (∑ i ∈ I, √(k i) * d i) ^ 2 ≤ (↑m + 1) * (A - S + e)
+GaussianRounds.shiftedMass.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (x : E) {d e u : ℝ}
+  (hd : 0 < d) (he : 0 ≤ e) (hx : ‖x‖ ^ 2 = u ^ 2 * d) : ‖GaussianRounds.forwardScale d e • x‖ ^ 2 = u ^ 2 * e
+GaussianRounds.geometricStep {d e : ℝ} (hd : 0 < d) (he : 0 ≤ e) : GaussianRounds.forwardScale d e * d = √d * √e
+GaussianRounds.stepCovariance.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (x S : E)
+  {d e u k : ℝ} (hd : 0 < d) (he : 0 ≤ e) (hx : inner ℝ S x = u ^ 2 * d * k) :
+  inner ℝ S (GaussianRounds.forwardScale d e • x) = u ^ 2 * k * (√d * √e)
+GaussianRounds.partialNorm.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (x : ℕ → E) (n : ℕ)
+  (h : ∀ (i j : ℕ), i < j → inner ℝ (x i) (x j) = 0) : ‖∑ i ∈ Finset.range n, x i‖ ^ 2 = ∑ i ∈ Finset.range n, ‖x i‖ ^ 2
+GaussianRounds.suffixCost.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (x : ℕ → E) (n : ℕ)
+  (t : ℕ → ℝ) (u : ℝ) (h : ∀ (i j : ℕ), i < j → inner ℝ (x i) (x j) = 0)
+  (hm : ∀ i < n, ‖x i‖ ^ 2 = u ^ 2 * (t (i + 1) - t i)) (ht : t n = 1) :
+  ‖∑ i ∈ Finset.range n, x i‖ ^ 2 = u ^ 2 * (1 - t 0)
+GaussianRounds.splitStep {d e : ℝ} (hd : 0 ≤ d) (he : 0 ≤ e) : d - √d * √e = (d - e + (√d - √e) ^ 2) / 2
+GaussianRounds.scheduleCost (n : ℕ) (d k : ℕ → ℝ) (u : ℝ) (hd : ∀ (i : ℕ), 0 ≤ d i) :
+  u ^ 2 * ∑ i ∈ Finset.range n, k i * (d i - √(d i) * √(d (i + 1))) =
+    u ^ 2 / 2 * ∑ i ∈ Finset.range n, k i * (d i - d (i + 1)) +
+      u ^ 2 / 2 * ∑ i ∈ Finset.range n, k i * (√(d i) - √(d (i + 1))) ^ 2
+GaussianRounds.adjacentNorms.{u_1} {E : Type u_1} [NormedAddCommGroup E] (x y : E) {d e : ℝ} (hx : d = ‖x‖ ^ 2)
+  (hy : e = ‖y‖ ^ 2) : |√d - √e| ≤ ‖x - y‖
+GaussianRounds.taperBound (n : ℕ) (d k : ℕ → ℝ) (K C : ℝ) (hn : 0 < ↑n) (hk : ∀ i < n, k i ≤ K) (hK : 0 ≤ K)
+  (ht : ∀ i < n, (√(d i) - √(d (i + 1))) ^ 2 ≤ C / ↑n ^ 3) :
+  ∑ i ∈ Finset.range n, k i * (√(d i) - √(d (i + 1))) ^ 2 ≤ K * C / ↑n ^ 2
+GaussianRounds.densityBound (f g : ℝ) (hf : 0 < f) (c : ℝ) : 2 * c * g - c ^ 2 * f ≤ g ^ 2 / f
+GaussianRounds.delayedInner.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (n : ℕ) (d k : ℕ → ℝ)
+  (x : ℕ → E) (S : E) (u : ℝ) (hd : ∀ i < n, 0 < d i) (he : ∀ (i : ℕ), 0 ≤ d i)
+  (hx : ∀ i < n, inner ℝ S (x i) = u ^ 2 * d i * k i) :
+  inner ℝ S (GaussianRounds.delayed n d x) = u ^ 2 * ∑ i ∈ Finset.range n, k i * (√(d i) * √(d (i + 1)))
+GaussianRounds.signedLoss.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (n : ℕ) (d k : ℕ → ℝ)
+  (x : ℕ → E) (S : E) (u A B : ℝ) (hd : ∀ i < n, 0 < d i) (he : ∀ (i : ℕ), 0 ≤ d i)
+  (hx : ∀ i < n, inner ℝ S (x i) = u ^ 2 * d i * k i) (ha : A = B + u ^ 2 * ∑ i ∈ Finset.range n, k i * d i) :
+  A - (B + inner ℝ S (GaussianRounds.delayed n d x)) =
+    u ^ 2 / 2 * ∑ i ∈ Finset.range n, k i * (d i - d (i + 1)) +
+      u ^ 2 / 2 * ∑ i ∈ Finset.range n, k i * (√(d i) - √(d (i + 1))) ^ 2
+GaussianRounds.delayedBudget.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (n : ℕ) (d t : ℕ → ℝ)
+  (x : ℕ → E) (u : ℝ) (hd : ∀ i < n, 0 < d i) (he : ∀ (i : ℕ), 0 ≤ d i) (hl : ∀ i < n, d (i + 1) = t (i + 1) - t i)
+  (ht : t n = 1) (hh : ∀ (i j : ℕ), i < j → inner ℝ (x i) (x j) = 0) (hx : ∀ i < n, ‖x i‖ ^ 2 = u ^ 2 * d i) :
+  ‖GaussianRounds.delayed n d x‖ ^ 2 = u ^ 2 * (1 - t 0)
+GaussianRounds.lengthRatio : Filter.Tendsto (fun n => ↑n / (↑n + 1)) Filter.atTop (nhds 1)
+GaussianRounds.oneMore {f : ℕ → ℝ} {C : ℝ} (h : Filter.Tendsto (fun n => ↑n * f n) Filter.atTop (nhds C))
+  (hz : Filter.Tendsto f Filter.atTop (nhds 0)) : Filter.Tendsto (fun n => (↑n + 1) * f n) Filter.atTop (nhds C)
+GaussianRounds.gainLimit {H : ℕ → ℝ} {A C u : ℝ} (h : Filter.Tendsto H Filter.atTop (nhds A))
+  (hd : Filter.Tendsto (fun n => ↑n * (A - H n)) Filter.atTop (nhds C)) :
+  Filter.Tendsto (fun n => ↑n * (u ^ 2 + A ^ 2 - (u ^ 2 + H n ^ 2))) Filter.atTop (nhds (2 * A * C))
+GaussianRounds.explicitCenters {G Q : ℕ → ℝ} {V C : ℝ}
+  (h : Filter.Tendsto (fun n => ↑n * (V - G n)) Filter.atTop (nhds C)) (hz : Filter.Tendsto G Filter.atTop (nhds V))
+  (hn : ∀ (n : ℕ), G n ≤ Q (n + 1)) (hu : ∀ (n : ℕ), Q (n + 1) ≤ G (n + 1)) :
+  Filter.Tendsto (fun n => (↑n + 1) * (V - Q (n + 1))) Filter.atTop (nhds C)

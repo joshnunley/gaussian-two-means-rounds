@@ -1,0 +1,163 @@
+MODULE RoundBase 5
+CHECK RoundBase other GaussianRounds.charge | propext Classical.choice Quot.sound
+CHECK RoundBase proof GaussianRounds.duality | propext Classical.choice Quot.sound
+CHECK RoundBase proof GaussianRounds.minCharge | propext Classical.choice Quot.sound
+CHECK RoundBase proof GaussianRounds.priceSquare | propext Classical.choice Quot.sound
+CHECK RoundBase proof GaussianRounds.dualBound | propext Classical.choice Quot.sound
+MODULE RoundSlope 11
+CHECK RoundSlope proof GaussianRounds.remTerm._proof_2 | propext
+CHECK RoundSlope proof GaussianRounds.remTerm._proof_3 | propext
+CHECK RoundSlope proof GaussianRounds.remTerm._proof_1 | propext
+CHECK RoundSlope proof GaussianRounds.remLower | propext Classical.choice Quot.sound
+CHECK RoundSlope proof GaussianRounds.centeredCancellation | propext Classical.choice Quot.sound
+CHECK RoundSlope other GaussianRounds.remTerm | propext Classical.choice Quot.sound
+CHECK RoundSlope proof GaussianRounds.remExpansion | propext Classical.choice Quot.sound
+CHECK RoundSlope proof GaussianRounds.slopeDrops | propext Classical.choice Quot.sound
+CHECK RoundSlope proof GaussianRounds.centeredFlux | propext Classical.choice Quot.sound
+CHECK RoundSlope proof GaussianRounds.ratioBounds | propext Classical.choice Quot.sound
+CHECK RoundSlope proof GaussianRounds.remNonneg | propext Classical.choice Quot.sound
+MODULE RoundCurvature 14
+CHECK RoundCurvature proof GaussianRounds.movingSecond | propext Classical.choice Quot.sound
+CHECK RoundCurvature proof GaussianRounds.logSlope | propext Classical.choice Quot.sound
+CHECK RoundCurvature proof GaussianRounds.noFlatPeak | propext Classical.choice Quot.sound
+CHECK RoundCurvature proof GaussianRounds.logSlope._simp_1_6 | propext Classical.choice Quot.sound
+CHECK RoundCurvature proof GaussianRounds.logSlope._simp_1_2 | propext
+CHECK RoundCurvature proof GaussianRounds.logSlope._simp_1_7 | propext
+CHECK RoundCurvature proof GaussianRounds.logSlope._simp_1_4 | propext
+CHECK RoundCurvature proof GaussianRounds.covarianceGain | propext Classical.choice Quot.sound
+CHECK RoundCurvature proof GaussianRounds.logSlope._simp_1_1 | propext
+CHECK RoundCurvature proof GaussianRounds.logSlope._simp_1_5 | propext
+CHECK RoundCurvature proof GaussianRounds.logSlope._simp_1_3 | propext
+CHECK RoundCurvature proof GaussianRounds.curvature | propext Classical.choice Quot.sound
+CHECK RoundCurvature proof GaussianRounds.criticalSlope | propext Classical.choice Quot.sound
+CHECK RoundCurvature proof GaussianRounds.movingDeriv | propext Classical.choice Quot.sound
+MODULE RoundGap 3
+CHECK RoundGap proof GaussianRounds.forcedPeak | propext Classical.choice Quot.sound
+CHECK RoundGap proof GaussianRounds.excludePeak | propext Classical.choice Quot.sound
+CHECK RoundGap proof GaussianRounds.excludeAffineGap | propext Classical.choice Quot.sound
+MODULE RoundCrossing 3
+CHECK RoundCrossing proof GaussianRounds.initialGap | propext Classical.choice Quot.sound
+CHECK RoundCrossing proof GaussianRounds.crossingToContact | propext Classical.choice Quot.sound
+CHECK RoundCrossing proof GaussianRounds.strictCrossing | propext Classical.choice Quot.sound
+MODULE RoundContact 14
+CHECK RoundContact proof GaussianRounds.predictionDensity | propext Classical.choice Quot.sound
+CHECK RoundContact proof GaussianRounds.edgeIdentity | propext Classical.choice Quot.sound
+CHECK RoundContact proof GaussianRounds.priceDensity | propext Classical.choice Quot.sound
+CHECK RoundContact proof GaussianRounds.priceDensity._simp_1_7 | propext
+CHECK RoundContact proof GaussianRounds.priceDensity._simp_1_2 | propext
+CHECK RoundContact proof GaussianRounds.priceDensity._simp_1_4 | propext
+CHECK RoundContact proof GaussianRounds.priceDensity._simp_1_6 | propext Classical.choice Quot.sound
+CHECK RoundContact proof GaussianRounds.terminalLower | propext Classical.choice Quot.sound
+CHECK RoundContact proof GaussianRounds.priceDensity._simp_1_1 | propext
+CHECK RoundContact proof GaussianRounds.initialPrice | propext Classical.choice Quot.sound
+CHECK RoundContact proof GaussianRounds.contactAt | propext Classical.choice Quot.sound
+CHECK RoundContact proof GaussianRounds.priceDensity._simp_1_5 | propext
+CHECK RoundContact proof GaussianRounds.gapAtShift | propext Classical.choice Quot.sound
+CHECK RoundContact proof GaussianRounds.priceDensity._simp_1_3 | propext
+MODULE RoundVerification 4
+CHECK RoundVerification proof GaussianRounds.controlIdentity | propext Classical.choice Quot.sound
+CHECK RoundVerification proof GaussianRounds.combinedResidual | propext Classical.choice Quot.sound
+CHECK RoundVerification proof GaussianRounds.wrongSignCost | propext Classical.choice Quot.sound
+CHECK RoundVerification proof GaussianRounds.weightedGap | propext Classical.choice Quot.sound
+MODULE RoundBalance 6
+CHECK RoundBalance proof GaussianRounds.reflectionProduct | propext Classical.choice Quot.sound
+CHECK RoundBalance proof GaussianRounds.signMoments | propext Classical.choice Quot.sound
+CHECK RoundBalance proof GaussianRounds.signTransfer | propext Classical.choice Quot.sound
+CHECK RoundBalance proof GaussianRounds.strictDerivative | propext Classical.choice Quot.sound
+CHECK RoundBalance proof GaussianRounds.derivativeIdentity | propext Classical.choice Quot.sound
+CHECK RoundBalance proof GaussianRounds.uniformImbalance | propext Classical.choice Quot.sound
+MODULE RoundDeletion 13
+CHECK RoundDeletion proof GaussianRounds.excludeLargeProjection | propext Classical.choice Quot.sound
+CHECK RoundDeletion proof GaussianRounds.retainedCost._simp_1_6 | propext Classical.choice Quot.sound
+CHECK RoundDeletion proof GaussianRounds.retainedCost._simp_1_7 | propext
+CHECK RoundDeletion proof GaussianRounds.retainedCost._simp_1_4 | propext
+CHECK RoundDeletion proof GaussianRounds.retainedCost._simp_1_2 | propext
+CHECK RoundDeletion proof GaussianRounds.prefixCharge | propext Classical.choice Quot.sound
+CHECK RoundDeletion proof GaussianRounds.tailCount | propext Classical.choice Quot.sound
+CHECK RoundDeletion proof GaussianRounds.retainedCost._simp_1_5 | propext
+CHECK RoundDeletion proof GaussianRounds.retainedCost | propext Classical.choice Quot.sound
+CHECK RoundDeletion proof GaussianRounds.retainedCost._simp_1_1 | propext
+CHECK RoundDeletion proof GaussianRounds.deletionGap | propext Classical.choice Quot.sound
+CHECK RoundDeletion proof GaussianRounds.rowMass | propext Classical.choice Quot.sound
+CHECK RoundDeletion proof GaussianRounds.retainedCost._simp_1_3 | propext
+MODULE RoundCenters 6
+CHECK RoundCenters proof GaussianRounds.assignedIdentity | propext Classical.choice Quot.sound
+CHECK RoundCenters proof GaussianRounds.testExcess | propext Classical.choice Quot.sound
+CHECK RoundCenters proof GaussianRounds.penaltyBound | propext Classical.choice Quot.sound
+CHECK RoundCenters proof GaussianRounds.affineCenter | propext Classical.choice Quot.sound
+CHECK RoundCenters proof GaussianRounds.assignedRow | propext Classical.choice Quot.sound
+CHECK RoundCenters proof GaussianRounds.predictionError | propext Classical.choice Quot.sound
+MODULE RoundAssigned 2
+CHECK RoundAssigned proof GaussianRounds.groupTerms | propext Classical.choice Quot.sound
+CHECK RoundAssigned proof GaussianRounds.assignmentGain | propext Classical.choice Quot.sound
+MODULE RoundFlip 4
+CHECK RoundFlip proof GaussianRounds.binaryFlip | propext Classical.choice Quot.sound
+CHECK RoundFlip proof GaussianRounds.movedMargin | propext Classical.choice Quot.sound
+CHECK RoundFlip proof GaussianRounds.marginNormalize | propext Classical.choice Quot.sound
+CHECK RoundFlip proof GaussianRounds.movedNorm | propext Classical.choice Quot.sound
+MODULE RoundTail 4
+CHECK RoundTail proof GaussianRounds.strengthenedGrid | propext Classical.choice Quot.sound
+CHECK RoundTail proof GaussianRounds.finalKnown | propext Classical.choice Quot.sound
+CHECK RoundTail proof GaussianRounds.tailSummation | propext Classical.choice Quot.sound
+CHECK RoundTail proof GaussianRounds.weightedTails | propext Classical.choice Quot.sound
+MODULE RoundLoss 5
+CHECK RoundLoss proof GaussianRounds.relaxSign | propext Classical.choice Quot.sound
+CHECK RoundLoss proof GaussianRounds.standardizedChange | propext Classical.choice Quot.sound
+CHECK RoundLoss proof GaussianRounds.twoHalves | propext Classical.choice Quot.sound
+CHECK RoundLoss proof GaussianRounds.twoLosses | propext Classical.choice Quot.sound
+CHECK RoundLoss proof GaussianRounds.initialCorrection | propext Classical.choice Quot.sound
+MODULE RoundVariation 3
+CHECK RoundVariation proof GaussianRounds.trimmedError | propext Classical.choice Quot.sound
+CHECK RoundVariation proof GaussianRounds.massDiff | propext Classical.choice Quot.sound
+CHECK RoundVariation proof GaussianRounds.massVariation | propext Classical.choice Quot.sound
+MODULE RoundTrim 3
+CHECK RoundTrim proof GaussianRounds.keptSquares | propext Classical.choice Quot.sound
+CHECK RoundTrim proof GaussianRounds.longMass | propext Classical.choice Quot.sound
+CHECK RoundTrim proof GaussianRounds.localError | propext Classical.choice Quot.sound
+MODULE RoundTriangle 4
+CHECK RoundTriangle proof GaussianRounds.fallingArea | propext Classical.choice Quot.sound
+CHECK RoundTriangle proof GaussianRounds.risingBound | propext Classical.choice Quot.sound
+CHECK RoundTriangle proof GaussianRounds.pairedAreas | propext Classical.choice Quot.sound
+CHECK RoundTriangle proof GaussianRounds.risingArea | propext Classical.choice Quot.sound
+MODULE RoundConverse 3
+CHECK RoundConverse proof GaussianRounds.gridCharge | propext Classical.choice Quot.sound
+CHECK RoundConverse proof GaussianRounds.converseGrid | propext Classical.choice Quot.sound
+CHECK RoundConverse proof GaussianRounds.coarseCoefficient | propext Classical.choice Quot.sound
+MODULE RoundShift 13
+CHECK RoundShift proof GaussianRounds.shiftedMass | propext Classical.choice Quot.sound
+CHECK RoundShift proof GaussianRounds.shiftedMass._simp_1_1 | propext
+CHECK RoundShift proof GaussianRounds.shiftedMass._simp_1_3 | propext
+CHECK RoundShift proof GaussianRounds.geometricStep | propext Classical.choice Quot.sound
+CHECK RoundShift proof GaussianRounds.stepCovariance | propext Classical.choice Quot.sound
+CHECK RoundShift proof GaussianRounds.partialNorm | propext Classical.choice Quot.sound
+CHECK RoundShift proof GaussianRounds.suffixCost | propext Classical.choice Quot.sound
+CHECK RoundShift other GaussianRounds.forwardScale | propext Classical.choice Quot.sound
+CHECK RoundShift proof GaussianRounds.shiftedMass._simp_1_6 | propext Classical.choice Quot.sound
+CHECK RoundShift proof GaussianRounds.shiftedMass._simp_1_2 | propext
+CHECK RoundShift proof GaussianRounds.shiftedMass._simp_1_7 | propext
+CHECK RoundShift proof GaussianRounds.shiftedMass._simp_1_4 | propext
+CHECK RoundShift proof GaussianRounds.shiftedMass._simp_1_5 | propext
+MODULE RoundTaper 12
+CHECK RoundTaper proof GaussianRounds.taperBound | propext Classical.choice Quot.sound
+CHECK RoundTaper proof GaussianRounds.splitStep | propext Classical.choice Quot.sound
+CHECK RoundTaper proof GaussianRounds.taperBound._simp_1_5 | propext
+CHECK RoundTaper proof GaussianRounds.taperBound._simp_1_6 | propext Classical.choice Quot.sound
+CHECK RoundTaper proof GaussianRounds.taperBound._simp_1_7 | propext
+CHECK RoundTaper proof GaussianRounds.taperBound._simp_1_4 | propext
+CHECK RoundTaper proof GaussianRounds.taperBound._simp_1_2 | propext
+CHECK RoundTaper proof GaussianRounds.densityBound | propext Classical.choice Quot.sound
+CHECK RoundTaper proof GaussianRounds.scheduleCost | propext Classical.choice Quot.sound
+CHECK RoundTaper proof GaussianRounds.adjacentNorms | propext Classical.choice Quot.sound
+CHECK RoundTaper proof GaussianRounds.taperBound._simp_1_1 | propext
+CHECK RoundTaper proof GaussianRounds.taperBound._simp_1_3 | propext
+MODULE RoundSchedule 4
+CHECK RoundSchedule other GaussianRounds.delayed | propext Classical.choice Quot.sound
+CHECK RoundSchedule proof GaussianRounds.delayedInner | propext Classical.choice Quot.sound
+CHECK RoundSchedule proof GaussianRounds.delayedBudget | propext Classical.choice Quot.sound
+CHECK RoundSchedule proof GaussianRounds.signedLoss | propext Classical.choice Quot.sound
+MODULE RoundLimits 4
+CHECK RoundLimits proof GaussianRounds.lengthRatio | propext Classical.choice Quot.sound
+CHECK RoundLimits proof GaussianRounds.oneMore | propext Classical.choice Quot.sound
+CHECK RoundLimits proof GaussianRounds.gainLimit | propext Classical.choice Quot.sound
+CHECK RoundLimits proof GaussianRounds.explicitCenters | propext Classical.choice Quot.sound
+PASS 22 modules, 140 entries, 140 distinct names, 136 theorem entries
