@@ -288,20 +288,21 @@ lemma mean_eq {n : ℕ} (Y : Matrix (Fin n) (Fin 1) ℝ) :
   exact a.symm
 
 /-- **Attainment by matrix products.** For every accuracy some deterministic procedures with a fixed
-number of rounds, one column per request and a stable direction reach the optimal absolute score up to
-this accuracy, with nearly centered projections, with probability tending to one. -/
+number of rounds, one column per request, a stable direction and `O(n d)` operations reach the optimal
+absolute score up to this accuracy, with nearly centered projections, with probability tending to
+one. -/
 theorem products_gain (h : Best u R) (hu : 0 < u)
     (hc : ∀ t, 0 ≤ t → t < 1 → Gamma R t = pay u R t) {n d : ℕ → ℕ} (hg : Access.Growing n d u)
     (hd : ∀ k, 1 ≤ d k) {ε : ℝ} (hε : 0 < ε) :
-    ∃ (m : ℕ) (P : ∀ k, Access.Procedure Unit (n k) (d k) 1 1), Access.Stable m P ∧
+    ∃ (m : ℕ) (P : ∀ k, Access.Procedure Unit (n k) (d k) 1 1), Access.Stable m P ∧ Access.Quick m P ∧
       Tendsto (fun k => Access.Exposure.gmat (Fin (n k)) (Fin (d k))
         {X | absScore (X * (P k).output m () X) < total u R - ε ∨
           ε < |(n k : ℝ)⁻¹ * ∑ i, (X * (P k).output m () X) i 0|}) atTop (𝓝 0) := by
   obtain ⟨m, ν, hν, l2, h0, hv⟩ := region_gain h hu hc (half_pos hε)
   have pν := Access.roundOutputs_prob ν hν
-  obtain ⟨P, sP, hP⟩ := Access.rounds_stable hg hu hd
+  obtain ⟨P, sP, qP, hP⟩ := Access.rounds_stable hg hu hd
     (Access.subset_closureW2 Access.roundOutputs_prob hν) (half_pos hε)
-  refine ⟨m, P, sP, tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hP
+  refine ⟨m, P, sP, qP, tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hP
     (fun _ => bot_le) fun k => measure_mono fun X hX => ?_⟩
   rw [mem_ofPred_eq] at hX ⊢
   by_contra hw

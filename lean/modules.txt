@@ -57,6 +57,8 @@ RoundGain
 RoundNudge
 RoundBeside
 RoundCouple
+RoundWork
+RoundBudget
 RoundSteady
 RoundLower
 RoundLinear
@@ -106,6 +108,11 @@ RoundSparse
 RoundKeep
 RoundStay
 RoundReply
+RoundChange
+RoundFront
+RoundDrift
+RoundEuler
+RoundGuide
 RoundSettle
 RoundTrail
 RoundGather
@@ -127,4 +134,8 @@ RoundPlaced
 RoundTest
 RoundMargin
 RoundExact
+RoundBrown
+RoundSolve
+RoundDiffuse
 RoundOptima
+RoundMild

@@ -134,7 +134,7 @@ lemma chord_budget (hR : Rate R) (r1 : 0 < R 1) (u : ℝ) {δ : ℝ} (hδ : 0 < 
 The law is that of a feedback path on a fine grid. It does not depend on `ψ`. -/
 theorem tilt_tested (hR : Rate R) (r1 : 0 < R 1) (u : ℝ) {η : ℝ} (hη : 0 < η) (K₁ : ℕ) :
     ∃ δ > 0, ∃ K ≥ K₁, 2 ≤ K ∧ ∃ M > 0, ∃ p : ℕ → ℝ → ℝ, (∀ k, Monotone (p k)) ∧
-      (∀ k x, |p k x| ≤ 1) ∧ ∀ ψ : ℝ → ℝ, Lip 1 ψ → (∀ x, 0 ≤ ψ x) → (∀ x, ψ x ≤ 1) →
+      (∀ k x, |p k x| ≤ 1) ∧ Guided R K M η p ∧ ∀ ψ : ℝ → ℝ, Lip 1 ψ → (∀ x, 0 ≤ ψ x) → (∀ x, ψ x ≤ 1) →
         Tested u (tilted δ ψ) (total u R + δ * ((∫ x, ψ (push (R 1) x)
           ∂(trail (fun j => slope R K (j / M)) (mesh (K * M)) p (K * M))) + 3 * η)) := by
   have hC := hR.toCone
@@ -148,8 +148,8 @@ theorem tilt_tested (hR : Rate R) (r1 : 0 < R 1) (u : ℝ) {η : ℝ} (hη : 0 <
   obtain ⟨M1, hM1⟩ := exists_nat_gt (R 0 / (δ * η))
   set M := max M0 (max M1 1)
   have hM : 0 < M := by have : 1 ≤ M := (le_max_right _ _).trans (le_max_right _ _); omega
-  obtain ⟨p, hp, hpb, key⟩ := hM0 M (le_max_left _ _) hM
-  refine ⟨δ, δ0, K, le_max_left _ _, hK2, M, hM, p, hp, hpb, fun ψ hψ ψ0 ψ1 => ?_⟩
+  obtain ⟨p, hp, hpb, gd, key⟩ := hM0 M (le_max_left _ _) hM
+  refine ⟨δ, δ0, K, le_max_left _ _, hK2, M, hM, p, hp, hpb, gd, fun ψ hψ ψ0 ψ1 => ?_⟩
   refine ⟨R, K, hC, r1, hK, M, hM, fun {Ω} _ {μ} _ W D hDm hD => ?_⟩
   have hN : 0 < K * M := Nat.mul_pos hK hM
   obtain ⟨c1, c2, c3, c4, c5, c6⟩ := chord_grid hC r1 hK hM

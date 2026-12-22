@@ -11,7 +11,7 @@ The library has two parts. The first proves Theorem 3 without hypotheses and The
 | Theorem 1, limits of the largest absolute score, sign score and training gain | `optimization` in [RoundFree](lean/RoundFree.lean) | Proved from `PressureFormula` |
 | Theorem 1, attainment by a deterministic procedure with a fixed number of products of one column, and the signs it returns | `optimization` | Proved from the same hypothesis |
 | Theorem 1, stability of the direction of that procedure | `optimization`, from `Access.rounds_stable` in [RoundSteady](lean/RoundSteady.lean) | Proved, the second without hypotheses |
-| Theorem 1, count of $O(nd)$ real operations | | Written proof |
+| Theorem 1, count of $O(nd)$ real operations for the direction, the signs and the two centers | `optimization`, from `Access.Plan.plan_cheap` in [RoundBudget](lean/RoundBudget.lean) | Proved, the second without hypotheses |
 | Section 3, a unique optimal price with contact at every time, equation (7) | `exists_best`, `best_unique`, `contact_all` | Proved, no hypothesis |
 | Section 4, inequality (8) with $\ge$ in place of $>$, for finitely many constant slopes and a smoothed absolute value | `smooth_curved` in [RoundAhead](lean/RoundAhead.lean) | Proved, no hypothesis |
 | Section 4, the shape that (8) gives in an interval of constant slope, for the absolute value itself | `swing` in [RoundSwing](lean/RoundSwing.lean) | Proved, no hypothesis |
@@ -23,7 +23,9 @@ The library has two parts. The first proves Theorem 3 without hypotheses and The
 | Theorem 2, the limiting law is the only one with these properties | `limit_law` in [RoundShadow](lean/RoundShadow.lean) | Proved from the same hypothesis |
 | Section 5, $R(1)=u^2/A$ | `final_width` in [RoundHalf](lean/RoundHalf.lean) | Proved, no hypothesis |
 | Section 7, the least test loss of two centers is $d-2/\pi$ | `best_test` in [RoundTest](lean/RoundTest.lean) | Proved, no hypothesis |
-| Theorem 2, description (10) of the limiting law by a diffusion | | Written proof |
+| Theorem 2, description (10) of the limiting law by the end of a diffusion | `near_optima`, from `diffuse_law` in [RoundDiffuse](lean/RoundDiffuse.lean) | Proved from the same hypothesis |
+| Section 3, the value function $v$ and its equation, integrated in time | `front_mild` in [RoundMild](lean/RoundMild.lean), `front_value` | Proved, no hypothesis |
+| Section 3, existence of the diffusion for every Brownian motion | `diffuse_exists` in [RoundDiffuse](lean/RoundDiffuse.lean) | Proved, no hypothesis |
 
 ### The hypothesis
 
@@ -34,8 +36,12 @@ The library has two parts. The first proves Theorem 3 without hypotheses and The
 * `Access.Growing n d u` says that $n$ is positive, $d\to\infty$ and $\sqrt{d/n}\to u$. Probabilities are taken under `gmat`, the law of an $n\times d$ matrix of independent standard Gaussians.
 * `absScore (X * q)` is $L(q)$, `signScore X s` is $\|\mathbf X^\top s\|/n$ and `trained (rows X) cp cm` is $G(c_+,c_-)$. Orthonormal frames with one column are unit vectors.
 * `Access.Stable m P` is the definition of a stable direction in the paper. For independent matrices $\mathbf X,\mathbf X'$ it takes the mean squared distance (`Access.gap`) of the directions returned for $\mathbf X$ and $\rho\mathbf X+\sqrt{1-\rho^2}\,\mathbf X'$, its upper limit in the dimension, and then the limit $\rho\uparrow1$.
+* `Access.Cheap` is the count of $O(nd)$ operations. A program (`Access.Runs`) is a sequence of operations on real numbers. It starts from the entries of the matrix and any constants, and each operation is applied to numbers found before. The operations (`Access.Basic`) are $+,-,\times,\div$, the square root and the choice between two numbers by a comparison, together with a finite list of uniformly continuous functions of a fixed number of variables. This list and the constant in $O(nd)$ do not depend on $k$, the index of the sequence of sizes. They depend on $u$ and the accuracy. The functions in the list are the predictors of the algorithm, which count as single operations. As in the paper, the work to find the predictors and the constants is not counted. `returned` lists what is computed, which is the direction, the signs of the rows and the coordinates of the centers.
 * `Rate R` says that $R$ is continuous, concave, nonincreasing and nonnegative on $[0,1]$, positive before one, with integrable reciprocal. `total u R` is $\mathcal F(R)$ in (5), `best u` is $A(u)$, and `Best u R` says that $R$ is a minimizer. `best_gt` proves $A(u)>u$.
-* The sign term of $\mathcal F$ is `value R`. It is the limit over grids of a finite backward recursion of logarithmic Gaussian averages. This replaces the partial differential equation and the diffusion of the paper. For each piecewise linear price the recursion is exact.
+* The sign term of $\mathcal F$ is `value R`. It is the limit over grids of a finite backward recursion of logarithmic Gaussian averages. This replaces the partial differential equation and the diffusion of the paper in all proofs except that of (10). For each piecewise linear price the recursion is exact.
+* `front R t x` is $v(t,x)$ and `drift R t x` is its slope $v_x$. In Lean $v$ is defined as the limit of the recursions as the grid becomes finer. `front_mild` shows that it solves $v_t+\tfrac12(v_{xx}+\gamma v_x^2)=0$ in integrated form, where $v(s,\cdot)$ is the average of $v(t,\cdot)$ over a centered Gaussian of variance $t-s$ plus $\tfrac12\int_s^t\gamma(r)$ times the average of $v_x(r,\cdot)^2$ over variance $r-s$. `front_end` gives $v(1,x)=|x|$, and `front_value` says that $v(0,0)+R(1)/2$ is the sign term `value R`. The derivatives $v_t$ and $v_{xx}$ do not appear in Lean.
+* `Falls R γ` says that $\gamma\ge0$ is integrable and $R(t)=R(1)+\int_t^1\gamma$. Every price has such a rate (`falls`). `Solves R γ b x` says that the continuous path $x$ satisfies $x(t)=b(t)+\int_0^t\gamma(s)v_x(s,x(s))\,ds$ on $[0,1]$, and `along B ω` is a path of $B$. The noise is additive, so this is an ordinary integral equation for each path.
+* `guess R γ x` is the predictor $U_*$ of (10) in the form $R(1)\operatorname{sign}x(1)+\int\gamma(t)v_x(t,x(t))\,dt$. Its form as a stochastic integral $\int R\,db$ is not stated in Lean. In `diffuse_law` and `near_optima`, $B$ is any process that satisfies Mathlib's `IsBrownianReal`. The first allows any probability space, the second any in `Type`. The pinned Mathlib has no construction of a Brownian motion, and its existence is not proved here.
 * `Access.Procedure` is a randomized adaptive procedure. In each round it requests a product with $\mathbf X$ and then one with $\mathbf X^\top$, both of a given width, and it returns a unit vector after `m` rounds. `Access.roundRegion 1 m u` is the region $\mathcal L_{1,m}(u)$ in (3). `roundBest u m` is $A_m$ in (4).
 * `splitBest u m` is $H_m$ in (4). A split of a law $\nu$ is given by the conditional mean `s (x 0)` in $[-1,1]$ of the sign $S$ at the observation, which determines both $\mathbb E S$ and $\mathbb E SY$. `Rule` says that the sign is not almost surely constant, and `covar` is the covariance divided by the standard deviation of the sign. `gainBest u m` is $G_m=u^2+H_m^2$.
 * `gain_upper` allows any two centers whose difference is a multiple of the returned direction. In `gain_attained` the centers lie on the line through the mean at two fixed distances. A `Fitter` is a procedure that returns two centers as arbitrary measurable functions of its seed and all replies.
@@ -61,6 +67,7 @@ The procedures, the region of laws and the theorems that connect the two come fr
 | Contact at every time | RoundPattern, RoundIdentity, RoundShape |
 | Upper bounds over all directions | RoundUpper, RoundSystem, RoundSphere, RoundPressure |
 | Stability of the procedures of the companion paper, by running them on two matrices close in operator norm | RoundNudge, RoundBeside, RoundCouple, RoundSteady |
+| The number of operations of these procedures | RoundWork, RoundBudget |
 | A displacement that collects the optimum, and its realization by products | RoundGain, RoundLower, RoundOptimum, RoundValue |
 | Two free centers, with unequal and rare groups | RoundSkew, RoundUneven, RoundSplit, RoundMinor, RoundFree |
 | Theorem 3, loss of every schedule | RoundFinal, RoundAnchor, RoundCells, RoundPaced, RoundCellsLow, RoundLead, RoundRound, RoundLinear, RoundRefine, RoundCoarse, RoundTransfer |
@@ -72,19 +79,22 @@ The procedures, the region of laws and the theorems that connect the two come fr
 | Theorem 2, near optimal directions lose no second moment | RoundSparse, RoundKeep, RoundStay |
 | Theorem 2, near optimal displacements end close to one path, and near optimal directions have the same averages | RoundReply, RoundSettle, RoundTrail, RoundGather |
 | Theorem 2, weak limits of the laws of these paths, their density and support | RoundLimit, RoundFloor, RoundLaw |
+| Formula (10), the value function in continuous time, its slope and its equation | RoundChange, RoundFront, RoundDrift, RoundMild |
+| Formula (10), time steps, solutions for every path, and the law of the end | RoundEuler, RoundGuide, RoundSolve, RoundBrown, RoundDiffuse |
 | Theorem 2, the final value of the price and the limiting law | RoundGroup, RoundLate, RoundEscort, RoundLoad, RoundWidth, RoundHalf, RoundShadow |
 | Theorem 2, convergence in Wasserstein distance | RoundWeak, RoundWass |
 | Theorem 2, centers near the largest gain, and their test loss | RoundEven, RoundFit, RoundPlaced, RoundTest |
 | Theorem 2, margins of exact fits, and the theorem as one statement | RoundMargin, RoundExact, RoundOptima |
 
-The Lean proof differs from the written one in one respect that matters for a reader. It works on finite grids throughout and uses no stochastic calculus. Near optimal signs are compared directly through `RoundSame`, which gives convergence of their predictions without passing to a limiting diffusion.
+The Lean proof differs from the written one in one respect that matters for a reader. It works on finite grids and uses no stochastic calculus. Only the proof of (10) passes to continuous time, one path at a time. Near optimal signs are compared directly through `RoundSame`, which gives convergence of their predictions without passing to a limiting diffusion.
 
 ### The proof of Theorem 2
 
-The Lean proof reaches the statement of the paper by a partly different route. It uses no stochastic calculus and no description of the limit by a diffusion.
+The Lean proof reaches the statement of the paper by a partly different route. It uses no stochastic calculus. The description (10) by a diffusion comes last and is not used in the other parts.
 
 * *Second moments.* In place of Lemma 4, a small group of rows is compared with the same number of extra rows. These can raise the largest score only by a known small amount, so no small group carries a fixed part of the second moment of a near optimal direction (`no_escape`).
 * *Uniqueness.* A displacement whose cost nearly meets the duality bound is close in mean square to one linear function of the sign (RoundReply). Near optimal displacements therefore end close to one path, uniformly over the grids. Testing with $|x|$ plus a small multiple of a bounded function, the pressure formula shows that all near optimal directions have nearly the same averages (`Gathers`). The limiting law is the one with these averages.
+* *Formula (10).* The limiting law is a weak limit of laws of paths with small time steps, whose steps follow the slopes of the recursion (`Guided`). When the same steps are driven by a path of a Brownian motion, they converge to the solution for that path, whatever the solution is (`trace_end`). The slope is Lipschitz in space only before time one, so the last part of the interval is bounded by the fall of $R$ there. The law of the end of the diffusion is therefore the limiting law before the shift by $R(1)$. A solution exists for every continuous path as the limit of an increasing sequence, since $v_x$ is nondecreasing in space (`solve`).
 * *Support.* The law puts no mass in $|x|<R(1)$ and positive mass on every interval outside. The value $R(1)=u^2/A$ follows from a change of time. A nearly optimal sign is played at a slightly different speed, its score is still at most the optimal value, and the derivative in the speed gives the identity. This replaces the martingale identity of Section 5.
 * *Centers.* Groups whose share is away from one half lose a fixed amount of contrast by the strict form of the comparison used for Theorem 3 (`skew_strict`). The exact identity for the gain then gives the balance and the positions of the centers (`fit_shape`). The least test loss uses the inequality $(\mathbb E|Z-t|)^2\le t^2+2/\pi$ for a standard Gaussian $Z$ (`fold_sq`).
 * *Exact fits.* For the direction, flipping one sign gives the bound of the paper. For two centers, one point changes its group and both centers move by twice its distance divided by $n$. This replaces the refitted centers of the paper and gives the same limit (`stay_gap`). The support of the law gives the matching upper bounds.
@@ -97,7 +107,7 @@ At one time, `Site.main` in [RoundSite](lean/RoundSite.lean) integrates by parts
 
 # Separate analytical reductions
 
-The rest of this guide describes the 22 modules of the first release. Each checks a deterministic step of the written proof, with its inputs as hypotheses. The main results above do not use them, except for the center identities in RoundBalance, RoundCenters and RoundAssigned, the sign flip in RoundFlip and the elementary limits in RoundLimits. The written links named below are now covered by the main results, sometimes by another argument. The exceptions are the diffusion, its martingale identities and the strict form of (8).
+The rest of this guide describes the 22 modules of the first release. Each checks a deterministic step of the written proof, with its inputs as hypotheses. The main results above do not use them, except for the center identities in RoundBalance, RoundCenters and RoundAssigned, the sign flip in RoundFlip and the elementary limits in RoundLimits. The written links named below are now covered by the main results, sometimes by another argument. The exceptions are the martingale identities of the diffusion and the strict form of (8).
 
 In paper notation $d/n\to u^2>0$, $R$ is the minimizing reciprocal price, $k=1/R$, $\gamma=-R'_+$, $M=\Gamma'$, and $c=R(1)$. The letter $m$ denotes a plateau height in §4, mean sign in §6 and round count in §8. All limits of performance in §8 take dimension first. Norms and inner products below can use a general real Hilbert space, including the space of square-integrable random variables with its expectation inner product.
 

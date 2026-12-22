@@ -1,5 +1,6 @@
 import RoundReply
 import RoundFollow
+import RoundGuide
 
 /-! Displacements that nearly attain the value end close to one feedback path moved by a fixed
 amount away from zero, uniformly over the grid of prices. -/
@@ -206,6 +207,7 @@ depend on the grid. The path is steered by a feedback that increases with the po
 moved away from zero by the last price. -/
 theorem settle {β : ℝ → ℝ} (h : Cone β) (b1 : 0 < β 1) {η : ℝ} (hη : 0 < η) : ∃ e > 0, ∀ K ≥ 2,
     ∃ M0 : ℕ, ∀ M ≥ M0, 0 < M → ∃ p : ℕ → ℝ → ℝ, (∀ k, Monotone (p k)) ∧ (∀ k x, |p k x| ≤ 1) ∧
+      Guided β K M η p ∧
       ∀ {Ω : Type} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
         (W : Walk μ (K * M) (mesh (K * M))) (D : Ω → ℝ), Measurable[W.G (K * M)] D → MemLp D 2 μ →
         level β K + W.cost (fun j => 1 / chord β K (node (K * M) j)) D / 2 - e ≤
@@ -221,18 +223,18 @@ theorem settle {β : ℝ → ℝ} (h : Cone β) (b1 : 0 < β 1) {η : ℝ} (hη 
   have Q0 : 0 < Q := by positivity
   set t := η / (8 * Q) with ht
   have t0 : 0 < t := by positivity
-  set ε₃ := min e₁ (η * t / 16) with hε₃
+  set ε₃ := min (min e₁ (η * t / 16)) η with hε₃
   have ε₃0 : 0 < ε₃ := by positivity
   set e := min (e₁ / 2) ((η / 4) ^ 2 / (4 * β 0)) with he
   have e0 : 0 < e := by positivity
   refine ⟨e, e0, fun K hK => ?_⟩
   have hK0 : 0 < K := by omega
   obtain ⟨M₁, hM₁⟩ := hag K hK
-  obtain ⟨M₂, hM₂⟩ := reach hK0 (slope_nonneg h K) ε₃0
+  obtain ⟨M₂, hM₂⟩ := guide_reach h hK0 ε₃0
   obtain ⟨M₃, hM₃⟩ := exists_nat_gt (β 0 / min e (η / 8))
   refine ⟨max M₁ (max M₂ M₃), fun M hM hM0 => ?_⟩
-  obtain ⟨p, hp, hb, hr⟩ := hM₂ M (((le_max_left _ _).trans (le_max_right _ _)).trans hM) hM0
-  refine ⟨p, hp, hb, fun {Ω} _ {μ} _ W D hDm hD hv => ?_⟩
+  obtain ⟨p, hp, hb, gd, hr⟩ := hM₂ M (((le_max_left _ _).trans (le_max_right _ _)).trans hM) hM0
+  refine ⟨p, hp, hb, gd.mono (min_le_right _ _), fun {Ω} _ {μ} _ W D hDm hD hv => ?_⟩
   obtain ⟨c1, c2, c3, c4, c5, c6⟩ := chord_grid h b1 hK0 hM0
   have hM' : (0 : ℝ) < M := by exact_mod_cast hM0
   have hδ : β 0 / M ≤ min e (η / 8) := by
@@ -274,7 +276,7 @@ theorem settle {β : ℝ → ℝ} (h : Cone β) (b1 : 0 < β 1) {η : ℝ} (hη 
     positivity
   rw [c3] at s1
   have e1' : e ≤ e₁ / 2 := min_le_left _ _
-  have e3' : ε₃ ≤ e₁ := min_le_left _ _
+  have e3' : ε₃ ≤ e₁ := (min_le_left _ _).trans (min_le_left _ _)
   have ag := hM₁ M ((le_max_left _ _).trans hM) hM0 W S S' hS hS' (by linarith)
     (by change _ ≤ _ at r1; linarith)
   have mS : MemLp S 2 μ :=
@@ -318,7 +320,7 @@ theorem settle {β : ℝ → ℝ} (h : Cone β) (b1 : 0 < β 1) {η : ℝ} (hη 
       rw [show run l (mesh (K * M)) (fun x => |x|) 0 (K * M) = _ from hR]
       linarith
     have a3 : t * Q = η / 8 := by rw [ht]; field_simp
-    have a4 : ε₃ ≤ η * t / 16 := min_le_right _ _
+    have a4 : ε₃ ≤ η * t / 16 := (min_le_left _ _).trans (min_le_right _ _)
     have a5 : (ε₃ + ε₃) / t ≤ η / 8 := by rw [div_le_iff₀ t0]; linarith
     calc _ ≤ t * Q + (ε₃ + ε₃) / t := add_le_add le_rfl (by gcongr)
       _ ≤ η / 4 := by linarith

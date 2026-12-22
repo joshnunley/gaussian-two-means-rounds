@@ -30,13 +30,13 @@ theorem score_upper (hP : PressureFormula) (hR : Rate R) (hu : 0 < u) {n d : ℕ
 /-- **Theorem 1 for the absolute score**, from the pressure formula of the companion paper.
 The optimal value is `best u`, the least total cost of a reciprocal price. The
 largest absolute score of a direction converges to it in probability, and for every accuracy a
-deterministic procedure with a fixed number of matrix products, one column each, and a stable direction
-attains it. -/
+deterministic procedure with a fixed number of matrix products, one column each, a stable direction
+and `O(n d)` operations attains it. -/
 theorem absolute_score (hP : PressureFormula) (hu : 0 < u) {n d : ℕ → ℕ}
     (hg : Access.Growing n d u) (hd : ∀ k, 1 ≤ d k) {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun k => Access.Exposure.gmat (Fin (n k)) (Fin (d k)) (high (fun x => |x|) (n k) (d k) (best u + ε)))
         atTop (𝓝 0) ∧
-      ∃ (m : ℕ) (P : ∀ k, Access.Procedure Unit (n k) (d k) 1 1), Access.Stable m P ∧
+      ∃ (m : ℕ) (P : ∀ k, Access.Procedure Unit (n k) (d k) 1 1), Access.Stable m P ∧ Access.Quick m P ∧
         Tendsto (fun k => Access.Exposure.gmat (Fin (n k)) (Fin (d k))
           {X | absScore (X * (P k).output m () X) < best u - ε ∨
             ε < |(n k : ℝ)⁻¹ * ∑ i, (X * (P k).output m () X) i 0|}) atTop (𝓝 0) := by

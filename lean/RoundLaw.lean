@@ -249,12 +249,18 @@ structure Core (u : ℝ) (R : ℝ → ℝ) (κ : Measure ℝ) : Prop where
   even : κ.map (fun x => -x) = κ
   gathers : ∀ η > 0, ∃ ε > 0, ∀ ψ : ℝ → ℝ, Lip 1 ψ → (∀ x, 0 ≤ ψ x) → (∀ x, ψ x ≤ 1) →
     Gathers u ε ψ (∫ x, ψ (push (R 1) x) ∂κ) η
+  paths : ∃ (K M : ℕ → ℕ) (p : ℕ → ℕ → ℝ → ℝ) (U : Ultrafilter ℕ), (U : Filter ℕ) ≤ atTop ∧
+    (∀ j, j ≤ K j ∧ 2 ≤ K j ∧ 0 < M j ∧ (∀ k, Monotone (p j k)) ∧ (∀ k x, |p j k x| ≤ 1) ∧
+      Guided R (K j) (M j) (1 / (j + 1)) (p j)) ∧
+    ∀ f : ℝ → ℝ, Continuous f → ∀ C, (∀ x, |f x| ≤ C) → Tendsto (fun j => ∫ x, f x
+      ∂(trail (fun i => slope R (K j) (i / M j)) (mesh (K j * M j)) (p j) (K j * M j))) U
+      (𝓝 (∫ x, f x ∂κ))
 
 /-- **The limit law exists.** Averages over every near optimal direction converge to averages of one
 symmetric law, which has a bounded density and charges every interval. -/
 theorem core_exists (hP : PressureFormula) (h : Best u R) (hu : 0 < u) : ∃ κ, Core u R κ := by
   have c0 : 0 ≤ R 1 := (best_last h hu).le
-  choose ε ε0 K hK hK2 M hM p hp hpb G using
+  choose ε ε0 K hK hK2 M hM p hp hpb gd G using
     fun j : ℕ => gather hP h hu (show (0 : ℝ) < 1 / (j + 1) by positivity) j
   have K0 : ∀ j, 0 < K j := fun j => by have := hK2 j; omega
   have N0 : ∀ j, 0 < K j * M j := fun j => Nat.mul_pos (K0 j) (hM j)
@@ -298,7 +304,8 @@ theorem core_exists (hP : PressureFormula) (h : Best u R) (hu : 0 < u) : ∃ κ,
     refine (add_le_add (near i ψ hψ h0 h1) le_rfl).trans ?_
     linarith
   refine ⟨κ, inferInstance, dense_bound crest_pos.le wideκ, fun m r hr => ?_,
-    (sq_upper lim (Eventually.of_forall sq)).1, ?_, gath⟩
+    (sq_upper lim (Eventually.of_forall sq)).1, ?_, gath, K, M, p, U, hU,
+    fun j => ⟨hK j, hK2 j, hM j, hp j, hpb j, gd j⟩, fun f hf C hC => lim_int lim hf hC⟩
   · obtain ⟨a, a0, k₀, ha⟩ := trail_floor h.1.toCone m (half_pos hr)
     have := ball_lower lim (m := m) (r := r / 2) (a := a) (half_pos hr) (by
       filter_upwards [hU (eventually_ge_atTop k₀)] with j hj

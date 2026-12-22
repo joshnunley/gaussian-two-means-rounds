@@ -56,12 +56,14 @@ lemma Lip.flip {ψ : ℝ → ℝ} (h : Lip 1 ψ) : Lip 1 fun x => 1 - ψ x := fu
 the law of one feedback path pushed away from zero, for all test functions at once. -/
 theorem gather (hP : PressureFormula) (h : Best u R) (hu : 0 < u) {η : ℝ} (hη : 0 < η) (K₁ : ℕ) :
     ∃ ε > 0, ∃ K ≥ K₁, 2 ≤ K ∧ ∃ M > 0, ∃ p : ℕ → ℝ → ℝ, (∀ k, Monotone (p k)) ∧
-      (∀ k x, |p k x| ≤ 1) ∧ ∀ ψ : ℝ → ℝ, Lip 1 ψ → (∀ x, 0 ≤ ψ x) → (∀ x, ψ x ≤ 1) →
+      (∀ k x, |p k x| ≤ 1) ∧ Guided R K M η p ∧ ∀ ψ : ℝ → ℝ, Lip 1 ψ → (∀ x, 0 ≤ ψ x) → (∀ x, ψ x ≤ 1) →
         Gathers u ε ψ (∫ x, ψ (push (R 1) x)
           ∂(trail (fun j => slope R K (j / M)) (mesh (K * M)) p (K * M))) η := by
-  obtain ⟨δ, δ0, K, hK₁, hK2, M, hM, p, hp, hpb, key⟩ :=
+  obtain ⟨δ, δ0, K, hK₁, hK2, M, hM, p, hp, hpb, gd, key⟩ :=
     tilt_tested h.1 (best_last h hu) u (show 0 < η / 5 by positivity) K₁
-  refine ⟨δ * (η / 5), by positivity, K, hK₁, hK2, M, hM, p, hp, hpb, fun ψ hψ ψ0 ψ1 n d hg => ?_⟩
+  have le5 : η / 5 ≤ η := by linarith
+  refine ⟨δ * (η / 5), by positivity, K, hK₁, hK2, M, hM, p, hp, hpb, gd.mono le5, ?_⟩
+  intro ψ hψ ψ0 ψ1 n d hg
   set κ := trail (fun j => slope R K (j / M)) (mesh (K * M)) p (K * M)
   have pκ : IsProbabilityMeasure κ := trail_prob (fun k => (hp k).measurable) _
   have k1 := key ψ hψ ψ0 ψ1
@@ -117,7 +119,7 @@ average is close to both. -/
 theorem meet (hP : PressureFormula) (hu : 0 < u) {ε ε' a a' η η' : ℝ} (hε : 0 < ε) (hε' : 0 < ε')
     {ψ : ℝ → ℝ} (h : Gathers u ε ψ a η) (h' : Gathers u ε' ψ a' η') : |a - a'| ≤ η + η' := by
   obtain ⟨n, d, hg, hd⟩ := growing_exists hu
-  obtain ⟨-, m, P, -, hm⟩ := absolute_score hP hu hg hd (lt_min hε hε')
+  obtain ⟨-, m, P, -, -, hm⟩ := absolute_score hP hu hg hd (lt_min hε hε')
   have t := (hm.add (h n d hg)).add (h' n d hg)
   rw [add_zero, add_zero] at t
   obtain ⟨k, hk⟩ := (t.eventually_lt_const (show (0 : ℝ≥0∞) < 1 by norm_num)).exists

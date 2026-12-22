@@ -173,7 +173,7 @@ theorem direction_margin (hP : PressureFormula) (hu : 0 < u) (hg : Access.Growin
       cont.eventually (lt_mem_nhds (by simp only [sub_zero, add_zero]; linarith))
     obtain ⟨r, r0, hr⟩ := Metric.eventually_nhds_iff.1 h
     exact ⟨r / 2, half_pos r0, hr (by rw [Real.dist_eq, sub_zero, abs_of_pos (half_pos r0)]; linarith)⟩
-  obtain ⟨up, -, -, m, P, -, att⟩ := optimization hP hu hg hd (lt_min e0 ε0)
+  obtain ⟨up, -, -, m, P, -, -, att⟩ := optimization hP hu hg hd (lt_min e0 ε0)
   have lim := ((rows_all hu hg e0).add up).add (att.add far)
   simp only [add_zero] at lim
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds lim (fun _ => bot_le) fun k => ?_
@@ -287,7 +287,7 @@ theorem center_margin (hP : PressureFormula) (hu : 0 < u) (hg : Access.Growing n
   have b3 : β ≤ δ / 4 := (min_le_right _ _).trans (min_le_left _ _)
   have b4 : β ≤ c / 2 := (min_le_right _ _).trans (min_le_right _ _)
   obtain ⟨ε, ε0, place⟩ := centers_near hP hu hg hd hν β0
-  obtain ⟨-, -, -, m, P, -, att⟩ := optimization hP hu hg hd ε0
+  obtain ⟨-, -, -, m, P, -, -, att⟩ := optimization hP hu hg hd ε0
   have lim := ((rows_all hu hg (show 0 < min (e / 4) 1 by positivity)).add
     (middle_limit hu hg one_pos)).add (att.add place)
   simp only [add_zero] at lim

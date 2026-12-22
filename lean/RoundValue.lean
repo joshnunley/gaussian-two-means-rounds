@@ -178,7 +178,7 @@ theorem sign_limit (hP : PressureFormula) (hu : 0 < u) {n d : ℕ → ℕ}
         Tendsto (fun k => Access.Exposure.gmat (Fin (n k)) (Fin (d k))
           {X | signScore X (fun i => sgn ((X * (P k).output m () X) i 0)) < best u - ε})
           atTop (𝓝 0) := by
-  obtain ⟨h1, m, P, -, h2⟩ := absolute_score hP hu hg hd hε
+  obtain ⟨h1, m, P, -, -, h2⟩ := absolute_score hP hu hg hd hε
   refine ⟨tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h1 (fun _ => bot_le)
     fun k => measure_mono ?_, m, P, tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h2
     (fun _ => bot_le) fun k => measure_mono fun X hX => ?_⟩

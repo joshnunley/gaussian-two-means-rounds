@@ -1,3 +1,4 @@
+import RoundBudget
 import RoundCouple
 
 /-! Procedures that attain every law of the region for `m` rounds and whose returned frame is
@@ -232,10 +233,11 @@ theorem plan_stable (h : Growing n d u) (hu : 0 < u) {δ : ℕ → ℝ}
 end Plan
 
 /-- Every law of the region for `m` rounds is fitted to any fixed accuracy, with probability tending
-to one, by deterministic procedures with `m` rounds, `r` columns per request and a stable frame. -/
+to one, by deterministic procedures with `m` rounds, `r` columns per request, a stable frame, and a number of operations of the
+order of the number of entries of the matrix. -/
 theorem rounds_stable {r : ℕ} {u : ℝ} {n d : ℕ → ℕ} (h : Growing n d u) (hu : 0 < u)
     (hr : ∀ k, r ≤ d k) {m : ℕ} {ν : Measure (Fin r → ℝ)} (hν : ν ∈ roundRegion r m u) {ε : ℝ}
-    (hε : 0 < ε) : ∃ P : ∀ k, Procedure Unit (n k) (d k) r r, Stable m P ∧
+    (hε : 0 < ε) : ∃ P : ∀ k, Procedure Unit (n k) (d k) r r, Stable m P ∧ Quick m P ∧
       Tendsto (fun k => gmat (Fin (n k)) (Fin (d k))
         {X | ENNReal.ofReal ε ≤ W2 ((P k).fitted m ((), X)) ν}) atTop (𝓝 0) := by
   obtain ⟨hνP, hν⟩ := hν
@@ -253,7 +255,8 @@ theorem rounds_stable {r : ℕ} {u : ℝ} {n d : ℕ → ℕ} (h : Growing n d u
       ((), ((q.procedure (n k) (hr k)).fix (ω k)).replies () X m) = _
     rw [Procedure.fix_replies]
     rfl
-  refine ⟨P, p.plan_stable h hu hδ hω P fun k X => by rw [hP, p.output_eq], ?_⟩
+  refine ⟨P, p.plan_stable h hu hδ hω P fun k X => by rw [hP, p.output_eq],
+    p.plan_cheap (fun k => h.pos k) ω P fun k X => by rw [hP, p.output_eq], ?_⟩
   obtain ⟨γ, g0, g1, hout⟩ := p.output_uniform u (show 0 < (ε / 2 / 4) ^ 2 by positivity)
   have lim := (h.good g0 g1 ((m + 1) * w) fun k => p.machine (ω k)).add hω
   rw [add_zero] at lim

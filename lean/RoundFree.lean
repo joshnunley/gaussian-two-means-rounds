@@ -173,12 +173,82 @@ theorem free_upper (hP : PressureFormula) (hR : Rate R) (hA : u < total u R) (hu
   have : (A + 2 * η) ^ 2 + η ≤ A ^ 2 + η * (4 * A + 5) := by nlinarith
   linarith
 
+/-- What the algorithm of Theorem 1 returns on the matrix `X`, as functions of `X`. These are the entries
+of the direction `Q X`, the signs of the rows, and the coordinates of the two centers at distance `c`
+from the mean on the line of the direction. -/
+def returned (c : ℝ) {n d : ℕ} (Q : Matrix (Fin n) (Fin d) ℝ → Matrix (Fin d) (Fin 1) ℝ) :
+    Set (Matrix (Fin n) (Fin d) ℝ → ℝ) :=
+  (Access.coords fun X j => Q X j 0) ∪ (Access.coords fun X i => sgn ((X * Q X) i 0)) ∪
+    (Access.coords fun X j => (middle (rows X) + c • column (Q X)) j) ∪
+      Access.coords fun X j => (middle (rows X) - c • column (Q X)) j
+
+/-- The signs and the centers cost no more than the direction, up to a constant factor. -/
+lemma cheap_returned (hn : ∀ k, 1 ≤ n k) (hd : ∀ k, 1 ≤ d k) (c : ℝ) {m : ℕ}
+    {P : ∀ k, Access.Procedure Unit (n k) (d k) 1 1} (h : Access.Quick m P) :
+    Access.Cheap fun k => returned c ((P k).output m ()) := by
+  obtain ⟨J, f, C, hf, h⟩ := h
+  refine ⟨J, f, C + 11, hf, fun k => ?_⟩
+  obtain ⟨N, T, hN, run, sub⟩ := h k
+  set Q := (P k).output m ()
+  set O := range f
+  have c0 : ∀ c : ℝ, (fun _ => c) ∈ T := fun c => run.sub (Or.inr ⟨c, rfl⟩)
+  have cX : ∀ i j, (fun X : Matrix (Fin (n k)) (Fin (d k)) ℝ => X i j) ∈ T := fun i j =>
+    run.sub (Or.inl ⟨i, j, rfl⟩)
+  have cQ : ∀ j, (fun X => Q X j 0) ∈ T := fun j => sub ⟨j, 0, rfl⟩
+  have dir : Access.Gets O T 0 (Access.coords fun X j => Q X j 0) :=
+    .of_sub (Access.coords_sub.2 cQ)
+  have sg : Access.Gets O T (2 * (n k * d k) + n k * 1)
+      (Access.coords fun X i => sgn ((X * Q X) i 0)) := by
+    have a := Access.gets_mulVec (O := O) c0 (M := fun X : Matrix (Fin (n k)) (Fin (d k)) ℝ => X)
+      (x := fun X j => Q X j 0) (fun i => Access.coords_sub.2 fun j => cX i j)
+      (Access.coords_sub.2 cQ)
+    have b := Access.gets_coords (O := O) (N := 1) (S := T ∪ Access.coords fun X => X *ᵥ fun j => Q X j 0)
+      (v := fun X i => sgn ((X * Q X) i 0)) fun i =>
+        Access.gets_pick (Or.inl (c0 0)) (Or.inr ⟨i, rfl⟩) (Or.inl (c0 1)) (Or.inl (c0 (-1)))
+    simp only [Fintype.card_fin] at a b
+    exact a.then b
+  have mid : ∀ j, Access.Gets O T (n k + 1) {fun X => middle (rows X) j} := fun j => by
+    have a := Access.gets_sum (O := O) c0 (Finset.univ : Finset (Fin (n k))) (f := fun i X => X i j)
+      fun i _ => cX i j
+    rw [Finset.card_univ, Fintype.card_fin] at a
+    have b := a.then (Access.gets_mul (Or.inl (c0 (n k : ℝ)⁻¹)) (Or.inr rfl))
+    have e : (fun X : Matrix (Fin (n k)) (Fin (d k)) ℝ => middle (rows X) j) =
+        fun X => (n k : ℝ)⁻¹ * ∑ i, X i j := by
+      funext X
+      have : middle (rows X) j = (n k : ℝ)⁻¹ * (∑ i, X i) j := by simp [middle, rows]
+      exact this.trans (congrArg _ (Finset.sum_apply j _ _))
+    rwa [e]
+  have part : ∀ j, Access.Gets O T (n k + 1 + 1)
+      ({fun X => middle (rows X) j} ∪ {fun X => c * Q X j 0}) := fun j =>
+    (mid j).union (Access.gets_mul (c0 c) (cQ j))
+  have up : Access.Gets O T (d k * (n k + 1 + 1 + 1))
+      (Access.coords fun X j => (middle (rows X) + c • column (Q X)) j) := by
+    have := Access.gets_coords (O := O) (S := T) (N := n k + 1 + 1 + 1)
+      (v := fun X j => (middle (rows X) + c • column (Q X)) j) fun j =>
+        (part j).then (Access.gets_add (Or.inr (Or.inl rfl)) (Or.inr (Or.inr rfl)))
+    simpa only [Fintype.card_fin] using this
+  have down : Access.Gets O T (d k * (n k + 1 + 1 + 1))
+      (Access.coords fun X j => (middle (rows X) - c • column (Q X)) j) := by
+    have := Access.gets_coords (O := O) (S := T) (N := n k + 1 + 1 + 1)
+      (v := fun X j => (middle (rows X) - c • column (Q X)) j) fun j =>
+        (part j).then (Access.gets_sub (Or.inr (Or.inl rfl)) (Or.inr (Or.inr rfl)))
+    simpa only [Fintype.card_fin] using this
+  obtain ⟨M, hM, U, run', sub'⟩ := ((dir.union sg).union up).union down
+  refine ⟨N + M, U, ?_, run.trans run', sub'⟩
+  have b1 : n k ≤ n k * d k := Nat.le_mul_of_pos_right _ (hd k)
+  have b2 : d k ≤ n k * d k := Nat.le_mul_of_pos_left _ (hn k)
+  have b3 : d k * (n k + 1 + 1 + 1) = n k * d k + 3 * d k := by ring
+  have b4 : (C + 11) * (n k * d k) = C * (n k * d k) + 11 * (n k * d k) := by ring
+  rw [b4]
+  omega
+
 /-- **Theorem 1**, from the pressure formula of the companion paper. With `best u` the least total cost of a reciprocal price, the largest absolute score of a direction
 and the largest normalized length of a signed sum of rows converge to `best u` in probability, the
 largest training gain of two centers converges to `u ^ 2 + best u ^ 2`, and for every accuracy one
 deterministic procedure with a fixed number of matrix products, one column each, attains all three.
 Its direction is stable, in the sense that it is nearly the same on two Gaussian samples of correlation
-near one. The direction gives the signs, and the centers at distance `best u` from the mean on its line. -/
+near one. The direction gives the signs, and the centers at distance `best u` from the mean on its line.
+The direction, the signs and the centers are all found with `O(n d)` operations on real numbers. -/
 theorem optimization (hP : PressureFormula) (hu : 0 < u)
     (hg : Access.Growing n d u) (hd : ∀ k, 1 ≤ d k) {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun k => gmat (Fin (n k)) (Fin (d k))
@@ -190,6 +260,7 @@ theorem optimization (hP : PressureFormula) (hu : 0 < u)
       Tendsto (fun k => gmat (Fin (n k)) (Fin (d k))
         {X | ∃ cp cm, u ^ 2 + best u ^ 2 + ε ≤ trained (rows X) cp cm}) atTop (𝓝 0) ∧
       ∃ (m : ℕ) (P : ∀ k, Access.Procedure Unit (n k) (d k) 1 1), Access.Stable m P ∧
+        Access.Cheap (fun k => returned (best u) ((P k).output m ())) ∧
         Tendsto (fun k => gmat (Fin (n k)) (Fin (d k))
           {X | absScore (X * (P k).output m () X) < best u - ε ∨
             signScore X (fun i => sgn ((X * (P k).output m () X) i 0)) < best u - ε ∨
@@ -208,8 +279,8 @@ theorem optimization (hP : PressureFormula) (hu : 0 < u)
   have η0 : 0 < η := by positivity
   have η1 : η * (4 * A + 1) = ε := by simp only [η]; field_simp
   have ηε : η ≤ ε := by nlinarith
-  obtain ⟨m, P, sP, h⟩ := (absolute_score hP hu hg hd η0).2
-  refine ⟨m, P, sP, ?_⟩
+  obtain ⟨m, P, sP, qP, h⟩ := (absolute_score hP hu hg hd η0).2
+  refine ⟨m, P, sP, cheap_returned (fun k => hg.pos k) hd A qP, ?_⟩
   have lim := h.add (middle_limit hu hg η0)
   rw [add_zero] at lim
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds lim (fun _ => bot_le) fun k =>
