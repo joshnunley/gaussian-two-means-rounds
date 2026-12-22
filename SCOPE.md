@@ -2,7 +2,7 @@
 
 This guide follows *Gaussian Two-Means and the Cost of Product Rounds*. All names are in namespace `GaussianRounds` unless another one is given. The [statement listing](logs/statements.log) shows the complete types of the main results and of every definition in them. There are no numerical inputs, simulations or external certificates.
 
-The library has two parts. The first proves Theorem 1, and Theorem 3 for the absolute score, from two named hypotheses. The second is a set of separate analytical reductions for steps of the written proof, most of which concern Theorem 2 and the training gain in Theorem 3.
+The library has two parts. The first proves Theorems 1 and 3 from two named hypotheses. The second is a set of separate analytical reductions for steps of the written proof, most of which now matter only for Theorem 2 and for the second hypothesis.
 
 ## Main results
 
@@ -13,8 +13,9 @@ The library has two parts. The first proves Theorem 1, and Theorem 3 for the abs
 | Theorem 1, stability of the direction and the operation count | | Written proof |
 | Section 3, a unique optimal price with contact at every time, equation (7) | `exists_best`, `best_unique`, `contact_all` | Contact uses `Curvature`. The rest has no hypothesis |
 | Theorem 3, meaning of $A_m$ for procedures | `round_upper`, `round_attained` in [RoundMain](lean/RoundMain.lean) | Proved, no hypothesis |
-| Theorem 3, $m(A-A_m)\to C_u$ and $0<C_u<\infty$ | `round_loss` in [RoundMain](lean/RoundMain.lean) | Proved from `Curvature` |
-| Theorem 3, $m(u^2+A^2-G_m)\to2AC_u$, and centers returned within the budget | `gainLimit`, `explicitCenters` and others below | Selected steps only |
+| Theorem 3, meaning of $G_m$ for procedures that return the direction, equation $G_m=u^2+H_m^2$ | `gain_upper`, `gain_attained` in [RoundTrain](lean/RoundTrain.lean) | Proved, no hypothesis |
+| Theorem 3, bounds for procedures that return the centers within the budget | `centers_upper`, `centers_attained` in [RoundReturn](lean/RoundReturn.lean) | Proved, no hypothesis |
+| Theorem 3, $m(A-A_m)\to C_u$, $m(u^2+A^2-G_m)\to2AC_u$ and $0<C_u<\infty$, and the same limit with returned centers | `product_rounds` in [RoundReturn](lean/RoundReturn.lean), from `round_loss` and `gain_loss` | Proved from `Curvature` |
 | Theorem 2, every near optimum | `combinedResidual`, `edgeIdentity`, `excludeLargeProjection`, `movedMargin` and others below | Selected steps only |
 
 ### The two hypotheses
@@ -31,9 +32,11 @@ They are propositions that appear as assumptions of the theorems. They are not a
 * `Rate R` says that $R$ is continuous, concave, nonincreasing and nonnegative on $[0,1]$, positive before one, with integrable reciprocal. `total u R` is $\mathcal F(R)$ in (5), `best u` is $A(u)$, and `Best u R` says that $R$ is a minimizer. `best_gt` proves $A(u)>u$.
 * The sign term of $\mathcal F$ is `value R`. It is the limit over grids of a finite backward recursion of logarithmic Gaussian averages. This replaces the partial differential equation and the diffusion of the paper. For each piecewise linear price the recursion is exact.
 * `Access.Procedure` is a randomized adaptive procedure. In each round it requests a product with $\mathbf X$ and then one with $\mathbf X^\top$, both of a given width, and it returns a unit vector after `m` rounds. `Access.roundRegion 1 m u` is the region $\mathcal L_{1,m}(u)$ in (3). `roundBest u m` is $A_m$ in (4).
+* `splitBest u m` is $H_m$ in (4). A split of a law $\nu$ is given by the conditional mean `s (x 0)` in $[-1,1]$ of the sign $S$ at the observation, which determines both $\mathbb E S$ and $\mathbb E SY$. `Rule` says that the sign is not almost surely constant, and `covar` is the covariance divided by the standard deviation of the sign. `gainBest u m` is $G_m=u^2+H_m^2$.
+* `gain_upper` allows any two centers whose difference is a multiple of the returned direction. In `gain_attained` the centers lie on the line through the mean at two fixed distances. A `Fitter` is a procedure that returns two centers as arbitrary measurable functions of its seed and all replies.
 * `leading u R` is $C_u$, written with the derivative of $R$, which exists almost everywhere.
 
-The laws in the last two items, and the theorems that connect them with matrix products, come from the companion paper on projection access (Hexagon 2612.05496). They are proved in its [repository](https://github.com/joshnunley/projection-access). The modules used here are fetched at a pinned commit and rebuilt with this library.
+The procedures, the region of laws and the theorems that connect the two come from the companion paper on projection access (Hexagon 2612.05496). They are proved in its [repository](https://github.com/joshnunley/projection-access). The modules used here are fetched at a pinned commit and rebuilt with this library.
 
 ### Order of the proof
 
@@ -48,13 +51,16 @@ The laws in the last two items, and the theorems that connect them with matrix p
 | Two free centers, with unequal and rare groups | RoundSkew, RoundUneven, RoundSplit, RoundMinor, RoundFree |
 | Theorem 3, loss of every schedule | RoundFinal, RoundAnchor, RoundCells, RoundPaced, RoundCellsLow, RoundLead, RoundRound, RoundLinear, RoundRefine, RoundCoarse, RoundTransfer |
 | Theorem 3, a schedule that attains the constant | RoundBlocks, RoundGrid, RoundBridge, RoundPlace, RoundAttain |
-| Theorem 3, positivity of the constant and the limit | RoundMoving, RoundCost, RoundMain |
+| Theorem 3, positivity of the constant and the limit for the absolute score | RoundMoving, RoundCost, RoundMain |
+| Unequal groups on every grid, with a loss that does not depend on the grid | RoundSemi, RoundFar, RoundApart, RoundStrict, RoundLopsided, RoundRise |
+| Theorem 3, loss of every schedule for any two groups | RoundSkewLoss, RoundSkewRate |
+| Theorem 3, splits of a law, the limit for the training gain, and procedures | RoundRule, RoundSkewCost, RoundTrain, RoundReturn |
 
 The Lean proof differs from the written one in one respect that matters for a reader. It works on finite grids throughout and uses no stochastic calculus. Near optimal signs are compared directly through `RoundSame`, which gives convergence of their predictions without passing to a limiting diffusion.
 
 # Separate analytical reductions
 
-The rest of this guide describes the 22 modules of the first release. Each checks a deterministic step of the written proof, with its inputs as hypotheses. The main results above do not use them, except for the center identities in RoundBalance, RoundCenters and RoundAssigned. For Theorem 1 and the absolute score in Theorem 3, the written links named below are now covered by the main results.
+The rest of this guide describes the 22 modules of the first release. Each checks a deterministic step of the written proof, with its inputs as hypotheses. The main results above do not use them, except for the center identities in RoundBalance, RoundCenters and RoundAssigned and the elementary limits in RoundLimits. For Theorems 1 and 3, the written links named below are now covered by the main results, except those of Section 4, which prove `Curvature`.
 
 In paper notation $d/n\to u^2>0$, $R$ is the minimizing reciprocal price, $k=1/R$, $\gamma=-R'_+$, $M=\Gamma'$, and $c=R(1)$. The letter $m$ denotes a plateau height in §4, mean sign in §6 and round count in §8. All limits of performance in §8 take dimension first. Norms and inner products below can use a general real Hilbert space, including the space of square-integrable random variables with its expectation inner product.
 

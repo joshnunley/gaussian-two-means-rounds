@@ -75,3 +75,15 @@ RoundOptimum
 RoundValue
 RoundFree
 RoundMain
+RoundRule
+RoundSemi
+RoundFar
+RoundApart
+RoundStrict
+RoundLopsided
+RoundRise
+RoundSkewLoss
+RoundSkewRate
+RoundSkewCost
+RoundTrain
+RoundReturn

@@ -157,28 +157,52 @@ theorem coarse_paced (hn : 0 < n) {q : ℕ → ℕ} (hS : Access.Schedule J S)
           mul_le_mul_of_nonneg_left (err.trans fin) (sq_nonneg u)
       _ = _ := by ring
 
-/-- **Every schedule with `m` rounds loses at least the leading constant over `m`.** -/
-theorem schedule_loss (h : Best u R) (h1 : 0 < R 1) (hγ : Wedge γ)
-    (e : ∀ t ∈ Icc (0 : ℝ) 1, R t = tail (R 1) γ t)
-    (hc : ∀ t, 0 ≤ t → t < 1 → Gamma R t = pay u R t) {X : ℝ}
-    (hX : X < u ^ 2 / 2 * (∫ t in (0 : ℝ)..1, 1 / R t * √(γ t)) ^ 2) :
-    ∃ m₀ : ℕ, 0 < m₀ ∧ ∀ m ≥ m₀, ∀ ν ∈ Access.roundOutputs 1 m u,
-      ∫ x, |x 0| ∂ν ≤ total u R - X / m := by
-  obtain ⟨m₀, m0, key⟩ := paced_rate h h1 hγ e hc hX
-  refine ⟨m₀, m0, fun m hm => ?_⟩
-  obtain ⟨N₀, hN₀, p₀, hp₀⟩ := key m hm
-  rintro ν ⟨S, D, hS, hD, rfl⟩
+/-- Outputs have a second moment. -/
+lemma output_memLp {ν : Measure (Fin 1 → ℝ)} (h : ν ∈ Access.roundOutputs 1 m u) :
+    MemLp (fun x : Fin 1 → ℝ => x 0) 2 ν ∧ IsProbabilityMeasure ν := by
+  refine ⟨?_, Access.roundOutputs_prob ν h⟩
+  obtain ⟨S, D, hS, hD, rfl⟩ := h
+  have mo : Measurable fun x : Access.Input 1 (m + 1) => ∑ j, x.2 j + u • D x := by
+    have := hD.meas; fun_prop
+  unfold Access.outputLaw
+  rw [memLp_map_measure_iff (measurable_pi_apply 0).aestronglyMeasurable mo.aemeasurable]
+  have a : ∀ j : Fin (m + 1), MemLp (fun x : Access.Input 1 (m + 1) => x.2 j 0) 2
+      (Access.inputs (m + 1) S) := by
+    intro j
+    have mp : MeasurePreserving (fun x : Access.Input 1 (m + 1) => x.2 j)
+        (Access.inputs (m + 1) S) (Access.gauss (S (j + 1) - S j)) :=
+      (measurePreserving_eval (fun j : Fin (m + 1) => Access.gauss (S (j + 1) - S j)) j).comp
+        measurePreserving_snd
+    have g := gauss_lift (hS.mono j j.2)
+    have l : MemLp (fun x : Fin 1 → ℝ => x 0) 2 (Access.gauss (S (j + 1) - S j)) := by
+      rw [← g.map_eq, memLp_map_measure_iff (measurable_pi_apply 0).aestronglyMeasurable
+        g.measurable.aemeasurable]
+      exact memLp_id_gaussianReal 2
+    exact l.comp_measurePreserving mp
+  have b := (memLp_finsetSum' Finset.univ fun j _ => a j).add
+    (((memLp_pi_iff.1 hD.sq) 0).const_mul u)
+  refine (memLp_congr_ae (Eventually.of_forall fun x => ?_)).2 b
+  simp [Function.comp]
+
+/-- **Schedules on fine grids.** Lipschitz scores of `m` rounds are approached by displacements on
+fine grids with at most `m + 2` cuts, with the same grid for every score. -/
+theorem schedule_near {m N₀ : ℕ} (hN₀ : 0 < N₀) {ν : Measure (Fin 1 → ℝ)}
+    (hν : ν ∈ Access.roundOutputs 1 m u) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ p : ℕ in atTop, 0 < p ∧ ∃ (P : Finset ℕ) (D : Access.Input 1 (N₀ * p) → ℝ),
+      Paced (seeded (N₀ * p)) P u (u ^ 2 / (N₀ * p : ℕ)) D ∧ P.card ≤ m + 2 ∧
+      ∀ (L : ℝ) (f : ℝ → ℝ), Lip L f → ∫ x, f (x 0) ∂ν ≤
+        ∫ x, f ((seeded (N₀ * p)).pos (N₀ * p) x + D x) ∂(Access.inputs (N₀ * p) (even (N₀ * p))) +
+          L * ε := by
+  obtain ⟨S, D, hS, hD, rfl⟩ := hν
   obtain ⟨n₁, fits⟩ := exists_fits hS
-  have lim : Tendsto (fun p : ℕ => total u R - X / m + ((m + 1 : ℕ) : ℝ) * √(1 / (N₀ * p : ℕ)))
-      atTop (𝓝 (total u R - X / m + ((m + 1 : ℕ) : ℝ) * √0)) := by
-    refine tendsto_const_nhds.add (Tendsto.const_mul _ ((Real.continuous_sqrt.tendsto 0).comp ?_))
+  have lim : Tendsto (fun p : ℕ => ((m + 1 : ℕ) : ℝ) * √(1 / (N₀ * p : ℕ)))
+      atTop (𝓝 (((m + 1 : ℕ) : ℝ) * √0)) := by
+    refine Tendsto.const_mul _ ((Real.continuous_sqrt.tendsto 0).comp ?_)
     exact tendsto_one_div_atTop_nhds_zero_nat.comp (tendsto_id.const_mul_atTop' hN₀)
-  rw [Real.sqrt_zero, mul_zero, add_zero] at lim
-  refine ge_of_tendsto lim ?_
-  filter_upwards [eventually_ge_atTop (max p₀ (n₁ + 1))] with p hp
-  have p1 : p₀ ≤ p := (le_max_left _ _).trans hp
-  have p2 : n₁ + 1 ≤ p := (le_max_right _ _).trans hp
+  rw [Real.sqrt_zero, mul_zero] at lim
+  filter_upwards [eventually_ge_atTop (n₁ + 1), lim.eventually (ge_mem_nhds hε)] with p p2 hp
   have pn : p ≤ N₀ * p := Nat.le_mul_of_pos_left _ hN₀
+  refine ⟨by omega, ?_⟩
   set n := N₀ * p with hn
   have n0 : 0 < n := by omega
   have F := fits n (by omega) n0
@@ -188,30 +212,56 @@ theorem schedule_loss (h : Best u R) (h1 : 0 < R 1) (hγ : Wedge γ)
   have pc := coarse_paced (u := u) n0 hS F hD m.succ_pos
   have card : ((Finset.range (m + 1 + 1)).image q).card ≤ m + 2 :=
     Finset.card_image_le.trans (Finset.card_range _).le
-  have main := hp₀ p p1 (by omega) n rfl (seeded n) _ _ pc card
   obtain ⟨i1, near⟩ := shrink_near F n0
   set ψ := shrink (fun j => S j 0 0) (m + 1) n q
+  refine ⟨_, _, pc, card, fun L f hf => ?_⟩
+  have L0 : 0 ≤ L := by have := (abs_nonneg _).trans (hf 1 0); simpa using this
+  have cf : Continuous fun x : Fin 1 → ℝ => f (x 0) := hf.short.cont.comp (continuous_apply 0)
   have mo : Measurable fun x : Access.Input 1 (m + 1) => ∑ j, x.2 j + u • D x := by
     have := hD.meas; fun_prop
-  have val : ∫ x, |x 0| ∂(Access.outputLaw (m + 1) S u D) =
-      ∫ p, |∑ j, (ψ p).2 j 0 + u * D (ψ p) 0| ∂(Access.inputs n (even n)) := by
+  have val : ∫ x, f (x 0) ∂(Access.outputLaw (m + 1) S u D) =
+      ∫ p, f (∑ j, (ψ p).2 j 0 + u * D (ψ p) 0) ∂(Access.inputs n (even n)) := by
     unfold Access.outputLaw
     rw [← mp.map_eq, Measure.map_map mo mp.measurable, integral_map (mo.comp mp.measurable).aemeasurable
-      ((measurable_pi_apply 0).abs.aestronglyMeasurable)]
+      cf.aestronglyMeasurable]
     refine integral_congr_ae (Eventually.of_forall fun p => ?_)
     simp only [Function.comp, Pi.add_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+  obtain ⟨a, pa⟩ := output_memLp (u := u) ⟨S, D, hS, hD, rfl⟩
+  have i0 : Integrable (fun p => f (∑ j, (ψ p).2 j 0 + u * D (ψ p) 0)) (Access.inputs n (even n)) := by
+    have b := Walk.short_int hf.short a
+    unfold Access.outputLaw at b
+    rw [← mp.map_eq, Measure.map_map mo mp.measurable, integrable_map_measure
+      cf.aestronglyMeasurable (mo.comp mp.measurable).aemeasurable] at b
+    refine b.congr (Eventually.of_forall fun p => ?_)
+    simp only [Function.comp, Pi.add_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
   rw [val]
-  have i2 : Integrable (fun p => (seeded n).pos n p + u * D (ψ p) 0) (Access.inputs n (even n)) :=
-    ((Walk.pos_memLp le_rfl).add pc.lp).integrable (by norm_num)
-  have e3 : ∀ p, ∑ j, (ψ p).2 j 0 + u * D (ψ p) 0 = ((seeded n).pos n p + u * D (ψ p) 0) -
-      ((seeded n).pos n p - ∑ j, (ψ p).2 j 0) := fun p => by ring
-  calc _ ≤ ∫ p, (|(seeded n).pos n p + u * D (ψ p) 0| +
-        |(seeded n).pos n p - ∑ j, (ψ p).2 j 0|) ∂(Access.inputs n (even n)) := by
-        refine integral_mono_of_nonneg (Eventually.of_forall fun _ => abs_nonneg _)
-          (i2.abs.add i1.abs) (Eventually.of_forall fun p => ?_)
+  have i2 : Integrable (fun p => f ((seeded n).pos n p + u * D (ψ p) 0)) (Access.inputs n (even n)) :=
+    Walk.short_int hf.short ((Walk.pos_memLp le_rfl).add pc.lp)
+  calc _ ≤ ∫ p, (f ((seeded n).pos n p + u * D (ψ p) 0) +
+        L * |(seeded n).pos n p - ∑ j, (ψ p).2 j 0|) ∂(Access.inputs n (even n)) := by
+        refine integral_mono i0 (i2.add (i1.abs.const_mul L)) fun p => ?_
+        have b := (le_abs_self _).trans (hf (∑ j, (ψ p).2 j 0 + u * D (ψ p) 0)
+          ((seeded n).pos n p + u * D (ψ p) 0))
+        rw [add_sub_add_right_eq_sub, abs_sub_comm] at b
         simp only
-        rw [e3]; exact abs_sub _ _
-    _ = _ := integral_add i2.abs i1.abs
-    _ ≤ _ := add_le_add main near
+        linarith
+    _ = _ := by rw [integral_add i2 (i1.abs.const_mul L), integral_const_mul]
+    _ ≤ _ := add_le_add le_rfl (mul_le_mul_of_nonneg_left (near.trans hp) L0)
+
+/-- **Every schedule with `m` rounds loses at least the leading constant over `m`.** -/
+theorem schedule_loss (h : Best u R) (h1 : 0 < R 1) (hγ : Wedge γ)
+    (e : ∀ t ∈ Icc (0 : ℝ) 1, R t = tail (R 1) γ t)
+    (hc : ∀ t, 0 ≤ t → t < 1 → Gamma R t = pay u R t) {X : ℝ}
+    (hX : X < u ^ 2 / 2 * (∫ t in (0 : ℝ)..1, 1 / R t * √(γ t)) ^ 2) :
+    ∃ m₀ : ℕ, 0 < m₀ ∧ ∀ m ≥ m₀, ∀ ν ∈ Access.roundOutputs 1 m u,
+      ∫ x, |x 0| ∂ν ≤ total u R - X / m := by
+  obtain ⟨m₀, m0, key⟩ := paced_rate h h1 hγ e hc hX
+  refine ⟨m₀, m0, fun m hm ν hν => ?_⟩
+  obtain ⟨N₀, hN₀, p₀, hp₀⟩ := key m hm
+  refine le_of_forall_pos_le_add fun ε hε => ?_
+  obtain ⟨p, hp, p0, P, D, hD, card, near⟩ :=
+    ((eventually_ge_atTop p₀).and (schedule_near hN₀ hν hε)).exists
+  have a := near 1 _ lip_abs
+  linarith [hp₀ p hp p0 _ rfl (seeded _) P D hD card]
 
 end GaussianRounds

@@ -1,9 +1,15 @@
-import RoundMain
+import RoundReturn
 /-! The main results with the definitions and the two named hypotheses in their statements. -/
 #check @GaussianRounds.optimization
 #check @GaussianRounds.round_upper
 #check @GaussianRounds.round_attained
 #check @GaussianRounds.round_loss
+#check @GaussianRounds.gain_upper
+#check @GaussianRounds.gain_attained
+#check @GaussianRounds.gain_loss
+#check @GaussianRounds.centers_upper
+#check @GaussianRounds.centers_attained
+#check @GaussianRounds.product_rounds
 #print GaussianRounds.PressureFormula
 #print GaussianRounds.Curvature
 #print GaussianRounds.best
@@ -14,9 +20,18 @@ import RoundMain
 #print GaussianRounds.Cone
 #print GaussianRounds.leading
 #print GaussianRounds.roundBest
+#print GaussianRounds.gainBest
+#print GaussianRounds.splitBest
+#print GaussianRounds.covar
+#print GaussianRounds.Rule
+#print GaussianRounds.Fitter
+#print GaussianRounds.Fitter.gain
 #print GaussianRounds.absScore
 #print GaussianRounds.signScore
 #print GaussianRounds.trained
+#print GaussianRounds.middle
+#print GaussianRounds.rows
+#print GaussianRounds.column
 #print GaussianRounds.inner
 #print GaussianRounds.run
 #print GaussianRounds.pull

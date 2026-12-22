@@ -401,10 +401,13 @@ theorem turned_nonpos (hl : ∀ k, 0 ≤ l k) (hd : ∀ k, d k ≠ 0) {θ x : �
     rw [mul_add, e]; linarith
   exact nonpos_of_mul_nonpos_right fin az
 
-/-- **Unequal groups do no better.** For every parameter some starting point of the recursion with
-end value `skew θ` has at most the value of the symmetric recursion at the origin. -/
-theorem skew_min (hl : ∀ k, 0 ≤ l k) (hd : ∀ k, d k ≠ 0) (n k : ℕ) {θ : ℝ} (hθ : 0 ≤ θ) :
-    ∃ x, run l d (skew θ) k (n + 1) x ≤ run l d (fun x => |x|) k (n + 1) 0 := by
+/-- Minima of the recursion drop at the rate that holds at every minimum. -/
+theorem skew_drop (hl : ∀ k, 0 ≤ l k) (hd : ∀ k, d k ≠ 0) (n k : ℕ) {a b κ : ℝ} (ha : 0 ≤ a)
+    (hab : a ≤ b) (hκ : ∀ t ∈ Ico a b, ∀ x, (∀ y, run l d (skew t) k (n + 1) x ≤
+      run l d (skew t) k (n + 1) y) → (t = 0 → 0 ≤ x) →
+        pull l d (skew t) (turned t) k (n + 1) x ≤ -κ) :
+    ∃ x, (∀ y, run l d (skew b) k (n + 1) x ≤ run l d (skew b) k (n + 1) y) ∧
+      ∀ y, run l d (skew b) k (n + 1) x ≤ run l d (skew a) k (n + 1) y - κ * (b - a) := by
   have fam := fam_skew.run hl hd (n + 1) k
   set H : ℝ → ℝ → ℝ := fun θ => run l d (skew θ) k (n + 1)
   have cont : ∀ t, Continuous (H t) := fun t => (fam.short t).cont
@@ -426,24 +429,26 @@ theorem skew_min (hl : ∀ k, 0 ≤ l k) (hd : ∀ k, d k ≠ 0) (n k : ℕ) {θ
       · rw [ev]; exact hx y
     · exact ⟨x, hx, fun h' => absurd h' h⟩
   choose x hx h0 using ex
-  obtain ⟨C, C0, hC⟩ := fam.lip θ
-  have ab : ∀ t ∈ Icc 0 θ, |t| ≤ θ := fun t ht => by rw [abs_of_nonneg ht.1]; exact ht.2
-  set B := Real.exp θ * C
-  have xb : ∀ t ∈ Icc 0 θ, |x t| ≤ B := fun t ht => by
+  have hb : 0 ≤ b := ha.trans hab
+  obtain ⟨C, C0, hC⟩ := fam.lip b
+  have ab : ∀ t ∈ Icc a b, |t| ≤ b := fun t ht => by
+    rw [abs_of_nonneg (ha.trans ht.1)]; exact ht.2
+  set B := Real.exp b * C
+  have xb : ∀ t ∈ Icc a b, |x t| ≤ B := fun t ht => by
     have a := (low t (x t)).trans ((hx t 0).trans ((le_abs_self _).trans (hC t (ab t ht)).2.1))
-    have b : Real.exp (-θ) ≤ Real.exp (-|t|) := Real.exp_le_exp.2 (neg_le_neg (ab t ht))
+    have b := Real.exp_le_exp.2 (neg_le_neg (ab t ht))
     have c := (mul_le_mul_of_nonneg_right b (abs_nonneg (x t))).trans a
     rw [Real.exp_neg, inv_mul_le_iff₀ (Real.exp_pos _)] at c
     exact c
-  have step : ∀ s ∈ Icc 0 θ, ∀ t ∈ Icc 0 θ, ∀ y, |H t y - H s y| ≤ C * (1 + |y|) * |t - s| := by
+  have step : ∀ s ∈ Icc a b, ∀ t ∈ Icc a b, ∀ y, |H t y - H s y| ≤ C * (1 + |y|) * |t - s| := by
     intro s hs t ht y
-    have := (convex_Icc 0 θ).norm_image_sub_le_of_norm_hasDerivWithin_le (f := fun t => H t y)
+    have := (convex_Icc a b).norm_image_sub_le_of_norm_hasDerivWithin_le (f := fun t => H t y)
       (f' := fun t => pull l d (skew t) (turned t) k (n + 1) y) (C := C * (1 + |y|))
       (fun t _ => (fam.der t y).hasDerivWithinAt)
       (fun t ht => (hC t (ab t ht)).2.2 y) hs ht
     simpa [Real.norm_eq_abs] using this
   set G : ℝ → ℝ := fun t => H t (x t)
-  have le : ∀ s ∈ Icc 0 θ, ∀ t ∈ Icc 0 θ, G t ≤ G s + C * (1 + B) * |t - s| := fun s hs t ht => by
+  have le : ∀ s ∈ Icc a b, ∀ t ∈ Icc a b, G t ≤ G s + C * (1 + B) * |t - s| := fun s hs t ht => by
     have a := hx t (x s)
     have b := (abs_le.1 (step s hs t ht (x s))).2
     have c : C * (1 + |x s|) * |t - s| ≤ C * (1 + B) * |t - s| := by
@@ -451,7 +456,7 @@ theorem skew_min (hl : ∀ k, 0 ≤ l k) (hd : ∀ k, d k ≠ 0) (n k : ℕ) {θ
       gcongr
     simp only [G]; linarith
   have B0 : 0 ≤ B := by positivity
-  have gc : ContinuousOn G (Icc 0 θ) := by
+  have gc : ContinuousOn G (Icc a b) := by
     refine LipschitzOnWith.continuousOn (K := (C * (1 + B)).toNNReal) ?_
     refine LipschitzOnWith.of_dist_le_mul fun s hs t ht => ?_
     rw [Real.dist_eq, Real.dist_eq, abs_le]
@@ -460,10 +465,14 @@ theorem skew_min (hl : ∀ k, 0 ≤ l k) (hd : ∀ k, d k ≠ 0) (n k : ℕ) {θ
     rw [abs_sub_comm] at a
     rw [Real.coe_toNNReal _ (by positivity)]
     constructor <;> linarith
-  have key := image_le_of_liminf_slope_right_le_deriv_boundary gc (B := fun _ => G 0)
-    (B' := fun _ => 0) le_rfl continuousOn_const (fun t _ => hasDerivWithinAt_const _ _ _)
+  have line : ∀ t, HasDerivAt (fun t => G a - κ * (t - a)) (-κ) t := fun t => by
+    have := (((hasDerivAt_id t).sub_const a).const_mul κ).const_sub (G a)
+    simpa using this
+  have key := image_le_of_liminf_slope_right_le_deriv_boundary gc (B := fun t => G a - κ * (t - a))
+    (B' := fun _ => -κ) (by simp) (fun t _ => (line t).continuousAt.continuousWithinAt)
+    (fun t _ => (line t).hasDerivWithinAt)
     fun t ht r hr => by
-      have dn := turned_nonpos hl hd ht.1 n k (hx t) (h0 t)
+      have dn := hκ t ht (x t) (hx t) (h0 t)
       have sl := hasDerivAt_iff_tendsto_slope.1 (fam.der t (x t))
       have ev := (sl.mono_left (nhdsWithin_mono t (t := {t}ᶜ) (s := Ioi t) fun s hs => ne_of_gt (mem_Ioi.1 hs))).eventually
         (gt_mem_nhds (dn.trans_lt hr))
@@ -473,11 +482,17 @@ theorem skew_min (hl : ∀ k, 0 ≤ l k) (hd : ∀ k, d k ≠ 0) (n k : ℕ) {θ
       have : t < s := hs.2
       refine div_le_div_of_nonneg_right ?_ (by linarith)
       exact sub_le_sub_right (hx s (x t)) _
-  refine ⟨x θ, (key (right_mem_Icc.2 hθ)).trans ?_⟩
-  have a := hx 0 0
-  simp only [G]
-  refine a.trans (le_of_eq ?_)
-  simp only [H]; rw [skew_zero]
+  refine ⟨x b, hx b, fun y => (key (right_mem_Icc.2 hab)).trans ?_⟩
+  exact sub_le_sub_right (hx a y) _
+
+/-- **Unequal groups do no better.** For every parameter some starting point of the recursion with
+end value `skew θ` has at most the value of the symmetric recursion at the origin. -/
+theorem skew_min (hl : ∀ k, 0 ≤ l k) (hd : ∀ k, d k ≠ 0) (n k : ℕ) {θ : ℝ} (hθ : 0 ≤ θ) :
+    ∃ x, run l d (skew θ) k (n + 1) x ≤ run l d (fun x => |x|) k (n + 1) 0 := by
+  obtain ⟨x, -, hx⟩ := skew_drop hl hd n k (κ := 0) le_rfl hθ fun t ht x hx h0 => by
+    rw [neg_zero]; exact turned_nonpos hl hd ht.1 n k hx h0
+  refine ⟨x, (hx 0).trans (le_of_eq ?_)⟩
+  rw [skew_zero]; ring
 
 end GaussianRounds
 

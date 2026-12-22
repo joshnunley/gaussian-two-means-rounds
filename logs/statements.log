@@ -77,6 +77,95 @@
             0 < GaussianRounds.leading u R ∧
               Filter.Tendsto (fun m => ↑m * (GaussianRounds.best u - GaussianRounds.roundBest u m)) Filter.atTop
                 (nhds (GaussianRounds.leading u R))
+@GaussianRounds.gain_upper : ∀ {u : ℝ} {m : ℕ} {n d : ℕ → ℕ},
+  0 < u →
+    Access.Growing n d u →
+      1 ≤ m →
+        ∀ {w : ℕ → ℕ},
+          Filter.Tendsto (fun k => ↑(w k) / ↑(d k)) Filter.atTop (nhds 0) →
+            ∀ {Ω : ℕ → Type u_1} [inst : (k : ℕ) → MeasurableSpace (Ω k)] (μ : (k : ℕ) → MeasureTheory.Measure (Ω k))
+              [∀ (k : ℕ), MeasureTheory.IsProbabilityMeasure (μ k)]
+              (P : (k : ℕ) → Access.Procedure (Ω k) (n k) (d k) (w k) 1) {ε : ℝ},
+              0 < ε →
+                Filter.Tendsto
+                  (fun k =>
+                    ((μ k).prod (Access.Exposure.gmat (Fin (n k)) (Fin (d k))))
+                      {x |
+                        ∃ cp cm r,
+                          cp - cm = r • GaussianRounds.column ((P k).output m x.1 x.2) ∧
+                            GaussianRounds.gainBest u m + ε ≤ GaussianRounds.trained (GaussianRounds.rows x.2) cp cm})
+                  Filter.atTop (nhds 0)
+@GaussianRounds.gain_attained : ∀ {u : ℝ} {n d : ℕ → ℕ},
+  0 < u →
+    Access.Growing n d u →
+      (∀ (k : ℕ), 1 ≤ d k) →
+        ∀ (m : ℕ) {ε : ℝ},
+          0 < ε →
+            ∃ a b P,
+              Filter.Tendsto
+                (fun k =>
+                  (Access.Exposure.gmat (Fin (n k)) (Fin (d k)))
+                    {X |
+                      GaussianRounds.trained (GaussianRounds.rows X)
+                          (GaussianRounds.middle (GaussianRounds.rows X) +
+                            a • GaussianRounds.column ((P k).output m () X))
+                          (GaussianRounds.middle (GaussianRounds.rows X) -
+                            b • GaussianRounds.column ((P k).output m () X)) <
+                        GaussianRounds.gainBest u m - ε})
+                Filter.atTop (nhds 0)
+@GaussianRounds.gain_loss : ∀ {u : ℝ},
+  GaussianRounds.Curvature →
+    0 < u →
+      ∃ R,
+        GaussianRounds.Best u R ∧
+          (∀ (R' : ℝ → ℝ), GaussianRounds.Best u R' → ∀ t ∈ Set.Icc 0 1, R' t = R t) ∧
+            0 < GaussianRounds.leading u R ∧
+              Filter.Tendsto (fun m => ↑m * (u ^ 2 + GaussianRounds.best u ^ 2 - GaussianRounds.gainBest u m))
+                Filter.atTop (nhds (2 * GaussianRounds.best u * GaussianRounds.leading u R))
+@GaussianRounds.centers_upper : ∀ {u : ℝ} {m : ℕ} {n d : ℕ → ℕ},
+  0 < u →
+    Access.Growing n d u →
+      (∀ (k : ℕ), 1 ≤ d k) →
+        1 ≤ m →
+          ∀ {w : ℕ → ℕ},
+            Filter.Tendsto (fun k => ↑(w k) / ↑(d k)) Filter.atTop (nhds 0) →
+              ∀ {Ω : ℕ → Type u_1} [inst : (k : ℕ) → MeasurableSpace (Ω k)] (μ : (k : ℕ) → MeasureTheory.Measure (Ω k))
+                [∀ (k : ℕ), MeasureTheory.IsProbabilityMeasure (μ k)]
+                (F : (k : ℕ) → GaussianRounds.Fitter (Ω k) (n k) (d k) (w k)) {ε : ℝ},
+                0 < ε →
+                  Filter.Tendsto
+                    (fun k =>
+                      ((μ k).prod (Access.Exposure.gmat (Fin (n k)) (Fin (d k))))
+                        {x | GaussianRounds.gainBest u m + ε ≤ (F k).gain m x.1 x.2})
+                    Filter.atTop (nhds 0)
+@GaussianRounds.centers_attained : ∀ {u : ℝ} {n d : ℕ → ℕ},
+  0 < u →
+    Access.Growing n d u →
+      (∀ (k : ℕ), 1 ≤ d k) →
+        ∀ (m : ℕ) {ε : ℝ},
+          0 < ε →
+            ∃ F,
+              Filter.Tendsto
+                (fun k =>
+                  (Access.Exposure.gmat (Fin (n k)) (Fin (d k)))
+                    {X | (F k).gain (m + 1) () X < GaussianRounds.gainBest u m - ε})
+                Filter.atTop (nhds 0)
+@GaussianRounds.product_rounds : ∀ {u : ℝ},
+  GaussianRounds.Curvature →
+    0 < u →
+      ∃ R,
+        GaussianRounds.Best u R ∧
+          (∀ (R' : ℝ → ℝ), GaussianRounds.Best u R' → ∀ t ∈ Set.Icc 0 1, R' t = R t) ∧
+            0 < GaussianRounds.leading u R ∧
+              Filter.Tendsto (fun m => ↑m * (GaussianRounds.best u - GaussianRounds.roundBest u m)) Filter.atTop
+                  (nhds (GaussianRounds.leading u R)) ∧
+                Filter.Tendsto (fun m => ↑m * (u ^ 2 + GaussianRounds.best u ^ 2 - GaussianRounds.gainBest u m))
+                    Filter.atTop (nhds (2 * GaussianRounds.best u * GaussianRounds.leading u R)) ∧
+                  ∀ (Q : ℕ → ℝ),
+                    (∀ (m : ℕ), GaussianRounds.gainBest u m ≤ Q (m + 1)) →
+                      (∀ (m : ℕ), Q (m + 1) ≤ GaussianRounds.gainBest u (m + 1)) →
+                        Filter.Tendsto (fun m => (↑m + 1) * (u ^ 2 + GaussianRounds.best u ^ 2 - Q (m + 1)))
+                          Filter.atTop (nhds (2 * GaussianRounds.best u * GaussianRounds.leading u R))
 def GaussianRounds.PressureFormula : Prop :=
 ∀ (c α : ℝ) (n d : ℕ → ℕ) [∀ (k : ℕ), NeZero (n k)] (σ : (k : ℕ) → MeasureTheory.Measure (Matrix (Fin (d k)) (Fin 1) ℝ))
   [∀ (k : ℕ), MeasureTheory.IsProbabilityMeasure (σ k)],
@@ -161,12 +250,58 @@ def GaussianRounds.leading : ℝ → (ℝ → ℝ) → ℝ :=
 fun u R => u ^ 2 / 2 * (∫ (t : ℝ) in 0..1, √(-deriv R t) / R t) ^ 2
 def GaussianRounds.roundBest : ℝ → ℕ → ℝ :=
 fun u m => sSup {v | ∃ ν ∈ Access.roundRegion 1 m u, v = ∫ (x : Fin 1 → ℝ), |x 0| ∂ν}
+def GaussianRounds.gainBest : ℝ → ℕ → ℝ :=
+fun u m => u ^ 2 + GaussianRounds.splitBest u m ^ 2
+def GaussianRounds.splitBest : ℝ → ℕ → ℝ :=
+fun u m =>
+  sSup
+    {v |
+      ∃ ν ∈ Access.roundRegion 1 m u,
+        ∃ s,
+          Measurable s ∧
+            (GaussianRounds.Rule ν fun x => s (x 0)) ∧ v = GaussianRounds.covar ν (fun x => s (x 0)) fun x => x 0}
+def GaussianRounds.covar.{u_1} : {Ω : Type u_1} →
+  [inst : MeasurableSpace Ω] → MeasureTheory.Measure Ω → (Ω → ℝ) → (Ω → ℝ) → ℝ :=
+fun {Ω} [MeasurableSpace Ω] μ S Y =>
+  (∫ (ω : Ω), S ω * Y ω ∂μ - (∫ (ω : Ω), S ω ∂μ) * ∫ (ω : Ω), Y ω ∂μ) / √(1 - (∫ (ω : Ω), S ω ∂μ) ^ 2)
+structure GaussianRounds.Rule.{u_1} {Ω : Type u_1} [MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω) (S : Ω → ℝ) : Prop
+number of parameters: 4
+fields:
+  GaussianRounds.Rule.meas : Measurable S
+  GaussianRounds.Rule.le : ∀ (ω : Ω), |S ω| ≤ 1
+  GaussianRounds.Rule.mean : |∫ (ω : Ω), S ω ∂μ| < 1
+constructor:
+  GaussianRounds.Rule.mk.{u_1} {Ω : Type u_1} [MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω} {S : Ω → ℝ}
+    (meas : Measurable S) (le : ∀ (ω : Ω), |S ω| ≤ 1) (mean : |∫ (ω : Ω), S ω ∂μ| < 1) : GaussianRounds.Rule μ S
+structure GaussianRounds.Fitter.{u_1} (Ω : Type u_1) [MeasurableSpace Ω] (n d w : ℕ) : Type u_1
+number of parameters: 5
+fields:
+  GaussianRounds.Fitter.run : Access.Procedure Ω n d w 0
+  GaussianRounds.Fitter.plus : Ω × Access.Reply n d w → EuclideanSpace ℝ (Fin d)
+  GaussianRounds.Fitter.minus : Ω × Access.Reply n d w → EuclideanSpace ℝ (Fin d)
+  GaussianRounds.Fitter.plus_meas : Measurable self.plus
+  GaussianRounds.Fitter.minus_meas : Measurable self.minus
+constructor:
+  GaussianRounds.Fitter.mk.{u_1} {Ω : Type u_1} [MeasurableSpace Ω] {n d w : ℕ} (run : Access.Procedure Ω n d w 0)
+    (plus minus : Ω × Access.Reply n d w → EuclideanSpace ℝ (Fin d)) (plus_meas : Measurable plus)
+    (minus_meas : Measurable minus) : GaussianRounds.Fitter Ω n d w
+def GaussianRounds.Fitter.gain.{u_1} : {Ω : Type u_1} →
+  [inst : MeasurableSpace Ω] → {n d w : ℕ} → GaussianRounds.Fitter Ω n d w → ℕ → Ω → Matrix (Fin n) (Fin d) ℝ → ℝ :=
+fun {Ω} [MeasurableSpace Ω] {n d w} F m ω X =>
+  GaussianRounds.trained (GaussianRounds.rows X) (F.plus (ω, F.run.replies ω X m)) (F.minus (ω, F.run.replies ω X m))
 def GaussianRounds.absScore : {n : ℕ} → Matrix (Fin n) (Fin 1) ℝ → ℝ :=
 fun {n} Y => (↑n)⁻¹ * ∑ i, |Y i 0|
 def GaussianRounds.signScore : {n d : ℕ} → Matrix (Fin n) (Fin d) ℝ → (Fin n → ℝ) → ℝ :=
 fun {n d} X s => (↑n)⁻¹ * √(∑ j, X.transpose.mulVec s j ^ 2)
 def GaussianRounds.trained.{u_1} : {E : Type u_1} → [NormedAddCommGroup E] → {n : ℕ} → (Fin n → E) → E → E → ℝ :=
 fun {E} [NormedAddCommGroup E] {n} x cp cm => (↑n)⁻¹ * ∑ i, (‖x i‖ ^ 2 - min (‖x i - cp‖ ^ 2) (‖x i - cm‖ ^ 2))
+def GaussianRounds.middle.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] → [InnerProductSpace ℝ E] → {n : ℕ} → (Fin n → E) → E :=
+fun {E} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {n} x => (↑n)⁻¹ • ∑ i, x i
+def GaussianRounds.rows : {n d : ℕ} → Matrix (Fin n) (Fin d) ℝ → Fin n → EuclideanSpace ℝ (Fin d) :=
+fun {n d} X i => WithLp.toLp 2 (X i)
+def GaussianRounds.column : {d : ℕ} → Matrix (Fin d) (Fin 1) ℝ → EuclideanSpace ℝ (Fin d) :=
+fun {d} Q => WithLp.toLp 2 fun j => Q j 0
 def GaussianRounds.inner : (ℕ → ℝ) → (ℕ → NNReal) → ℕ → ℝ → NNReal → (ℝ → ℝ) → (ℝ → ℝ) → NNReal → ℝ :=
 fun l d k m D F V s =>
   GaussianRounds.pull l d (GaussianRounds.back m D F)

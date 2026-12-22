@@ -270,15 +270,17 @@ lemma fine_enough {L t m V e₁ : ℝ} (hL : 0 ≤ L) (t0 : 0 < t) (m0 : 0 < m) 
     rw [div_lt_iff₀ he₁] at a
     rw [div_le_iff₀ n0']; linarith
 
-/-- **Converse on a fine grid.** -/
-theorem paced_rate (h : Best u R) (h1 : 0 < R 1) (hγ : Wedge γ)
+/-- **Loss of a set of cuts on a fine grid**, for a nearly optimal sign. -/
+theorem cells_rate (h : Best u R) (h1 : 0 < R 1) (hγ : Wedge γ)
     (e : ∀ t ∈ Icc (0 : ℝ) 1, R t = tail (R 1) γ t)
     (hc : ∀ t, 0 ≤ t → t < 1 → Gamma R t = pay u R t) {X : ℝ}
     (hX : X < u ^ 2 / 2 * (∫ t in (0 : ℝ)..1, 1 / R t * √(γ t)) ^ 2) :
-    ∃ m₀ : ℕ, 0 < m₀ ∧ ∀ m ≥ m₀, ∃ N₀ > 0, ∃ p₀ : ℕ, ∀ p ≥ p₀, 0 < p → ∀ n, n = N₀ * p →
-      ∀ {Ω : Type} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-        (W : Walk μ n (mesh n)) (P : Finset ℕ) (D : Ω → ℝ), Paced W P u (u ^ 2 / n) D →
-        P.card ≤ m + 2 → ∫ ω, |W.pos n ω + D ω| ∂μ ≤ total u R - X / m := by
+    ∃ e₁ > 0, ∃ m₀ : ℕ, 0 < m₀ ∧ ∀ m ≥ m₀, X / m ≤ e₁ / 2 ∧
+      ∃ N₀ > 0, ∃ p₀ : ℕ, ∀ p ≥ p₀, 0 < p → ∀ n, n = N₀ * p → u ^ 2 / n / R 1 ≤ e₁ ∧
+        ∀ {Ω : Type} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+          (W : Walk μ n (mesh n)) (P : Finset ℕ), 0 ∈ P → n ∈ P → P.card ≤ m + 2 →
+          ∀ S, W.Sign S → value R - W.score R S ≤ e₁ →
+            X / m ≤ cells u R P n (W.Gam S) / 2 - u ^ 2 / n / R 1 / 2 := by
   have hf := hγ.sqrt.price h.1 h1
   have R0 : 0 < R 0 := (low_price h.1 h1 (left_mem_Icc.2 zero_le_one)).2
   obtain ⟨t, t0, t1, ht⟩ := small_param (hf.int_nonneg le_rfl zero_le_one le_rfl) hX
@@ -289,15 +291,15 @@ theorem paced_rate (h : Best u R) (h1 : 0 < R 1) (hγ : Wedge γ)
   obtain ⟨e₁, he₁, anc⟩ := anchor h h1 hc
     (ε := t ^ 3 / (4 * (R 0 / (1 - (1 + s) / 2)))) (by positivity)
   obtain ⟨m₀, m00, hm₀⟩ := enough (X := X) t0 s1 hτ he₁
-  refine ⟨m₀, m00, fun m hm => ?_⟩
-  obtain ⟨m0, tm4, tmτ, tms, mX⟩ := hm₀ m hm
+  refine ⟨e₁, he₁, m₀, m00, fun m hm => ⟨(hm₀ m hm).2.2.2.2, ?_⟩⟩
+  obtain ⟨m0, tm4, tmτ, tms, -⟩ := hm₀ m hm
   obtain ⟨M, J, M1, M2, J0, JM, J1, Js⟩ := sizes s0 s1 tm4 tms
   have M0' : (0 : ℝ) < M := by linarith
   have M0 : 0 < M := by exact_mod_cast M0'
   obtain ⟨N₀, hN₀, key⟩ := anc (t / (16 * R 0 * m)) (by positivity) ((1 + s) / 2) s'1
   obtain ⟨p₀, hp₀⟩ := fine_enough (L := R 0 * (u ^ 2 / R 1 ^ 2) + u ^ 2 / R 1) (V := u ^ 2 / R 1)
     (by positivity) t0 m0 (by positivity) he₁
-  refine ⟨N₀ * M, by positivity, p₀, fun p hp p0 n hn Ω _ μ _ W P D hD hPc => ?_⟩
+  refine ⟨N₀ * M, by positivity, p₀, fun p hp p0 n hn => ?_⟩
   obtain ⟨q, hq⟩ : ∃ q, q = N₀ * p := ⟨_, rfl⟩
   have q0 : 0 < q := by rw [hq]; positivity
   have nq : n = M * q := by rw [hn, hq]; ring
@@ -306,23 +308,19 @@ theorem paced_rate (h : Best u R) (h1 : 0 < R 1) (hγ : Wedge γ)
   have nqR : (n : ℝ) = M * q := by rw [nq]; push_cast; ring
   obtain ⟨Ln, en⟩ := hp₀ n (by rw [hn]; exact hp.trans (Nat.le_mul_of_pos_left _ (by positivity))) n0
   rw [div_right_comm] at en
+  refine ⟨en, fun {Ω} _ {μ} _ W P z0 last hPc S hS hv => ?_⟩
   obtain ⟨T, hT, -, hT1, hT2⟩ := key (M * p) (by positivity) n (by rw [hn]; ring) W
-  obtain ⟨S, hS, loss⟩ := paced_loss h.1 h1 n0 (by positivity) hD
   have dG : ∀ i, W.Gam S i ≤ W.Gam S (i + 1) := fun i => Walk.Gam_mono hS i.le_succ
   have sub : P ⊆ P ∪ comb q M := Finset.subset_union_left
-  have ref := cells_refine h.1 h1 sub hD.zero hD.last (u := u) dG
+  have ref := cells_refine h.1 h1 sub z0 last (u := u) dG
   have cp : ∀ j ≤ M, j * q ∈ P ∪ comb q M := fun j hj => Finset.mem_union_right _ (comb_mem hj)
   have card : (P ∪ comb q M).card ≤ m + M + 3 := by
     refine (Finset.card_union_le _ _).trans ?_
     have := comb_card q M
     omega
-  have P'n : n ∈ P ∪ comb q M := sub hD.last
+  have P'n : n ∈ P ∪ comb q M := sub last
   generalize P ∪ comb q M = P' at ref cp card P'n
   have E0 := cells_nonneg (u := u) h.1 h1 P'n dG
-  by_cases hv : value R - W.score R S ≤ e₁
-  swap
-  · have := not_le.1 hv
-    linarith
   have low := comb_lower h h1 nq q0 J0 JM cp card hS hT s'1 Js hT1 t0 t1.le
   have Jq : 0 < J * q := by positivity
   have Jn : J * q < M * q := Nat.mul_lt_mul_of_pos_right JM q0
@@ -344,7 +342,28 @@ theorem paced_rate (h : Best u R) (h1 : 0 < R 1) (hγ : Wedge γ)
     √(rat R n i - rat R n (i + 1))) (I := ∫ t in (0 : ℝ)..1, 1 / R t * √(γ t)) (t := t) (by linarith)
   have fin := core (u := u) R0 h1 t0 t1 m0 tm4 M1 M2 n0' Q0 E0 measureReal_nonneg (hT2 S hS hv) rfl Ln
     (c := ((m + M + 3 : ℕ) : ℝ)) (by push_cast; rfl) V ht low
-  linarith [score_le_value h.1.toCone n0 W hS]
+  linarith
+
+/-- **Converse on a fine grid.** -/
+theorem paced_rate (h : Best u R) (h1 : 0 < R 1) (hγ : Wedge γ)
+    (e : ∀ t ∈ Icc (0 : ℝ) 1, R t = tail (R 1) γ t)
+    (hc : ∀ t, 0 ≤ t → t < 1 → Gamma R t = pay u R t) {X : ℝ}
+    (hX : X < u ^ 2 / 2 * (∫ t in (0 : ℝ)..1, 1 / R t * √(γ t)) ^ 2) :
+    ∃ m₀ : ℕ, 0 < m₀ ∧ ∀ m ≥ m₀, ∃ N₀ > 0, ∃ p₀ : ℕ, ∀ p ≥ p₀, 0 < p → ∀ n, n = N₀ * p →
+      ∀ {Ω : Type} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+        (W : Walk μ n (mesh n)) (P : Finset ℕ) (D : Ω → ℝ), Paced W P u (u ^ 2 / n) D →
+        P.card ≤ m + 2 → ∫ ω, |W.pos n ω + D ω| ∂μ ≤ total u R - X / m := by
+  obtain ⟨e₁, he₁, m₀, m00, key⟩ := cells_rate h h1 hγ e hc hX
+  refine ⟨m₀, m00, fun m hm => ?_⟩
+  obtain ⟨mX, N₀, hN₀, p₀, key⟩ := key m hm
+  refine ⟨N₀, hN₀, p₀, fun p hp p0 n hn Ω _ μ _ W P D hD hPc => ?_⟩
+  obtain ⟨en, key⟩ := key p hp p0 n hn
+  have n0 : 0 < n := by rw [hn]; positivity
+  obtain ⟨S, hS, loss⟩ := paced_loss h.1 h1 n0 (by positivity) hD
+  have E0 := cells_nonneg (u := u) h.1 h1 hD.last fun i => Walk.Gam_mono hS i.le_succ
+  by_cases hv : value R - W.score R S ≤ e₁
+  · linarith [key W P hD.zero hD.last hPc S hS hv, score_le_value h.1.toCone n0 W hS]
+  · linarith [not_le.1 hv]
 
 end GaussianRounds
 

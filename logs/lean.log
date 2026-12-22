@@ -662,3 +662,21 @@ Checking RoundMain
 'GaussianRounds.round_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
 'GaussianRounds.round_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
 'GaussianRounds.round_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundRule
+Checking RoundSemi
+Checking RoundFar
+Checking RoundApart
+Checking RoundStrict
+Checking RoundLopsided
+Checking RoundRise
+Checking RoundSkewLoss
+Checking RoundSkewRate
+Checking RoundSkewCost
+Checking RoundTrain
+'GaussianRounds.gain_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.gain_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.gain_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundReturn
+'GaussianRounds.centers_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.centers_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.product_rounds' depends on axioms: [propext, Classical.choice, Quot.sound]

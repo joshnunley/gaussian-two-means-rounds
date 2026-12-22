@@ -138,7 +138,8 @@ theorem grid_value (h : Best u R) (hu : 0 < u) (h1 : 0 < R 1) (hγ : Wedge γ)
     (e : ∀ t ∈ Icc (0 : ℝ) 1, R t = tail (R 1) γ t)
     (hc : ∀ t, 0 ≤ t → t < 1 → Gamma R t = pay u R t) {m : ℕ} {t : ℕ → ℝ}
     (ht : Steps t (m + 1) 0 1) {ε : ℝ} (hε : 0 < ε) : ∃ ν ∈ Access.roundOutputs 1 m u,
-      total u R - u ^ 2 * miss (fun s => 1 / R s) t (m + 1) - ε ≤ ∫ x, |x 0| ∂ν := by
+      total u R - u ^ 2 * miss (fun s => 1 / R s) t (m + 1) - ε ≤ ∫ x, |x 0| ∂ν ∧
+        ∫ x, x 0 ∂ν = 0 := by
   have C := h.1.toCone
   have tm : ∀ j ≤ m + 1, t j ∈ Icc (0 : ℝ) 1 := fun j hj => ht.mem hj
   have tl : t m < 1 := ht.stop ▸ ht.inc m (by omega)
@@ -280,9 +281,9 @@ theorem grid_value (h : Best u R) (hu : 0 < u) (h1 : 0 < R 1) (hγ : Wedge γ)
     have a := abs_le.1 (gT _ (qn (l + 1) hl).1 (qn (l + 1) hl).2)
     have b := abs_le.1 (gT _ (qn l hl.le).1 (qn l hl.le).2)
     linarith [a.1, b.2]
-  obtain ⟨ν, hν, val⟩ := sign_schedule (u := u) npos cut sT fun l hl =>
+  obtain ⟨ν, hν, val, mean⟩ := sign_schedule (u := u) npos cut sT fun l hl =>
     lt_of_lt_of_le (by linarith [c2 l (Finset.mem_range.2 hl)]) (gd l hl)
-  refine ⟨ν, hν, le_trans ?_ val⟩
+  refine ⟨ν, hν, le_trans ?_ val, mean⟩
   have s4 : u * ∑ l ∈ Finset.range m, √(width (q n) (l + 1) / n *
       (pay u R ((q n (l + 1) : ℝ) / n) - pay u R ((q n l : ℝ) / n) - 2 * ε')) ≤
       u * ∑ l ∈ Finset.range m, √(width (q n) (l + 1) / n *
@@ -303,7 +304,7 @@ theorem schedule_gain (h : Best u R) (hu : 0 < u) (h1 : 0 < R 1) (hγ : Wedge γ
     (hc : ∀ t, 0 ≤ t → t < 1 → Gamma R t = pay u R t) {X : ℝ}
     (hX : u ^ 2 / 2 * (∫ t in (0 : ℝ)..1, 1 / R t * √(γ t)) ^ 2 < X) :
     ∃ m₀ : ℕ, 0 < m₀ ∧ ∀ m ≥ m₀, ∃ ν ∈ Access.roundOutputs 1 m u,
-      total u R - X / m ≤ ∫ x, |x 0| ∂ν := by
+      total u R - X / m ≤ ∫ x, |x 0| ∂ν ∧ ∫ x, x 0 ∂ν = 0 := by
   set I := (∫ t in (0 : ℝ)..1, 1 / R t * √(γ t)) ^ 2
   have u2 : 0 < u ^ 2 := by positivity
   obtain ⟨Y, y1, y2⟩ := exists_between hX
@@ -312,9 +313,9 @@ theorem schedule_gain (h : Best u R) (hu : 0 < u) (h1 : 0 < R 1) (hγ : Wedge γ
   refine ⟨m₀, m0, fun m hm => ?_⟩
   have mp : (0 : ℝ) < m := by exact_mod_cast (by omega : 0 < m)
   obtain ⟨t, st, lt⟩ := key m hm
-  obtain ⟨ν, hν, val⟩ := grid_value h hu h1 hγ e hc st (ε := (X - Y) / m) (by
+  obtain ⟨ν, hν, val, mean⟩ := grid_value h hu h1 hγ e hc st (ε := (X - Y) / m) (by
     have := sub_pos.2 y2; positivity)
-  refine ⟨ν, hν, le_trans ?_ val⟩
+  refine ⟨ν, hν, le_trans ?_ val, mean⟩
   have a := mul_le_mul_of_nonneg_left lt u2.le
   have b : u ^ 2 * (Y / u ^ 2 / m) = Y / m := by field_simp
   rw [b] at a

@@ -1,4 +1,5 @@
 import RoundBridge
+import RoundLower
 import RoundTransfer
 
 /-! The displacement built from the predictions of a sign at the cuts of a grid. -/
@@ -111,6 +112,24 @@ lemma place_sign (hT : W.Sign T) :
   refine Finset.sum_congr rfl fun l _ => ?_
   rw [integral_const_mul, integral_sub (i _) (i _), g, g]
 
+omit [IsProbabilityMeasure μ] in
+/-- The displacement has mean zero. -/
+lemma place_mean [IsProbabilityMeasure μ] (hT : W.Sign T) (hq : ∀ i j, i ≤ j → j ≤ m → q i ≤ q j) :
+    ∫ ω, place W T q c 0 m ω ∂μ = 0 := by
+  unfold place
+  have i : ∀ k, Integrable (fun ω => W.pred T k ω) μ := fun k => Walk.pred_i T k
+  have ii : ∀ l ∈ Finset.Ico 0 m, Integrable (fun ω =>
+      c l * (W.pred T (q (l + 1)) ω - W.pred T (q l) ω)) μ := fun l _ =>
+    ((i _).sub (i _)).const_mul _
+  rw [integral_finsetSum _ ii]
+  refine Finset.sum_eq_zero fun l hl => ?_
+  have hl := Finset.mem_Ico.1 hl
+  rw [integral_const_mul]
+  have a := change_test hT (hq l (l + 1) l.le_succ (by omega)) (ζ := fun _ => 1) measurable_const
+    (C := 1) (fun _ => by simp)
+  simp only [one_mul] at a
+  rw [a, mul_zero]
+
 end walk
 
 variable {R γ : ℝ → ℝ} {u : ℝ} {q : ℕ → ℕ} {m n : ℕ}
@@ -123,7 +142,7 @@ theorem sign_schedule (hn : 0 < n) (hq : Cut q (m + 1) n) {T : Access.Input 1 n 
     ∃ ν ∈ Access.roundOutputs 1 m u,
       ∫ p, T p * (seeded n).pos n p ∂(Access.inputs n (even n)) + u * ∑ l ∈ Finset.range m,
         √(width q (l + 1) / n * ((seeded n).Gam T (q (l + 1)) - (seeded n).Gam T (q l))) ≤
-          ∫ x, |x 0| ∂ν := by
+          ∫ x, |x 0| ∂ν ∧ ∫ x, x 0 ∂ν = 0 := by
   obtain ⟨Φ, mp, inf, sums⟩ := exists_bridge hq
   have n0 : (0 : ℝ) < n := by exact_mod_cast hn
   have mono := hq.mono
@@ -210,11 +229,13 @@ theorem sign_schedule (hn : 0 < n) (hq : Cut q (m + 1) n) {T : Access.Input 1 n 
     ((Walk.pos_memLp le_rfl).integrable (by norm_num)).add
       (((Dl 0).integrable (by norm_num)).const_mul u)
   have mo : Measurable fun x : Access.Input 1 (m + 1) => ∑ j, x.2 j + u • U x := by fun_prop
-  have val : ∫ x, |x 0| ∂(Access.outputLaw (m + 1) (coarse q n) u U) =
-      ∫ p, |(seeded n).pos n p + u * D p| ∂(Access.inputs n (even n)) := by
+  have val : ∀ f : ℝ → ℝ, Continuous f → ∫ x, f (x 0) ∂(Access.outputLaw (m + 1) (coarse q n) u U) =
+      ∫ p, f ((seeded n).pos n p + u * D p) ∂(Access.inputs n (even n)) := by
+    intro f cf
+    have mf : Measurable fun x : Fin 1 → ℝ => f (x 0) := (cf.comp (continuous_apply 0)).measurable
     unfold Access.outputLaw
-    rw [integral_map mo.aemeasurable ((measurable_pi_apply 0).abs.aestronglyMeasurable),
-      ← push _ i0.abs.1]
+    rw [integral_map mo.aemeasurable mf.aestronglyMeasurable,
+      ← push _ (cf.comp_aestronglyMeasurable i0.1)]
     refine integral_congr_ae (Eventually.of_forall fun p => ?_)
     have s := sums p
     have a : (seeded n).pos n (Φ p) = ∑ i, (Φ p).2 i 0 := by
@@ -222,7 +243,12 @@ theorem sign_schedule (hn : 0 < n) (hq : Cut q (m + 1) n) {T : Access.Input 1 n 
       exact Finset.sum_congr rfl fun i _ => by rw [if_pos i.2, one_mul]
     simp only [Pi.add_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
     rw [a, s]
-  rw [val]
+  refine ⟨?_, ?_⟩
+  swap
+  · rw [val (fun x => x) continuous_id, integral_add ((Walk.pos_memLp le_rfl).integrable (by norm_num))
+      (((Dl 0).integrable (by norm_num)).const_mul u), integral_const_mul, pos_mean _ le_rfl,
+      place_mean hT mono', mul_zero, add_zero]
+  rw [val (fun x => |x|) continuous_abs]
   have sg := place_sign (q := q) (c := c) (m := m) hT
   have e3 : ∑ l ∈ Finset.range m, √(width q (l + 1) / n * g l) =
       ∫ p, T p * D p ∂(Access.inputs n (even n)) := by

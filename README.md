@@ -7,8 +7,8 @@ Proof companion to Joshua Nunley's paper. For independent standard Gaussian rows
 | Paper | Lean | Status |
 |---|---|---|
 | Theorem 1, limits of the best absolute score, sign score and two-center gain, and their attainment with a fixed number of matrix products | `optimization` | Proved from the two hypotheses below |
-| Theorem 3, the exact leading loss $C_u/m$ of the absolute score after $m$ rounds, with $C_u>0$ | `round_loss`, `round_upper`, `round_attained` | Proved from the second hypothesis below |
-| Theorem 3, the same for the training gain | | Selected steps only |
+| Theorem 3, the exact leading losses $C_u/m$ of the absolute score and $2AC_u/m$ of the training gain after $m$ rounds, with $C_u>0$, also when the centers are returned within the budget | `product_rounds` | Proved from the second hypothesis below |
+| Theorem 3, the best values for $m$ rounds as limits for actual procedures | `round_upper`, `round_attained`, `gain_upper`, `gain_attained`, `centers_upper`, `centers_attained` | Proved without hypotheses |
 | Theorem 2, shape of every near optimum | | Selected steps only |
 | Stability of the fitted direction, operation count | | Written proof |
 

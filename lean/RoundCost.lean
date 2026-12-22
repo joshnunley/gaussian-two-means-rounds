@@ -16,33 +16,6 @@ variable {R γ : ℝ → ℝ} {u : ℝ} {m : ℕ}
 /-- The best absolute score of `m` rounds. -/
 def roundBest (u : ℝ) (m : ℕ) : ℝ := sSup {v | ∃ ν ∈ Access.roundRegion 1 m u, v = ∫ x, |x 0| ∂ν}
 
-/-- Outputs have a second moment. -/
-lemma output_memLp {ν : Measure (Fin 1 → ℝ)} (h : ν ∈ Access.roundOutputs 1 m u) :
-    MemLp (fun x : Fin 1 → ℝ => x 0) 2 ν ∧ IsProbabilityMeasure ν := by
-  refine ⟨?_, Access.roundOutputs_prob ν h⟩
-  obtain ⟨S, D, hS, hD, rfl⟩ := h
-  have mo : Measurable fun x : Access.Input 1 (m + 1) => ∑ j, x.2 j + u • D x := by
-    have := hD.meas; fun_prop
-  unfold Access.outputLaw
-  rw [memLp_map_measure_iff (measurable_pi_apply 0).aestronglyMeasurable mo.aemeasurable]
-  have a : ∀ j : Fin (m + 1), MemLp (fun x : Access.Input 1 (m + 1) => x.2 j 0) 2
-      (Access.inputs (m + 1) S) := by
-    intro j
-    have mp : MeasurePreserving (fun x : Access.Input 1 (m + 1) => x.2 j)
-        (Access.inputs (m + 1) S) (Access.gauss (S (j + 1) - S j)) :=
-      (measurePreserving_eval (fun j : Fin (m + 1) => Access.gauss (S (j + 1) - S j)) j).comp
-        measurePreserving_snd
-    have g := gauss_lift (hS.mono j j.2)
-    have l : MemLp (fun x : Fin 1 → ℝ => x 0) 2 (Access.gauss (S (j + 1) - S j)) := by
-      rw [← g.map_eq, memLp_map_measure_iff (measurable_pi_apply 0).aestronglyMeasurable
-        g.measurable.aemeasurable]
-      exact memLp_id_gaussianReal 2
-    exact l.comp_measurePreserving mp
-  have b := (memLp_finsetSum' Finset.univ fun j _ => a j).add
-    (((memLp_pi_iff.1 hD.sq) 0).const_mul u)
-  refine (memLp_congr_ae (Eventually.of_forall fun x => ?_)).2 b
-  simp [Function.comp]
-
 /-- Bounds for the absolute score pass to the closed region. -/
 lemma region_le {B : ℝ} (h : ∀ ν ∈ Access.roundOutputs 1 m u, ∫ x, |x 0| ∂ν ≤ B)
     {ν : Measure (Fin 1 → ℝ)} (hν : ν ∈ Access.roundRegion 1 m u) : ∫ x, |x 0| ∂ν ≤ B := by
@@ -74,7 +47,7 @@ theorem cost_limit (h : Best u R) (hu : 0 < u)
     filter_upwards [eventually_ge_atTop (max m₀ m₁)] with m hm
     have mp : (0 : ℝ) < m := by exact_mod_cast (by omega : 0 < m)
     have up : roundBest u m ≤ total u R - Y / m := by
-      obtain ⟨ν, hν, -⟩ := low m ((le_max_right _ _).trans hm)
+      obtain ⟨ν, hν, -, -⟩ := low m ((le_max_right _ _).trans hm)
       refine csSup_le ⟨_, ν, Access.subset_closureW2 Access.roundOutputs_prob hν, rfl⟩ ?_
       rintro v ⟨κ, hκ, rfl⟩
       exact region_le (key m ((le_max_left _ _).trans hm)) hκ
@@ -87,7 +60,7 @@ theorem cost_limit (h : Best u R) (hu : 0 < u)
     filter_upwards [eventually_ge_atTop (max m₀ m₁)] with m hm
     have mp : (0 : ℝ) < m := by exact_mod_cast (by omega : 0 < m)
     have ge : total u R - Y / m ≤ roundBest u m := by
-      obtain ⟨ν, hν, val⟩ := low m ((le_max_right _ _).trans hm)
+      obtain ⟨ν, hν, val, -⟩ := low m ((le_max_right _ _).trans hm)
       refine val.trans (le_csSup ⟨total u R - (u ^ 2 / 2 * I ^ 2 / 2) / m, ?_⟩
         ⟨ν, Access.subset_closureW2 Access.roundOutputs_prob hν, rfl⟩)
       rintro v ⟨κ, hκ, rfl⟩

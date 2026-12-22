@@ -76,8 +76,9 @@ lemma contrast_neg (x : Fin n → E) (S : Finset (Fin n)) (q : E) :
     contrast x S (-q) = -contrast x S q := by
   unfold contrast; rw [inner_neg_left, inner_neg_left]; ring
 
-lemma split_le (hn : 0 < n) {B : ℝ} {e : E} (he : ‖e‖ = 1) {S : Finset (Fin n)}
-    (hc : S.card ≤ Sᶜ.card) (h : S.Nonempty → ∀ q : E, ‖q‖ = 1 → contrast x S q ≤ B) (cp cm : E) :
+/-- Gain of two centers whose difference has a given direction. -/
+lemma split_line (hn : 0 < n) {B : ℝ} {q cp cm : E} {r : ℝ} (hq : ‖q‖ = 1) (hd : cp - cm = r • q)
+    {S : Finset (Fin n)} (hc : S.card ≤ Sᶜ.card) (h : S.Nonempty → |contrast x S q| ≤ B) :
     (2 * Inner.inner ℝ cp (part x Sᶜ) - share Sᶜ * ‖cp‖ ^ 2) +
       (2 * Inner.inner ℝ cm (part x S) - share S * ‖cm‖ ^ 2) ≤ ‖middle x‖ ^ 2 + B ^ 2 := by
   have sum := share_add hn S
@@ -98,13 +99,6 @@ lemma split_le (hn : 0 < n) {B : ℝ} {e : E} (he : ‖e‖ = 1) {S : Finset (Fi
     simp only [w, p, share]
     gcongr
   have p0 : 0 < p := w0.trans_le wp
-  obtain ⟨q, r, hq, hd⟩ : ∃ (q : E) (r : ℝ), ‖q‖ = 1 ∧ cp - cm = r • q := by
-    by_cases h0 : cp - cm = 0
-    · exact ⟨e, 0, he, by rw [h0, zero_smul]⟩
-    · have h1 : ‖cp - cm‖ ≠ 0 := norm_ne_zero_iff.2 h0
-      refine ⟨‖cp - cm‖⁻¹ • (cp - cm), ‖cp - cm‖, ?_, ?_⟩
-      · rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ h1]
-      · rw [smul_smul, mul_inv_cancel₀ h1, one_smul]
   set a := 2 * √(p * w)
   have s0 : 0 < √(p * w) := Real.sqrt_pos.2 (mul_pos p0 w0)
   have ss := Real.sq_sqrt (mul_pos p0 w0).le
@@ -131,15 +125,42 @@ lemma split_le (hn : 0 < n) {B : ℝ} {e : E} (he : ‖e‖ = 1) {S : Finset (Fi
   have e4 : w • middle x - v = part x S := by simp only [v]; rw [sub_sub_cancel]
   rw [e3, e4] at key
   rw [key]
-  have b1 := h hS q hq
-  have b2 := h hS (-q) (by rw [norm_neg, hq])
-  rw [contrast_neg] at b2
-  have b3 : contrast x S q ^ 2 ≤ B ^ 2 := sq_le_sq' (by linarith) b1
+  have b3 : contrast x S q ^ 2 ≤ B ^ 2 := sq_le_sq' (abs_le.1 (h hS)).1 (abs_le.1 (h hS)).2
   have n1 := mul_nonneg p0.le (sq_nonneg
     ‖cp - middle x - ((1 - (p - w)) / a * contrast x S q) • q‖)
   have n2 := mul_nonneg w0.le (sq_nonneg
     ‖cm - middle x - ((-1 - (p - w)) / a * contrast x S q) • q‖)
   linarith
+
+lemma split_le (hn : 0 < n) {B : ℝ} {e : E} (he : ‖e‖ = 1) {S : Finset (Fin n)}
+    (hc : S.card ≤ Sᶜ.card) (h : S.Nonempty → ∀ q : E, ‖q‖ = 1 → contrast x S q ≤ B) (cp cm : E) :
+    (2 * Inner.inner ℝ cp (part x Sᶜ) - share Sᶜ * ‖cp‖ ^ 2) +
+      (2 * Inner.inner ℝ cm (part x S) - share S * ‖cm‖ ^ 2) ≤ ‖middle x‖ ^ 2 + B ^ 2 := by
+  obtain ⟨q, r, hq, hd⟩ : ∃ (q : E) (r : ℝ), ‖q‖ = 1 ∧ cp - cm = r • q := by
+    by_cases h0 : cp - cm = 0
+    · exact ⟨e, 0, he, by rw [h0, zero_smul]⟩
+    · have h1 : ‖cp - cm‖ ≠ 0 := norm_ne_zero_iff.2 h0
+      refine ⟨‖cp - cm‖⁻¹ • (cp - cm), ‖cp - cm‖, ?_, ?_⟩
+      · rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ h1]
+      · rw [smul_smul, mul_inv_cancel₀ h1, one_smul]
+  refine split_line hn hq hd hc fun hS => abs_le.2 ⟨?_, h hS q hq⟩
+  have b := h hS (-q) (by rw [norm_neg, hq])
+  rw [contrast_neg] at b
+  linarith
+
+/-- Gain of two centers on a line against the contrast of the smaller group in its direction. -/
+theorem trained_line (hn : 0 < n) {B : ℝ} {q cp cm : E} {r : ℝ} (hq : ‖q‖ = 1)
+    (hd : cp - cm = r • q) (h : ∀ S : Finset (Fin n), S.Nonempty → S.card ≤ Sᶜ.card →
+      |contrast x S q| ≤ B) : trained x cp cm ≤ ‖middle x‖ ^ 2 + B ^ 2 := by
+  obtain ⟨S, hS⟩ := trained_split x cp cm
+  rw [hS]
+  rcases le_total S.card Sᶜ.card with hc | hc
+  · exact split_line hn hq hd hc fun h1 => h S h1 hc
+  · have a := split_line (x := x) (S := Sᶜ) (cp := cm) (cm := cp) (r := -r) hn hq
+      (by rw [neg_smul, ← hd, neg_sub]) (by rwa [compl_compl])
+      (fun h1 => h Sᶜ h1 (by rwa [compl_compl]))
+    rw [compl_compl] at a
+    linarith
 
 /-- **Gain of two centers against the contrast of the smaller group.** -/
 theorem trained_le (hn : 0 < n) {B : ℝ} {e : E} (he : ‖e‖ = 1)
@@ -260,6 +281,55 @@ theorem trained_ge (hn : 0 < n) {q : E} (hq : ‖q‖ = 1) {a : ℝ} (ha : 0 ≤
   refine le_trans (le_of_eq ?_) s
   rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
     ← Finset.mul_sum, ← inner_sum, Finset.sum_sub_distrib]
+  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  have : ∑ i, x i = (n : ℝ) • b := by rw [hb, middle, smul_smul, mul_inv_cancel₀ hn', one_smul]
+  rw [this, real_inner_smul_right, real_inner_self_eq_norm_sq]
+  field_simp
+  ring
+
+/-- Gain of two centers at different distances from the mean, against an average of the skew function. -/
+theorem trained_skew (hn : 0 < n) {q : E} (hq : ‖q‖ = 1) (h θ : ℝ) :
+    ∃ ξ : ℝ, ‖middle x‖ ^ 2 - h ^ 2 + 2 * h * ((n : ℝ)⁻¹ * ∑ i, skew θ (Inner.inner ℝ q (x i) + ξ)) ≤
+      trained x (middle x + (h * Real.exp (-θ)) • q) (middle x - (h * Real.exp θ) • q) := by
+  have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
+  set b := middle x with hb
+  refine ⟨h * Real.sinh θ - Inner.inner ℝ q b, ?_⟩
+  have p1 : Real.exp (-θ) = Real.cosh θ - Real.sinh θ := (Real.cosh_sub_sinh θ).symm
+  have p2 : Real.exp θ = Real.cosh θ + Real.sinh θ := (Real.cosh_add_sinh θ).symm
+  rw [p1, p2]
+  have cs := Real.cosh_sq θ
+  have each : ∀ i, 2 * Inner.inner ℝ b (x i) - ‖b‖ ^ 2 - h ^ 2 +
+      2 * h * skew θ (Inner.inner ℝ q (x i) + (h * Real.sinh θ - Inner.inner ℝ q b)) ≤
+        ‖x i‖ ^ 2 - min (‖x i - (b + (h * (Real.cosh θ - Real.sinh θ)) • q)‖ ^ 2)
+          (‖x i - (b - (h * (Real.cosh θ + Real.sinh θ)) • q)‖ ^ 2) := fun i => by
+    have e1 := assignedRow (x i) (b + (h * (Real.cosh θ - Real.sinh θ)) • q)
+    have e2 := assignedRow (x i) (b - (h * (Real.cosh θ + Real.sinh θ)) • q)
+    rw [norm_add_sq_real b, inner_add_left, real_inner_smul_left, real_inner_smul_right, norm_smul, hq,
+      mul_one, Real.norm_eq_abs, sq_abs, real_inner_comm q b] at e1
+    rw [norm_sub_sq_real b, inner_sub_left, real_inner_smul_left, real_inner_smul_right, norm_smul, hq,
+      mul_one, Real.norm_eq_abs, sq_abs, real_inner_comm q b] at e2
+    have m1 := min_le_left (‖x i - (b + (h * (Real.cosh θ - Real.sinh θ)) • q)‖ ^ 2)
+      (‖x i - (b - (h * (Real.cosh θ + Real.sinh θ)) • q)‖ ^ 2)
+    have m2 := min_le_right (‖x i - (b + (h * (Real.cosh θ - Real.sinh θ)) • q)‖ ^ 2)
+      (‖x i - (b - (h * (Real.cosh θ + Real.sinh θ)) • q)‖ ^ 2)
+    set y := Inner.inner ℝ q (x i)
+    set z := Inner.inner ℝ q b
+    set c := Real.cosh θ
+    set s := Real.sinh θ
+    unfold skew
+    rcases abs_cases (y + (h * s - z)) with ⟨ha, _⟩ | ⟨ha, _⟩ <;> rw [ha]
+    · have k : 2 * h * (c * (y + (h * s - z)) - s * (y + (h * s - z))) - h ^ 2 =
+          2 * (h * (c - s)) * (y - z) - (h * (c - s)) ^ 2 := by linear_combination h ^ 2 * cs
+      linarith
+    · have k : 2 * h * (c * -(y + (h * s - z)) - s * (y + (h * s - z))) - h ^ 2 =
+          -(2 * (h * (c + s)) * (y - z)) - (h * (c + s)) ^ 2 := by linear_combination h ^ 2 * cs
+      linarith
+  unfold trained
+  have s := mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => each i)
+    (by positivity : 0 ≤ (n : ℝ)⁻¹)
+  refine le_trans (le_of_eq ?_) s
+  rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
+    ← Finset.mul_sum, ← inner_sum]
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   have : ∑ i, x i = (n : ℝ) • b := by rw [hb, middle, smul_smul, mul_inv_cancel₀ hn', one_smul]
   rw [this, real_inner_smul_right, real_inner_self_eq_norm_sq]
