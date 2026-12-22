@@ -2,7 +2,22 @@
 
 Proof companion to Joshua Nunley's paper. For independent standard Gaussian rows with dimension divided by sample size tending to a fixed positive number, the paper studies both absolute projection and two free centers. It proves stable attainment to fixed accuracy, balance and a common limiting projection law for every near optimum, and a sharp loss proportional to the reciprocal of the round count. Dimension tends to infinity first.
 
-This repository checks **selected analytical reductions in Lean**. Examples include exclusion of an affine interval from covariance bounds, the assigned-center identity, two nonnegative price losses and the shifted predictor's exact cost. Theorems 1–3 also use written arguments, including projection results, diffusion estimates and limit passages. There are no numerical inputs to certify.
+## What is proved in Lean
+
+| Paper | Lean | Status |
+|---|---|---|
+| Theorem 1, limits of the best absolute score, sign score and two-center gain, and their attainment with a fixed number of matrix products | `optimization` | Proved from the two hypotheses below |
+| Theorem 3, the exact leading loss $C_u/m$ of the absolute score after $m$ rounds, with $C_u>0$ | `round_loss`, `round_upper`, `round_attained` | Proved from the second hypothesis below |
+| Theorem 3, the same for the training gain | | Selected steps only |
+| Theorem 2, shape of every near optimum | | Selected steps only |
+| Stability of the fitted direction, operation count | | Written proof |
+
+The hypotheses are stated as propositions and assumed by name, never as axioms.
+
+1. `PressureFormula` is Theorem 1 of the companion paper on [Gaussian projection pursuit](https://github.com/joshnunley/gaussian-projection-pursuit), for one projection without marks. Its Lean proof is not complete.
+2. `Curvature` is inequality (8) of the paper, for finitely many constant slopes. Its proof in Section 4 of the paper is not formalized.
+
+The results on matrix products come from the companion library on [projection access](https://github.com/joshnunley/projection-access), where they are proved without hypotheses. The [statement guide](SCOPE.md) explains the definitions, the order of the proof and what remains written.
 
 ## Reproduce
 
@@ -12,9 +27,8 @@ With Git, Python 3.10 or newer and elan's Lean and Lake shims, run from the top 
 python3 verify.py
 ```
 
-* [Statement guide](SCOPE.md) maps paper equations to exact declarations, hypotheses and written steps.
 * [Reproduction](REPRODUCE.md) explains the pinned versions, online and offline modes, checks and expected results.
-* [Lean statement listing](logs/statements.log), [named axiom reports](logs/lean.log) and [declaration audit](logs/inspection.log) give the reference output.
+* [Statement listing](logs/statements.log), [axiom reports](logs/lean.log) and [module audit](logs/inspection.log) give the reference output.
 
 A round allows one forward and then one transpose request, with either empty. The asymptotic equivalents concern a bound on rounds of sublinear width. They give no rate for a round count increasing jointly with dimension and no claim for Lloyd iteration.
 

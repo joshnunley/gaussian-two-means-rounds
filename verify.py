@@ -1,5 +1,6 @@
-"""Verify the pinned source tree and rebuild the analytical proof fragments."""
+"""Verify the pinned sources, rebuild all Lean proofs and check their axioms."""
 import argparse
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 import hashlib
 import json
 import os
@@ -11,13 +12,18 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parent
-SRC = ROOT / "lean"
-LOGS = ROOT / "logs"
-CHECKS = ROOT / "checks"
+SRC = ROOT/"lean"
+LOGS = ROOT/"logs"
+CHECKS = ROOT/"checks"
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(SRC))
+import companions  # noqa: E402
+
 TOOLCHAIN = "leanprover/lean4:v4.33.1"
 MATHLIB = "0df444a360eaa60ab8c11dca51a86af692955474"
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
-SUMMARY = "PASS 22 modules, 140 entries, 140 distinct names, 136 theorem entries"
+REDUCTIONS = 22  # leading modules of modules.txt that hold the separate analytical reductions
+MAIN = ["optimization", "round_upper", "round_attained", "round_loss"]
 
 
 class BadCheck(Exception):
@@ -33,98 +39,96 @@ def read(p):
     return p.read_text(encoding="utf8")
 
 
+def copied(name):
+    return re.match(r"(Access|Pursuit)\w+\.lean$", name) is not None
+
+
 def integrity(root=ROOT):
     known = set()
     for row in read(root/"SHA256SUMS").splitlines():
         digest, name = row.split("  ", 1)
-        p = root / name
+        p = root/name
         require(name not in known and ".." not in Path(name).parts and not Path(name).is_absolute(),
-                "bad manifest entry " + name)
+                "bad manifest entry "+name)
         require(p.is_file() and not p.is_symlink() and
-                hashlib.sha256(p.read_bytes()).hexdigest()==digest, "checksum " + name)
+                hashlib.sha256(p.read_bytes()).hexdigest() == digest, "checksum "+name)
         known.add(name)
-    require({"README.md","SCOPE.md","verify.py","REPRODUCE.md"} <= known,
-            "incomplete manifest")
-    for d in ["lean","checks","logs"]:
+    require({"README.md", "SCOPE.md", "verify.py", "REPRODUCE.md"} <= known, "incomplete manifest")
+    for d in ["lean", "checks", "logs"]:
         for p in (root/d).iterdir():
-            if p.is_file() and p.name != ".DS_Store":
-                require(p.relative_to(root).as_posix() in known,"unlisted input "+p.name)
+            if p.is_file() and p.name != ".DS_Store" and not copied(p.name):
+                require(p.relative_to(root).as_posix() in known, "unlisted input "+p.name)
     return len(known)
 
 
 def inventory(src=SRC):
-    order = read(src/"modules.txt").splitlines()
-    require(len(order)==len(set(order))==22 and set(order)=={p.stem for p in src.glob("*.lean")},
-            "module inventory")
-    targets = {}
-    for name in order:
-        require(re.fullmatch("Round[A-Za-z]+",name),"module path")
+    order = read(src/"modules.txt").split()
+    require(len(order) == len(set(order)) and
+            set(order) == {p.stem for p in src.glob("*.lean") if not copied(p.name)}, "module inventory")
+    for i, name in enumerate(order):
+        require(re.fullmatch("Round[A-Za-z]+", name), "module path")
         s = read(src/(name+".lean"))
-        require(not re.search(r"\b(sorry|axiom|admit|unsafe|native_decide)\b",s),"proof source")
-        for imp in re.findall(r"^import (\S+)$",s,re.M):
-            require(imp in targets or imp.startswith("Mathlib."),"unknown or later import "+imp)
-        targets[name] = re.findall(r"^#print axioms (\S+)$",s,re.M)
-    proofs = [p for group in targets.values() for p in group]
-    statements = read(CHECKS/"Statements.lean")
-    require(len(set(proofs))==len(proofs)==98 and
-            re.findall(r"^#check (\S+)$",statements,re.M)==proofs,"theorem list")
-    definitions = ["GaussianRounds."+n for name in order for n in
-                   re.findall(r"^(?:def|inductive) (\w+)",read(src/(name+".lean")),re.M)]
-    require(len(set(definitions))==len(definitions)==4 and
-            re.findall(r"^#print (\S+)",statements,re.M)==definitions,"definition list")
-    for name in order:
-        named = ["GaussianRounds."+n for n in
-                 re.findall(r"^theorem (\w+)",read(src/(name+".lean")),re.M)]
-        require(named==targets[name],"missing named result "+name)
-    for name in proofs+definitions:
-        require("`"+name.split(".")[-1]+"`" in read(ROOT/"SCOPE.md"),"guide reference "+name)
-    return targets
+        require(not re.search(r"\b(sorry|axiom|admit|unsafe|native_decide)\b", s), "proof source "+name)
+        for imp in re.findall(r"^import (\S+)$", s, re.M):
+            require(imp in order[:i] or (imp+".").startswith("Mathlib.") or copied(imp+".lean"),
+                    "unknown or later import "+imp)
+    # every reduction is displayed and explained in the guide
+    guide = read(ROOT/"SCOPE.md")
+    first = [(name, read(src/(name+".lean"))) for name in order[:REDUCTIONS]]
+    proofs = ["GaussianRounds."+n for _, s in first for n in re.findall(r"^theorem (\w+)", s, re.M)]
+    definitions = ["GaussianRounds."+n for _, s in first
+                   for n in re.findall(r"^(?:def|inductive) (\w+)", s, re.M)]
+    shown = read(CHECKS/"Statements.lean")
+    require(re.findall(r"^#check (\S+)$", shown, re.M) == proofs, "theorem list")
+    require(re.findall(r"^#print (\S+)", shown, re.M) == definitions, "definition list")
+    main = read(CHECKS/"Main.lean")
+    for name in MAIN:
+        require("#check @GaussianRounds."+name in main, "main result "+name)
+    for name in proofs+definitions+MAIN:
+        require("`"+name.split(".")[-1]+"`" in guide, "guide reference "+name)
+    return order
 
 
-def audit(targets, log, inspected):
-    lines = iter(log.splitlines())
-    for module, names in targets.items():
-        require(next(lines,"")=="Checking "+module, "log sequence")
-        for name in names:
-            match = re.fullmatch(r"'([^']+)' depends on axioms: \[([^\]]*)\]",next(lines,""))
-            require(match and match[1]==name and set(match[2].split(", ")) <= ALLOWED,
-                    "axioms for "+name)
-    require(next(lines,None) is None, "trailing output")
-    entries = {}
-    modules = {}
-    for line in inspected.splitlines()[:-1]:
-        if line.startswith("MODULE "):
-            _,module,n = line.split()
-            require(module in targets and module not in modules, "module report")
-            modules[module] = int(n)
-        else:
-            head, deps = line.split(" |",1)
-            check,module,kind,name = head.split()
-            require(check=="CHECK" and name not in entries and module in modules and
-                    kind in {"proof","other"} and set(deps.split())<=ALLOWED, "inspection "+name)
-            entries[name]=(module,kind)
-            modules[module] -= 1
-    require(set(modules)==set(targets) and not any(modules.values()),"incomplete inspection")
-    require(len(entries)==140 and sum(k=="proof" for _,k in entries.values())==136
-            and inspected.splitlines()[-1]==SUMMARY,"declaration counts")
-    for module,names in targets.items():
-        for name in names:
-            require(entries.get(name)==(module,"proof"), "missing theorem "+name)
+def reports(log):
+    """Axiom reports of the modules, all with allowed axioms only."""
+    found = set()
+    for line in log.splitlines():
+        if line.startswith("Checking "):
+            continue
+        match = re.fullmatch(r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",
+                             line)
+        require(match, "unexpected output "+line[:200])
+        require(not match[2] or set(match[2].split(", ")) <= ALLOWED, "axioms for "+match[1])
+        found.add(match[1])
+    for name in MAIN:
+        require("GaussianRounds."+name in found, "missing report for "+name)
+    return len(found)
+
+
+def inspected(text, order):
+    lines = text.splitlines()
+    seen = [row.split()[1] for row in lines[:-1]]
+    require(len(set(seen)) == len(seen) and {n for n in seen if n.startswith("Round")} == set(order),
+            "module report")
+    total = sum(int(row.split()[2]) for row in lines[:-1])
+    proofs = sum(int(row.split()[3]) for row in lines[:-1])
+    require(lines[-1] == "PASS %d modules, %d entries, %d theorem entries, axioms %s" %
+            (len(seen), total, proofs, "#[propext, Classical.choice, Quot.sound]"), "declaration counts")
+    return lines[-1]
 
 
 def pins(src=SRC):
-    require(read(src / "lean-toolchain").strip() == TOOLCHAIN, "Lean pin")
-    lock = json.loads(read(src / "lake-manifest.json"))["packages"]
-    versions = {p["name"]:p["rev"] for p in lock}
+    require(read(src/"lean-toolchain").strip() == TOOLCHAIN, "Lean pin")
+    lock = json.loads(read(src/"lake-manifest.json"))["packages"]
+    versions = {p["name"]: p["rev"] for p in lock}
     require(len(versions) == len(lock) == 9 and versions.get("mathlib") == MATHLIB
             and all(re.fullmatch("[0-9a-f]{40}", rev) for rev in versions.values())
-            and 'rev = "' + MATHLIB + '"' in read(src / "lakefile.toml"), "dependency pins")
+            and 'rev = "'+MATHLIB+'"' in read(src/"lakefile.toml"), "dependency pins")
     return versions
 
 
 def output(cmd, cwd, env):
-    return subprocess.check_output(cmd, cwd=str(cwd), env=env,
-                                   universal_newlines=True).strip()
+    return subprocess.check_output(cmd, cwd=str(cwd), env=env, universal_newlines=True).strip()
 
 
 def prepare(env, versions):
@@ -132,122 +136,170 @@ def prepare(env, versions):
     if path:
         packages = Path(path).resolve()
     else:
-        packages = SRC / ".lake" / "packages"
-        subprocess.check_call(["lake", "+" + TOOLCHAIN, "--keep-toolchain", "exe",
-                               "cache", "get"], cwd=str(SRC), env=env)
+        packages = SRC/".lake"/"packages"
+        subprocess.check_call(["lake", "+"+TOOLCHAIN, "--keep-toolchain", "exe", "cache", "get"],
+                              cwd=str(SRC), env=env)
         require(pins() == versions, "Lake changed the locked revisions")
         integrity()
-    version = output(["lean", "+" + TOOLCHAIN, "--version"], SRC, env)
+    version = output(["lean", "+"+TOOLCHAIN, "--version"], SRC, env)
     require("version 4.33.1," in version, "wrong compiler")
     print(version, flush=True)
     libs = []
     for name, rev in sorted(versions.items()):
-        repo = packages / name
-        lib = repo / ".lake" / "build" / "lib" / "lean"
-        require(output(["git", "rev-parse", "HEAD"], repo, env) == rev, "wrong " + name)
+        repo = packages/name
+        lib = repo/".lake"/"build"/"lib"/"lean"
+        require(output(["git", "rev-parse", "HEAD"], repo, env) == rev, "wrong "+name)
         print(name, rev, flush=True)
         if lib.is_dir():
             libs.append(str(lib))
-    require((packages / "mathlib/.lake/build/lib/lean/Mathlib").is_dir(), "Mathlib cache missing")
+    require((packages/"mathlib/.lake/build/lib/lean/Mathlib").is_dir(), "Mathlib cache missing")
     return libs
 
+
+def fetch(env, scratch):
+    """Clean checkouts of the two companion repositories at the pinned commits."""
+    local = env.get("COMPANIONS")
+    repos = []
+    for _, url, pin, _ in companions.PINS:
+        name = url.split("/")[-1][:-4]
+        repo = scratch/name
+        subprocess.check_call(["git", "clone", "--quiet", "--no-checkout",
+                               str(Path(local).resolve()/name) if local else url, str(repo)], env=env)
+        subprocess.check_call(["git", "-C", str(repo), "checkout", "--quiet", "--detach", pin], env=env)
+        print(name, pin, flush=True)
+        repos.append(repo)
+    return repos
+
+
 def lean(path, env, obj=None):
-    command = ["lean", "+" + TOOLCHAIN, "-DwarningAsError=true"]
+    command = ["lean", "+"+TOOLCHAIN, "-DwarningAsError=true"]
     if obj is not None:
         command += ["-o", str(obj)]
-    p = subprocess.run(command + [path.name], cwd=str(path.parent), env=env,
+    p = subprocess.run(command+[path.name], cwd=str(path.parent), env=env,
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
     if p.returncode:
-        raise BadCheck(path.name + " failed\n" + p.stdout)
+        raise BadCheck(path.name+" failed\n"+p.stdout)
     return p.stdout
 
 
-def self_test(env, scratch, targets, direct, inspection):
+def build(src, obj, env, jobs):
+    """Compile every module of a flat source directory after its imports."""
+    text = {p.stem: read(p) for p in src.glob("*.lean")}
+    needs = {k: {m for m in re.findall(r"^import (\S+)$", s, re.M) if m in text} for k, s in text.items()}
+    logs, running = {}, {}
+    with ThreadPoolExecutor(jobs) as pool:
+        while len(logs) < len(text):
+            for k in sorted(set(text)-set(logs)-set(running.values())):
+                if len(running) < jobs and needs[k] <= set(logs):
+                    running[pool.submit(lean, src/(k+".lean"), env, obj/(k+".olean"))] = k
+            require(running, "circular imports")
+            for job in wait(running, return_when=FIRST_COMPLETED)[0]:
+                k = running.pop(job)
+                logs[k] = job.result()
+                print("Checked", k, flush=True)
+    return logs
+
+
+def self_test(env, scratch, order, direct, inspection):
+    """Faulty inputs must be rejected."""
+    count = []
+
     def rejects(label, fun, expected):
         try:
             fun()
         except BadCheck as err:
-            require(expected in str(err),label+" unexpected failure "+str(err)[:250])
-            print("Rejected",label,flush=True)
+            require(expected in str(err), label+" unexpected failure "+str(err)[:250])
+            print("Rejected", label, flush=True)
+            count.append(label)
         else:
             raise BadCheck("accepted "+label)
     p = scratch/"mutant"
     p.mkdir()
-    for sub in ["lean","checks","logs"]:
-        shutil.copytree(ROOT/sub,p/sub,ignore=shutil.ignore_patterns(".lake","__pycache__"))
+    for sub in ["lean", "checks", "logs"]:
+        shutil.copytree(str(ROOT/sub), str(p/sub), ignore=shutil.ignore_patterns(
+            ".lake", "__pycache__", "Access*", "Pursuit*"))
     for path in ROOT.iterdir():
         if path.is_file():
-            shutil.copy2(path,p/path.name)
+            shutil.copy2(str(path), str(p/path.name))
     integrity(p)
     f = p/"lean"/"RoundBase.lean"
     f.write_bytes(f.read_bytes()+b"\n")
-    rejects("source change",lambda:integrity(p),"checksum lean/RoundBase.lean")
+    rejects("source change", lambda: integrity(p), "checksum lean/RoundBase.lean")
     f = p/"lean"/"lake-manifest.json"
-    f.write_text(read(f).replace(MATHLIB,"0"*40))
-    rejects("dependency drift",lambda:pins(p/"lean"),"dependency pins")
-    rejects("missing axiom report",lambda:audit(targets,re.sub(r"^\x27[^\n]+\n","",direct,count=1,flags=re.M),inspection),"axioms for")
-    rejects("unexpected axiom",lambda:audit(targets,direct.replace("propext","sorryAx",1),inspection),
-            "axioms for")
-    rejects("missing module",lambda:audit(targets,direct,inspection.replace("MODULE RoundBase",
-              "MODULE Gone",1)),"module report")
+    f.write_text(read(f).replace(MATHLIB, "0"*40))
+    rejects("dependency drift", lambda: pins(p/"lean"), "dependency pins")
+    gone = re.sub(r"^'GaussianRounds.round_loss'[^\n]+\n", "", direct, flags=re.M)
+    rejects("missing axiom report", lambda: reports(gone), "missing report")
+    rejects("unexpected axiom", lambda: reports(direct.replace("propext", "sorryAx", 1)), "axioms for")
+    rejects("missing module", lambda: inspected(inspection.replace("MODULE RoundBase", "MODULE RoundGone", 1),
+                                                order), "module report")
     # Separate, temporary Lean fixtures. The inspector must catch even unused project axioms.
     fixture = scratch/"fixture"
     fixture.mkdir()
-    bad = fixture/"Fault.lean"
-    for label,body,needle in [("placeholder","theorem incomplete : True := by sorry","sorry"),
-                              ("wrong proof","theorem broken : False := True.intro","mismatch")]:
+    bad = fixture/"RoundFault.lean"
+    for label, body, needle in [("placeholder", "theorem incomplete : True := by sorry", "sorry"),
+                                ("wrong proof", "theorem broken : False := True.intro", "mismatch")]:
         bad.write_text(body+"\n")
-        rejects(label,lambda:lean(bad,env),needle)
+        rejects(label, lambda: lean(bad, env), needle)
     bad.write_text("axiom unproved : True\n")
-    lean(bad,env,fixture/"Fault.olean")
+    lean(bad, env, fixture/"RoundFault.olean")
     check = fixture/"Inspect.lean"
     inspector = read(CHECKS/"Inspect.lean")
-    check.write_text("import Fault\nimport Lean.Elab.Command\nimport Lean.Util.CollectAxioms\nopen Lean\n"+
-                     inspector[inspector.index("set_option"):inspector.index("  let wanted")]+
-                     "  let wanted : Std.HashSet Name := Std.HashSet.ofList ["+chr(96)+"Fault]\n"+
-                     inspector[inspector.index("  let allowed"):].replace("22","1"))
-    local = dict(env,LEAN_PATH=str(fixture)+os.pathsep+env["LEAN_PATH"])
-    rejects("unused axiom",lambda:lean(check,local),"Project axiom")
-    print("All 8 negative tests passed.",flush=True)
+    check.write_text("import RoundFault\nimport Lean\n"+inspector[inspector.index("import Std."):])
+    local = dict(env, LEAN_PATH=str(fixture)+os.pathsep+env["LEAN_PATH"])
+    rejects("unused axiom", lambda: lean(check, local), "Project axiom")
+    print("All", len(count), "negative tests passed.", flush=True)
 
 
 def run(args):
-    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1",
-               OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
-    env.pop("PYTHONOPTIMIZE",None)
-    env.pop("LEAN_PATH",None)
-    env.pop("LEAN_SRC_PATH",None)
-    print("Files verified",integrity(),flush=True)
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1")
+    for name in ["PYTHONOPTIMIZE", "LEAN_PATH", "LEAN_SRC_PATH"]:
+        env.pop(name, None)
+    if not args.record:
+        print("Files verified", integrity(), flush=True)
     versions = pins()
-    targets = inventory()
-    direct, inspection, types = (read(LOGS/(k+".log")) for k in ("lean","inspection","statements"))
-    audit(targets,direct,inspection)
+    order = inventory()
+    if not args.record:
+        direct, inspection, types = (read(LOGS/(k+".log")) for k in ("lean", "inspection", "statements"))
+        named, summary = reports(direct), inspected(inspection, order)
     if args.audit:
         print("Saved evidence only. No Lean run.")
         return
-    libs = prepare(env,versions)
+    libs = prepare(env, versions)
     with tempfile.TemporaryDirectory(prefix="rounds-") as tmp:
         scratch = Path(tmp)
-        obj = scratch/"objects"
+        src, obj = scratch/"source", scratch/"objects"
+        src.mkdir()
         obj.mkdir()
         env["LEAN_PATH"] = os.pathsep.join([str(obj)]+libs)
-        self_test(env,scratch,targets,direct,inspection)
-        log = ""
-        for name in targets:
-            print("Checking",name,flush=True)
-            log += "Checking "+name+"\n"+lean(SRC/(name+".lean"),env,obj/(name+".olean"))
-        new = lean(CHECKS/"Inspect.lean",env)
-        audit(targets,log,new)
-        require(log==direct and new==inspection, "fresh proof reports differ")
-        require(lean(CHECKS/"Statements.lean",env).split()==types.split(), "statement display differs")
-        print(SUMMARY,flush=True)
-        print("98 theorem types and axiom reports, 4 definition displays.",flush=True)
+        groups = companions.copy(fetch(env, scratch), src)
+        for name in order:
+            shutil.copy2(str(SRC/(name+".lean")), str(src/(name+".lean")))
+        if not args.record:
+            self_test(env, scratch, order, direct, inspection)
+        logs = build(src, obj, env, args.jobs)
+        log = "".join("Checking "+k+"\n"+logs[k] for k in
+                      [k for group in groups.values() for k in group]+order)
+        new = lean(CHECKS/"Inspect.lean", env)
+        shown = lean(CHECKS/"Main.lean", env)+lean(CHECKS/"Statements.lean", env)
+        if args.record:
+            for name, body in [("lean", log), ("inspection", new), ("statements", shown)]:
+                (LOGS/(name+".log")).write_text(body, encoding="utf8")
+            print(reports(log), "axiom reports.", inspected(new, order))
+            return
+        require(reports(log) == named and log == direct and inspected(new, order) == summary and
+                new == inspection, "fresh proof reports differ")
+        require(shown.split() == types.split(), "statement display differs")
+        print(summary, flush=True)
+        print(named, "axiom reports, all with allowed axioms only.", flush=True)
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--audit",action="store_true",help="check only saved evidence")
+    parser.add_argument("--audit", action="store_true", help="check only saved evidence")
+    parser.add_argument("--record", action="store_true", help="rebuild and overwrite the saved logs")
+    parser.add_argument("--jobs", type=int, default=os.cpu_count() or 1, help="modules built at once")
     try:
         run(parser.parse_args())
-    except (BadCheck,ValueError,OSError,subprocess.CalledProcessError,KeyError) as error:
+    except (BadCheck, ValueError, OSError, subprocess.CalledProcessError, KeyError, IndexError) as error:
         sys.exit("FAIL "+str(error))

@@ -1,14 +1,62 @@
 # What the Lean proofs establish
 
-This guide follows *Gaussian Two-Means and the Cost of Product Rounds*, sections 1–9. All names are in namespace `GaussianRounds`. The [statement listing](logs/statements.log) gives complete types including signs, positivity and endpoint conditions. [Import order](lean/modules.txt) lists every checked module. The results are analytical. There are no finite searches, simulations, floating-point premises or external certificates.
+This guide follows *Gaussian Two-Means and the Cost of Product Rounds*. All names are in namespace `GaussianRounds` unless another one is given. The [statement listing](logs/statements.log) shows the complete types of the main results and of every definition in them. There are no numerical inputs, simulations or external certificates.
+
+The library has two parts. The first proves Theorem 1, and Theorem 3 for the absolute score, from two named hypotheses. The second is a set of separate analytical reductions for steps of the written proof, most of which concern Theorem 2 and the training gain in Theorem 3.
+
+## Main results
+
+| Paper | Lean | Status |
+|---|---|---|
+| Theorem 1, limits of the largest absolute score, sign score and training gain | `optimization` in [RoundFree](lean/RoundFree.lean) | Proved from `PressureFormula` and `Curvature` |
+| Theorem 1, attainment by a deterministic procedure with a fixed number of products of one column, and the signs it returns | `optimization` | Proved from the same two hypotheses |
+| Theorem 1, stability of the direction and the operation count | | Written proof |
+| Section 3, a unique optimal price with contact at every time, equation (7) | `exists_best`, `best_unique`, `contact_all` | Contact uses `Curvature`. The rest has no hypothesis |
+| Theorem 3, meaning of $A_m$ for procedures | `round_upper`, `round_attained` in [RoundMain](lean/RoundMain.lean) | Proved, no hypothesis |
+| Theorem 3, $m(A-A_m)\to C_u$ and $0<C_u<\infty$ | `round_loss` in [RoundMain](lean/RoundMain.lean) | Proved from `Curvature` |
+| Theorem 3, $m(u^2+A^2-G_m)\to2AC_u$, and centers returned within the budget | `gainLimit`, `explicitCenters` and others below | Selected steps only |
+| Theorem 2, every near optimum | `combinedResidual`, `edgeIdentity`, `excludeLargeProjection`, `movedMargin` and others below | Selected steps only |
+
+### The two hypotheses
+
+They are propositions that appear as assumptions of the theorems. They are not axioms, and nothing in the library proves them.
+
+* `PressureFormula` in [RoundPressure](lean/RoundPressure.lean) is Theorem 1 of the companion paper *Gaussian projection pursuit with several fitted scores* (Hexagon 2612.05214) for one projection without marks. It gives the free energy of a bounded Lipschitz test of the projections in a random direction. It enters only the upper bounds over all directions, splits and centers.
+* `Curvature` in [RoundShape](lean/RoundShape.lean) is inequality (8) of the paper, for finitely many constant slopes. In an interval of constant slope, the derivative $M$ of the mean square slope of the optimal motion satisfies $\tfrac32(M')^2\le MM''$ whenever $M'\ge0$. It enters only through the contact identity. The paper proves it in Section 4, and `RoundSlope` and `RoundCurvature` below check algebraic steps of that proof.
+
+### How to read the statements
+
+* `Access.Growing n d u` says that $n$ is positive, $d\to\infty$ and $\sqrt{d/n}\to u$. Probabilities are taken under `gmat`, the law of an $n\times d$ matrix of independent standard Gaussians.
+* `absScore (X * q)` is $L(q)$, `signScore X s` is $\|\mathbf X^\top s\|/n$ and `trained (rows X) cp cm` is $G(c_+,c_-)$. Orthonormal frames with one column are unit vectors.
+* `Rate R` says that $R$ is continuous, concave, nonincreasing and nonnegative on $[0,1]$, positive before one, with integrable reciprocal. `total u R` is $\mathcal F(R)$ in (5), `best u` is $A(u)$, and `Best u R` says that $R$ is a minimizer. `best_gt` proves $A(u)>u$.
+* The sign term of $\mathcal F$ is `value R`. It is the limit over grids of a finite backward recursion of logarithmic Gaussian averages. This replaces the partial differential equation and the diffusion of the paper. For each piecewise linear price the recursion is exact.
+* `Access.Procedure` is a randomized adaptive procedure. In each round it requests a product with $\mathbf X$ and then one with $\mathbf X^\top$, both of a given width, and it returns a unit vector after `m` rounds. `Access.roundRegion 1 m u` is the region $\mathcal L_{1,m}(u)$ in (3). `roundBest u m` is $A_m$ in (4).
+* `leading u R` is $C_u$, written with the derivative of $R$, which exists almost everywhere.
+
+The laws in the last two items, and the theorems that connect them with matrix products, come from the companion paper on projection access (Hexagon 2612.05496). They are proved in its [repository](https://github.com/joshnunley/projection-access). The modules used here are fetched at a pinned commit and rebuilt with this library.
+
+### Order of the proof
+
+| Step | Modules |
+|---|---|
+| Gaussian averages, the recursion and its derivatives | RoundHeat, RoundTilt, RoundRecur, RoundFlow, RoundOrder, RoundMerge |
+| Controlled walks, final signs, and stability of near optimal signs | RoundWalk, RoundTwin, RoundSign, RoundSpread, RoundReach, RoundFeed, RoundSame, RoundChain, RoundFollow |
+| Prices, first variation, existence and uniqueness | RoundRate, RoundWedge, RoundVary, RoundTouch, RoundExist |
+| Contact at every time | RoundPattern, RoundIdentity, RoundShape |
+| Upper bounds over all directions | RoundUpper, RoundSystem, RoundSphere, RoundPressure |
+| A displacement that collects the optimum, and its realization by products | RoundGain, RoundLower, RoundOptimum, RoundValue |
+| Two free centers, with unequal and rare groups | RoundSkew, RoundUneven, RoundSplit, RoundMinor, RoundFree |
+| Theorem 3, loss of every schedule | RoundFinal, RoundAnchor, RoundCells, RoundPaced, RoundCellsLow, RoundLead, RoundRound, RoundLinear, RoundRefine, RoundCoarse, RoundTransfer |
+| Theorem 3, a schedule that attains the constant | RoundBlocks, RoundGrid, RoundBridge, RoundPlace, RoundAttain |
+| Theorem 3, positivity of the constant and the limit | RoundMoving, RoundCost, RoundMain |
+
+The Lean proof differs from the written one in one respect that matters for a reader. It works on finite grids throughout and uses no stochastic calculus. Near optimal signs are compared directly through `RoundSame`, which gives convergence of their predictions without passing to a limiting diffusion.
+
+# Separate analytical reductions
+
+The rest of this guide describes the 22 modules of the first release. Each checks a deterministic step of the written proof, with its inputs as hypotheses. The main results above do not use them, except for the center identities in RoundBalance, RoundCenters and RoundAssigned. For Theorem 1 and the absolute score in Theorem 3, the written links named below are now covered by the main results.
 
 In paper notation $d/n\to u^2>0$, $R$ is the minimizing reciprocal price, $k=1/R$, $\gamma=-R'_+$, $M=\Gamma'$, and $c=R(1)$. The letter $m$ denotes a plateau height in §4, mean sign in §6 and round count in §8. All limits of performance in §8 take dimension first. Norms and inner products below can use a general real Hilbert space, including the space of square-integrable random variables with its expectation inner product.
-
-| Paper result | Central checks | Written links needed |
-|---|---|---|
-| Theorem 1, training optimum and stable attainment | `crossingToContact`, `assignmentGain`, `delayedBudget`, `signedLoss` | Limiting projection theorems, optimizer existence and variation, PDE estimates, realization and algorithm cost |
-| Theorem 2, every near optimum | `combinedResidual`, `edgeIdentity`, `excludeLargeProjection`, `movedMargin` | Coupling and convergence, density and full support, sample uniformity, concentration, risk transfer |
-| Theorem 3, round loss | `converseGrid`, `massVariation`, `coarseCoefficient`, `signedLoss`, `explicitCenters` | Discrete experiment, martingale interpretation, approximation and continuum limits, selection of schedules |
 
 ## Pricing and contact, sections 2–5
 

@@ -20,69 +20,53 @@ import RoundShift
 import RoundTaper
 import RoundSchedule
 import RoundLimits
-import Lean.Util.CollectAxioms
+import RoundMain
+import Std.Data.HashSet
 open Lean
-set_option maxHeartbeats 100000000 in
+/-! Visits every constant of this library and of the companion modules that it uses, and then every
+constant that any of them depends on, Mathlib and Lean included. Rejects any project axiom, and any
+axiom outside `propext`, `Classical.choice` and `Quot.sound` among all of them. -/
+set_option maxHeartbeats 0 in
 run_cmd do
   let env ← getEnv
   let mods := env.header.moduleNames
-  let wanted : Std.HashSet Name := Std.HashSet.ofList [
-    `RoundBase,
-    `RoundSlope,
-    `RoundCurvature,
-    `RoundGap,
-    `RoundCrossing,
-    `RoundContact,
-    `RoundVerification,
-    `RoundBalance,
-    `RoundDeletion,
-    `RoundCenters,
-    `RoundAssigned,
-    `RoundFlip,
-    `RoundTail,
-    `RoundLoss,
-    `RoundVariation,
-    `RoundTrim,
-    `RoundTriangle,
-    `RoundConverse,
-    `RoundShift,
-    `RoundTaper,
-    `RoundSchedule,
-    `RoundLimits]
-  let allowed : Std.HashSet Name := Std.HashSet.ofList [`propext, `Classical.choice, `Quot.sound]
+  let project (m : Name) : Bool :=
+    let s := m.toString
+    s.startsWith "Round" || s.startsWith "Access" || s.startsWith "Pursuit"
+  let mut seen : Std.HashSet Name := {}
+  let mut todo : Array Name := #[]
   let mut files := 0
   let mut count := 0
   let mut proofs := 0
-  let mut found : Std.HashSet Name := {}
   for i in [:mods.size] do
-    let modName := mods[i]!
-    if wanted.contains modName then
+    let m := mods[i]!
+    if project m then
       files := files + 1
       let entries := env.header.moduleData[i]!.constants
-      IO.println s!"MODULE {modName} {entries.size}"
+      let mut here := 0
       for ci in entries do
-        let n := ci.name
-        if let .axiomInfo _ := ci then throwError "Project axiom {n}"
-        let deps ← collectAxioms n
-        for dep in deps do
-          unless allowed.contains dep do
-            throwError "Unexpected axiom {dep} in {modName}.{n}"
-        count := count + 1
-        if ci.isTheorem then proofs := proofs + 1
-        if found.contains n then
-          let some resolved := env.find? n | throwError "Missing constant {n}"
-          if resolved.type != ci.type then throwError "Unequal types for {n}"
-          -- Generated equations can be recorded by more than one file.
-          -- Check references of each additional body as well as the resolved name.
-          for ref in ci.getUsedConstantsAsSet do
-            for dep in (← collectAxioms ref) do
-              unless allowed.contains dep do
-                throwError "Unexpected axiom {dep} via {ref} in {modName}.{n}"
-          IO.println s!"SHARED {modName} {n}"
-        found := found.insert n
-        let kind := if ci.isTheorem then "proof" else "other"
-        let names := String.intercalate " " (deps.toList.map toString)
-        IO.println (s!"CHECK {modName} {kind} {n} |" ++ (if names.isEmpty then "" else " " ++ names))
-  unless files == wanted.size && files == 22 do
-    throwError "Visited {files} project modules, expected 22"
-  IO.println s!"PASS {files} modules, {count} entries, {found.size} distinct names, {proofs} theorem entries"
+        if let .axiomInfo _ := ci then throwError "Project axiom {ci.name}"
+        if ci.isTheorem then here := here + 1
+        unless seen.contains ci.name do
+          seen := seen.insert ci.name
+          todo := todo.push ci.name
+      IO.println s!"MODULE {m} {entries.size} {here}"
+      count := count + entries.size
+      proofs := proofs + here
+  let mut axioms : Array Name := #[]
+  while !todo.isEmpty do
+    let c := todo.back!
+    todo := todo.pop
+    let some ci := env.checked.get.find? c | throwError "Missing constant {c}"
+    if let .axiomInfo _ := ci then
+      unless c == `propext || c == `Classical.choice || c == `Quot.sound do
+        throwError "Unexpected axiom {c}"
+      axioms := axioms.push c
+    let mut refs := ci.type.getUsedConstants
+    if let some v := ci.value? (allowOpaque := true) then refs := refs ++ v.getUsedConstants
+    if let .inductInfo v := ci then refs := refs ++ v.ctors.toArray
+    for r in refs do
+      unless seen.contains r do
+        seen := seen.insert r
+        todo := todo.push r
+  IO.println s!"PASS {files} modules, {count} entries, {proofs} theorem entries, axioms {axioms.qsort Name.lt}"

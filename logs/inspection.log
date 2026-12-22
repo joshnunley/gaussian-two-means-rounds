@@ -1,163 +1,214 @@
-MODULE RoundBase 5
-CHECK RoundBase other GaussianRounds.charge | propext Classical.choice Quot.sound
-CHECK RoundBase proof GaussianRounds.duality | propext Classical.choice Quot.sound
-CHECK RoundBase proof GaussianRounds.minCharge | propext Classical.choice Quot.sound
-CHECK RoundBase proof GaussianRounds.priceSquare | propext Classical.choice Quot.sound
-CHECK RoundBase proof GaussianRounds.dualBound | propext Classical.choice Quot.sound
-MODULE RoundSlope 11
-CHECK RoundSlope proof GaussianRounds.remTerm._proof_2 | propext
-CHECK RoundSlope proof GaussianRounds.remTerm._proof_3 | propext
-CHECK RoundSlope proof GaussianRounds.remTerm._proof_1 | propext
-CHECK RoundSlope proof GaussianRounds.remLower | propext Classical.choice Quot.sound
-CHECK RoundSlope proof GaussianRounds.centeredCancellation | propext Classical.choice Quot.sound
-CHECK RoundSlope other GaussianRounds.remTerm | propext Classical.choice Quot.sound
-CHECK RoundSlope proof GaussianRounds.remExpansion | propext Classical.choice Quot.sound
-CHECK RoundSlope proof GaussianRounds.slopeDrops | propext Classical.choice Quot.sound
-CHECK RoundSlope proof GaussianRounds.centeredFlux | propext Classical.choice Quot.sound
-CHECK RoundSlope proof GaussianRounds.ratioBounds | propext Classical.choice Quot.sound
-CHECK RoundSlope proof GaussianRounds.remNonneg | propext Classical.choice Quot.sound
-MODULE RoundCurvature 14
-CHECK RoundCurvature proof GaussianRounds.movingSecond | propext Classical.choice Quot.sound
-CHECK RoundCurvature proof GaussianRounds.logSlope | propext Classical.choice Quot.sound
-CHECK RoundCurvature proof GaussianRounds.noFlatPeak | propext Classical.choice Quot.sound
-CHECK RoundCurvature proof GaussianRounds.logSlope._simp_1_6 | propext Classical.choice Quot.sound
-CHECK RoundCurvature proof GaussianRounds.logSlope._simp_1_2 | propext
-CHECK RoundCurvature proof GaussianRounds.logSlope._simp_1_7 | propext
-CHECK RoundCurvature proof GaussianRounds.logSlope._simp_1_4 | propext
-CHECK RoundCurvature proof GaussianRounds.covarianceGain | propext Classical.choice Quot.sound
-CHECK RoundCurvature proof GaussianRounds.logSlope._simp_1_1 | propext
-CHECK RoundCurvature proof GaussianRounds.logSlope._simp_1_5 | propext
-CHECK RoundCurvature proof GaussianRounds.logSlope._simp_1_3 | propext
-CHECK RoundCurvature proof GaussianRounds.curvature | propext Classical.choice Quot.sound
-CHECK RoundCurvature proof GaussianRounds.criticalSlope | propext Classical.choice Quot.sound
-CHECK RoundCurvature proof GaussianRounds.movingDeriv | propext Classical.choice Quot.sound
-MODULE RoundGap 3
-CHECK RoundGap proof GaussianRounds.forcedPeak | propext Classical.choice Quot.sound
-CHECK RoundGap proof GaussianRounds.excludePeak | propext Classical.choice Quot.sound
-CHECK RoundGap proof GaussianRounds.excludeAffineGap | propext Classical.choice Quot.sound
-MODULE RoundCrossing 3
-CHECK RoundCrossing proof GaussianRounds.initialGap | propext Classical.choice Quot.sound
-CHECK RoundCrossing proof GaussianRounds.crossingToContact | propext Classical.choice Quot.sound
-CHECK RoundCrossing proof GaussianRounds.strictCrossing | propext Classical.choice Quot.sound
-MODULE RoundContact 14
-CHECK RoundContact proof GaussianRounds.predictionDensity | propext Classical.choice Quot.sound
-CHECK RoundContact proof GaussianRounds.edgeIdentity | propext Classical.choice Quot.sound
-CHECK RoundContact proof GaussianRounds.priceDensity | propext Classical.choice Quot.sound
-CHECK RoundContact proof GaussianRounds.priceDensity._simp_1_7 | propext
-CHECK RoundContact proof GaussianRounds.priceDensity._simp_1_2 | propext
-CHECK RoundContact proof GaussianRounds.priceDensity._simp_1_4 | propext
-CHECK RoundContact proof GaussianRounds.priceDensity._simp_1_6 | propext Classical.choice Quot.sound
-CHECK RoundContact proof GaussianRounds.terminalLower | propext Classical.choice Quot.sound
-CHECK RoundContact proof GaussianRounds.priceDensity._simp_1_1 | propext
-CHECK RoundContact proof GaussianRounds.initialPrice | propext Classical.choice Quot.sound
-CHECK RoundContact proof GaussianRounds.contactAt | propext Classical.choice Quot.sound
-CHECK RoundContact proof GaussianRounds.priceDensity._simp_1_5 | propext
-CHECK RoundContact proof GaussianRounds.gapAtShift | propext Classical.choice Quot.sound
-CHECK RoundContact proof GaussianRounds.priceDensity._simp_1_3 | propext
-MODULE RoundVerification 4
-CHECK RoundVerification proof GaussianRounds.controlIdentity | propext Classical.choice Quot.sound
-CHECK RoundVerification proof GaussianRounds.combinedResidual | propext Classical.choice Quot.sound
-CHECK RoundVerification proof GaussianRounds.wrongSignCost | propext Classical.choice Quot.sound
-CHECK RoundVerification proof GaussianRounds.weightedGap | propext Classical.choice Quot.sound
-MODULE RoundBalance 6
-CHECK RoundBalance proof GaussianRounds.reflectionProduct | propext Classical.choice Quot.sound
-CHECK RoundBalance proof GaussianRounds.signMoments | propext Classical.choice Quot.sound
-CHECK RoundBalance proof GaussianRounds.signTransfer | propext Classical.choice Quot.sound
-CHECK RoundBalance proof GaussianRounds.strictDerivative | propext Classical.choice Quot.sound
-CHECK RoundBalance proof GaussianRounds.derivativeIdentity | propext Classical.choice Quot.sound
-CHECK RoundBalance proof GaussianRounds.uniformImbalance | propext Classical.choice Quot.sound
-MODULE RoundDeletion 13
-CHECK RoundDeletion proof GaussianRounds.excludeLargeProjection | propext Classical.choice Quot.sound
-CHECK RoundDeletion proof GaussianRounds.retainedCost._simp_1_6 | propext Classical.choice Quot.sound
-CHECK RoundDeletion proof GaussianRounds.retainedCost._simp_1_7 | propext
-CHECK RoundDeletion proof GaussianRounds.retainedCost._simp_1_4 | propext
-CHECK RoundDeletion proof GaussianRounds.retainedCost._simp_1_2 | propext
-CHECK RoundDeletion proof GaussianRounds.prefixCharge | propext Classical.choice Quot.sound
-CHECK RoundDeletion proof GaussianRounds.tailCount | propext Classical.choice Quot.sound
-CHECK RoundDeletion proof GaussianRounds.retainedCost._simp_1_5 | propext
-CHECK RoundDeletion proof GaussianRounds.retainedCost | propext Classical.choice Quot.sound
-CHECK RoundDeletion proof GaussianRounds.retainedCost._simp_1_1 | propext
-CHECK RoundDeletion proof GaussianRounds.deletionGap | propext Classical.choice Quot.sound
-CHECK RoundDeletion proof GaussianRounds.rowMass | propext Classical.choice Quot.sound
-CHECK RoundDeletion proof GaussianRounds.retainedCost._simp_1_3 | propext
-MODULE RoundCenters 6
-CHECK RoundCenters proof GaussianRounds.assignedIdentity | propext Classical.choice Quot.sound
-CHECK RoundCenters proof GaussianRounds.testExcess | propext Classical.choice Quot.sound
-CHECK RoundCenters proof GaussianRounds.penaltyBound | propext Classical.choice Quot.sound
-CHECK RoundCenters proof GaussianRounds.affineCenter | propext Classical.choice Quot.sound
-CHECK RoundCenters proof GaussianRounds.assignedRow | propext Classical.choice Quot.sound
-CHECK RoundCenters proof GaussianRounds.predictionError | propext Classical.choice Quot.sound
-MODULE RoundAssigned 2
-CHECK RoundAssigned proof GaussianRounds.groupTerms | propext Classical.choice Quot.sound
-CHECK RoundAssigned proof GaussianRounds.assignmentGain | propext Classical.choice Quot.sound
-MODULE RoundFlip 4
-CHECK RoundFlip proof GaussianRounds.binaryFlip | propext Classical.choice Quot.sound
-CHECK RoundFlip proof GaussianRounds.movedMargin | propext Classical.choice Quot.sound
-CHECK RoundFlip proof GaussianRounds.marginNormalize | propext Classical.choice Quot.sound
-CHECK RoundFlip proof GaussianRounds.movedNorm | propext Classical.choice Quot.sound
-MODULE RoundTail 4
-CHECK RoundTail proof GaussianRounds.strengthenedGrid | propext Classical.choice Quot.sound
-CHECK RoundTail proof GaussianRounds.finalKnown | propext Classical.choice Quot.sound
-CHECK RoundTail proof GaussianRounds.tailSummation | propext Classical.choice Quot.sound
-CHECK RoundTail proof GaussianRounds.weightedTails | propext Classical.choice Quot.sound
-MODULE RoundLoss 5
-CHECK RoundLoss proof GaussianRounds.relaxSign | propext Classical.choice Quot.sound
-CHECK RoundLoss proof GaussianRounds.standardizedChange | propext Classical.choice Quot.sound
-CHECK RoundLoss proof GaussianRounds.twoHalves | propext Classical.choice Quot.sound
-CHECK RoundLoss proof GaussianRounds.twoLosses | propext Classical.choice Quot.sound
-CHECK RoundLoss proof GaussianRounds.initialCorrection | propext Classical.choice Quot.sound
-MODULE RoundVariation 3
-CHECK RoundVariation proof GaussianRounds.trimmedError | propext Classical.choice Quot.sound
-CHECK RoundVariation proof GaussianRounds.massDiff | propext Classical.choice Quot.sound
-CHECK RoundVariation proof GaussianRounds.massVariation | propext Classical.choice Quot.sound
-MODULE RoundTrim 3
-CHECK RoundTrim proof GaussianRounds.keptSquares | propext Classical.choice Quot.sound
-CHECK RoundTrim proof GaussianRounds.longMass | propext Classical.choice Quot.sound
-CHECK RoundTrim proof GaussianRounds.localError | propext Classical.choice Quot.sound
-MODULE RoundTriangle 4
-CHECK RoundTriangle proof GaussianRounds.fallingArea | propext Classical.choice Quot.sound
-CHECK RoundTriangle proof GaussianRounds.risingBound | propext Classical.choice Quot.sound
-CHECK RoundTriangle proof GaussianRounds.pairedAreas | propext Classical.choice Quot.sound
-CHECK RoundTriangle proof GaussianRounds.risingArea | propext Classical.choice Quot.sound
-MODULE RoundConverse 3
-CHECK RoundConverse proof GaussianRounds.gridCharge | propext Classical.choice Quot.sound
-CHECK RoundConverse proof GaussianRounds.converseGrid | propext Classical.choice Quot.sound
-CHECK RoundConverse proof GaussianRounds.coarseCoefficient | propext Classical.choice Quot.sound
-MODULE RoundShift 13
-CHECK RoundShift proof GaussianRounds.shiftedMass | propext Classical.choice Quot.sound
-CHECK RoundShift proof GaussianRounds.shiftedMass._simp_1_1 | propext
-CHECK RoundShift proof GaussianRounds.shiftedMass._simp_1_3 | propext
-CHECK RoundShift proof GaussianRounds.geometricStep | propext Classical.choice Quot.sound
-CHECK RoundShift proof GaussianRounds.stepCovariance | propext Classical.choice Quot.sound
-CHECK RoundShift proof GaussianRounds.partialNorm | propext Classical.choice Quot.sound
-CHECK RoundShift proof GaussianRounds.suffixCost | propext Classical.choice Quot.sound
-CHECK RoundShift other GaussianRounds.forwardScale | propext Classical.choice Quot.sound
-CHECK RoundShift proof GaussianRounds.shiftedMass._simp_1_6 | propext Classical.choice Quot.sound
-CHECK RoundShift proof GaussianRounds.shiftedMass._simp_1_2 | propext
-CHECK RoundShift proof GaussianRounds.shiftedMass._simp_1_7 | propext
-CHECK RoundShift proof GaussianRounds.shiftedMass._simp_1_4 | propext
-CHECK RoundShift proof GaussianRounds.shiftedMass._simp_1_5 | propext
-MODULE RoundTaper 12
-CHECK RoundTaper proof GaussianRounds.taperBound | propext Classical.choice Quot.sound
-CHECK RoundTaper proof GaussianRounds.splitStep | propext Classical.choice Quot.sound
-CHECK RoundTaper proof GaussianRounds.taperBound._simp_1_5 | propext
-CHECK RoundTaper proof GaussianRounds.taperBound._simp_1_6 | propext Classical.choice Quot.sound
-CHECK RoundTaper proof GaussianRounds.taperBound._simp_1_7 | propext
-CHECK RoundTaper proof GaussianRounds.taperBound._simp_1_4 | propext
-CHECK RoundTaper proof GaussianRounds.taperBound._simp_1_2 | propext
-CHECK RoundTaper proof GaussianRounds.densityBound | propext Classical.choice Quot.sound
-CHECK RoundTaper proof GaussianRounds.scheduleCost | propext Classical.choice Quot.sound
-CHECK RoundTaper proof GaussianRounds.adjacentNorms | propext Classical.choice Quot.sound
-CHECK RoundTaper proof GaussianRounds.taperBound._simp_1_1 | propext
-CHECK RoundTaper proof GaussianRounds.taperBound._simp_1_3 | propext
-MODULE RoundSchedule 4
-CHECK RoundSchedule other GaussianRounds.delayed | propext Classical.choice Quot.sound
-CHECK RoundSchedule proof GaussianRounds.delayedInner | propext Classical.choice Quot.sound
-CHECK RoundSchedule proof GaussianRounds.delayedBudget | propext Classical.choice Quot.sound
-CHECK RoundSchedule proof GaussianRounds.signedLoss | propext Classical.choice Quot.sound
-MODULE RoundLimits 4
-CHECK RoundLimits proof GaussianRounds.lengthRatio | propext Classical.choice Quot.sound
-CHECK RoundLimits proof GaussianRounds.oneMore | propext Classical.choice Quot.sound
-CHECK RoundLimits proof GaussianRounds.gainLimit | propext Classical.choice Quot.sound
-CHECK RoundLimits proof GaussianRounds.explicitCenters | propext Classical.choice Quot.sound
-PASS 22 modules, 140 entries, 140 distinct names, 136 theorem entries
+MODULE RoundBase 5 4
+MODULE RoundSlope 11 10
+MODULE RoundCurvature 14 14
+MODULE RoundGap 3 3
+MODULE RoundCrossing 3 3
+MODULE RoundContact 14 14
+MODULE RoundVerification 4 4
+MODULE RoundBalance 6 6
+MODULE RoundDeletion 13 13
+MODULE RoundCenters 6 6
+MODULE RoundAssigned 2 2
+MODULE RoundFlip 4 4
+MODULE RoundTail 4 4
+MODULE RoundLoss 5 5
+MODULE RoundVariation 3 3
+MODULE RoundTrim 3 3
+MODULE RoundTriangle 4 4
+MODULE RoundConverse 3 3
+MODULE RoundShift 13 12
+MODULE RoundTaper 12 12
+MODULE RoundSchedule 4 3
+MODULE RoundLimits 4 4
+MODULE RoundHeat 37 31
+MODULE RoundTilt 25 22
+MODULE RoundRecur 41 28
+MODULE RoundWalk 84 51
+MODULE RoundFlow 43 35
+MODULE RoundTwin 34 29
+MODULE RoundSign 63 52
+MODULE RoundSpread 17 15
+MODULE RoundReach 17 15
+MODULE RoundFeed 38 32
+MODULE RoundSame 17 17
+MODULE RoundChain 23 19
+MODULE RoundRate 84 71
+MODULE RoundFollow 27 25
+MODULE RoundWedge 37 28
+MODULE RoundVary 31 23
+MODULE RoundTouch 35 32
+MODULE RoundIdentity 13 7
+MODULE RoundExist 46 43
+MODULE RoundMerge 33 32
+MODULE RoundPattern 10 10
+MODULE RoundShape 40 38
+MODULE RoundGain 43 42
+MODULE AccessCouple 3 3
+MODULE AccessRegion 45 21
+MODULE AccessMarks 35 27
+MODULE AccessReveal 18 16
+MODULE AccessTail 19 18
+MODULE AccessMicro 61 43
+MODULE AccessMachine 47 27
+MODULE AccessRun 26 17
+MODULE AccessPast 20 19
+MODULE AccessSums 16 16
+MODULE AccessNormal 11 11
+MODULE AccessSlack 36 27
+MODULE AccessCross 4 4
+MODULE AccessEscape 32 26
+MODULE AccessLimit 10 8
+MODULE AccessTriangle 18 16
+MODULE AccessCells 32 26
+MODULE AccessPath 46 37
+MODULE AccessSize 32 23
+MODULE AccessNet 4 4
+MODULE AccessMesh 12 10
+MODULE AccessGood 29 20
+MODULE AccessEvent 13 13
+MODULE AccessTrials 24 23
+MODULE AccessBlock 29 26
+MODULE AccessPasses 22 19
+MODULE AccessTransfer 17 16
+MODULE AccessGroups 55 50
+MODULE AccessPersist 17 16
+MODULE AccessProcedure 87 58
+MODULE AccessConfine 20 18
+MODULE AccessSamples 10 9
+MODULE AccessPlan 83 43
+MODULE AccessReplay 48 44
+MODULE AccessSmall 35 32
+MODULE AccessFollow 54 46
+MODULE AccessRows 16 14
+MODULE AccessReach 12 12
+MODULE AccessApprox 29 22
+MODULE AccessFrame 48 30
+MODULE AccessDirection 2 2
+MODULE AccessResidual 23 15
+MODULE AccessSelect 3 3
+MODULE AccessConstruct 9 9
+MODULE AccessDefect 7 6
+MODULE AccessAugment 9 7
+MODULE AccessRealize 4 2
+MODULE AccessPredict 1 1
+MODULE AccessSeed 2 2
+MODULE AccessChrono 3 3
+MODULE AccessDecompose 16 15
+MODULE AccessTimely 18 17
+MODULE AccessMember 26 26
+MODULE AccessAssemble 7 7
+MODULE AccessAttain 44 28
+MODULE AccessSlim 24 18
+MODULE AccessAchieve 10 9
+MODULE AccessPrepend 18 16
+MODULE AccessTheorems 22 14
+MODULE RoundLower 35 30
+MODULE RoundLinear 6 6
+MODULE RoundCells 45 43
+MODULE RoundOrder 25 24
+MODULE RoundFinal 53 52
+MODULE RoundAnchor 6 6
+MODULE RoundUpper 14 11
+MODULE RoundPaced 27 19
+MODULE RoundCellsLow 3 3
+MODULE RoundLead 20 19
+MODULE RoundRound 29 28
+MODULE RoundRefine 12 11
+MODULE RoundCoarse 42 33
+MODULE RoundBridge 60 47
+MODULE RoundTransfer 12 12
+MODULE RoundPlace 21 20
+MODULE RoundBlocks 52 44
+MODULE RoundGrid 29 29
+MODULE RoundAttain 44 44
+MODULE RoundMoving 16 16
+MODULE RoundCost 6 5
+MODULE RoundSkew 54 46
+MODULE RoundUneven 15 13
+MODULE RoundSplit 35 30
+MODULE PursuitTrimCount 3 2
+MODULE RoundMinor 22 20
+MODULE PursuitGaussJensen 3 3
+MODULE PursuitGaussConc 20 18
+MODULE PursuitWass 44 25
+MODULE PursuitSoftCouple 9 8
+MODULE PursuitRetain 15 15
+MODULE PursuitTrimRows 13 11
+MODULE PursuitTrimSelect 1 1
+MODULE PursuitTrimRefit 21 19
+MODULE PursuitTrimTail 10 10
+MODULE PursuitTrimming 11 10
+MODULE PursuitTrimFrames 19 16
+MODULE PursuitNet 3 3
+MODULE PursuitOpBound 34 32
+MODULE PursuitResponse 3 3
+MODULE PursuitRecoverScore 21 12
+MODULE PursuitTriangle 5 1
+MODULE PursuitTailProduct 5 5
+MODULE PursuitHeadIdentity 5 5
+MODULE PursuitOrderedEquation 9 5
+MODULE PursuitOrderedInverse 6 6
+MODULE PursuitThreeReplica 7 6
+MODULE PursuitRightLimits 4 3
+MODULE PursuitTangentInverse 2 2
+MODULE PursuitPriceOrder 6 6
+MODULE PursuitPriceEndpoint 4 4
+MODULE PursuitPriceCertificate 3 2
+MODULE PursuitPlateau 11 9
+MODULE PursuitPathBound 18 12
+MODULE PursuitTraceScore 8 7
+MODULE PursuitGenealogy 18 13
+MODULE PursuitTangent 31 15
+MODULE PursuitFrameDiv 23 19
+MODULE PursuitFrameAction 13 12
+MODULE PursuitFrameOrbit 7 6
+MODULE PursuitFrameHaar 11 5
+MODULE PursuitFrameBall 15 13
+MODULE PursuitCones 24 16
+MODULE PursuitLogMean 50 29
+MODULE PursuitAvg 22 19
+MODULE PursuitRecur 22 18
+MODULE PursuitGradient 5 5
+MODULE PursuitApproach 7 7
+MODULE PursuitLimits 40 31
+MODULE PursuitOpSure 7 7
+MODULE PursuitFeasible 27 19
+MODULE PursuitMarked 56 33
+MODULE PursuitShift 24 22
+MODULE PursuitSched 63 21
+MODULE PursuitPredict 63 45
+MODULE PursuitMerge 17 12
+MODULE PursuitQuad 22 21
+MODULE PursuitControl 29 22
+MODULE PursuitCompare 48 45
+MODULE PursuitFit 40 36
+MODULE PursuitWalk 39 20
+MODULE PursuitCtrl 3 3
+MODULE PursuitRecord 59 43
+MODULE PursuitPlans 21 16
+MODULE PursuitPlanLimit 10 9
+MODULE PursuitScale 43 36
+MODULE PursuitPerturb 23 20
+MODULE PursuitFlat 61 52
+MODULE PursuitPush 17 15
+MODULE PursuitFeed 21 19
+MODULE PursuitPick 4 4
+MODULE PursuitReach 29 23
+MODULE PursuitLogDet 11 11
+MODULE PursuitPathCost 48 45
+MODULE PursuitPathSched 40 37
+MODULE PursuitCostPass 56 53
+MODULE PursuitCool 79 63
+MODULE PursuitCooled 22 19
+MODULE PursuitSeparate 17 15
+MODULE PursuitIsonormal 34 30
+MODULE PursuitExists 25 20
+MODULE PursuitCostform 58 38
+MODULE RoundSystem 45 43
+MODULE RoundSphere 19 16
+MODULE RoundPressure 24 20
+MODULE RoundOptimum 3 3
+MODULE RoundValue 10 9
+MODULE RoundFree 19 17
+MODULE RoundMain 8 8
+PASS 213 modules, 4939 entries, 4013 theorem entries, axioms #[propext, Classical.choice, Quot.sound]

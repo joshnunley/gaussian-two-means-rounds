@@ -6,18 +6,23 @@ Use a clean checkout or an extracted archive. Run from the top directory with Py
 python3 verify.py
 ```
 
-The [driver](verify.py) checks the [hash manifest](SHA256SUMS), module and theorem lists, [compiler pin](lean/lean-toolchain), [Lake file](lean/lakefile.toml) and [lockfile](lean/lake-manifest.json). By default it runs `lake +leanprover/lean4:v4.33.1 --keep-toolchain exe cache get` in `lean` to obtain dependencies. The first online run needs network access and disk space for Mathlib. Keep the supplied lockfile. The driver checks that the compiler is Lean 4.33.1 and verifies all nine Git revisions, including Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`.
+The [driver](verify.py) does the following.
 
-For offline use, set `MATHLIB_PACKAGES` to the absolute path of a Lake packages directory containing the nine pinned repositories and their compiled libraries. The [reference environment](logs/environment.txt) used this mode on Linux x86-64. Compiler and dependency objects are trusted. The reference run covers rebuilding all project objects from source. It does not test installation on an empty machine or fetching the remote cache.
+1. It checks the [hash manifest](SHA256SUMS), the [module list](lean/modules.txt), the [compiler pin](lean/lean-toolchain), the [Lake file](lean/lakefile.toml) and the [lockfile](lean/lake-manifest.json).
+2. It runs `lake +leanprover/lean4:v4.33.1 --keep-toolchain exe cache get` in `lean` to obtain Mathlib, and checks the compiler version and all nine Git revisions, including Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. The first run needs network access and disk space for Mathlib.
+3. It clones the two companion repositories, [projection-access](https://github.com/joshnunley/projection-access) and [gaussian-projection-pursuit](https://github.com/joshnunley/gaussian-projection-pursuit), at the commits pinned in [companions.py](lean/companions.py). It copies the modules that are needed, with a prefix `Access` or `Pursuit` because some module names agree. Only import lines change.
+4. It gives eight faulty inputs to its own checks, all of which must be rejected. They are a changed source, a changed dependency pin, a missing axiom report, an unexpected axiom, a missing module, a placeholder, an invalid proof and an unused project axiom.
+5. It compiles all modules in a temporary directory with warnings treated as errors, several at once. `--jobs` sets their number.
+6. [Inspect.lean](checks/Inspect.lean) visits every constant of the library and of the companion modules. It rejects any project axiom, and it collects the axioms of all dependencies, including those in Mathlib. Only `propext`, `Classical.choice` and `Quot.sound` are allowed.
+7. [Main.lean](checks/Main.lean) displays the main results with the definitions in their statements, and [Statements.lean](checks/Statements.lean) displays the separate reductions. Fresh reports must agree with the recorded ones, and statement displays must agree up to whitespace.
 
-The driver clears any inherited Lean search path. It compiles in [import order](lean/modules.txt) with warnings treated as errors, placing project objects in a fresh temporary directory. [Inspect.lean](checks/Inspect.lean) visits every project constant and checks transitive axiom dependencies against `propext`, `Classical.choice` and `Quot.sound`. It rejects even unused project axioms. [Statements.lean](checks/Statements.lean) displays the named statements and definitions. Fresh inspection and axiom reports must match the recorded ones exactly. Statement displays must agree up to whitespace. The driver checks that the guide mentions each name. Mathematical correspondence still requires reading the guide and paper.
-
-Eight temporary faults test rejection of a changed source, a changed dependency pin, a missing axiom report, an unexpected axiom in a report, a missing module, a placeholder, an invalid proof and an unused project axiom. Successful output includes
+Successful output ends with
 
 ```text
-All 8 negative tests passed.
-PASS 22 modules, 140 entries, 140 distinct names, 136 theorem entries
-98 theorem types and axiom reports, 4 definition displays.
+PASS 213 modules, 4939 entries, 4013 theorem entries, axioms #[propext, Classical.choice, Quot.sound]
+450 axiom reports, all with allowed axioms only.
 ```
 
-The 136 count includes compiler-generated theorem entries. For a quick check of file integrity, inventory, pins and saved reports only, run `python3 verify.py --audit`. This mode performs no Lean build. The manifest covers every tracked file except itself. Its role is consistency checking. Verify the archive or Git identity separately to establish provenance.
+For offline use, set `MATHLIB_PACKAGES` to the absolute path of a Lake packages directory with the nine pinned repositories and their compiled libraries, and `COMPANIONS` to a directory with clones of the two companion repositories under their own names. The [reference environment](logs/environment.txt) used this mode on Linux x86-64. Compiler and Mathlib objects are trusted. The reference run rebuilds all project and companion objects from source. It does not test installation on an empty machine or fetching the remote cache.
+
+For a quick check of file integrity, inventory, pins and saved reports only, run `python3 verify.py --audit`. This mode performs no Lean build. The manifest covers every tracked file except itself. Its role is consistency checking. Verify the archive or Git identity separately to establish provenance. The proofs establish the statements as written in Lean. Their agreement with the paper requires reading the [guide](SCOPE.md).

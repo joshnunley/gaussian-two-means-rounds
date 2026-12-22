@@ -5,3 +5,5 @@ lean/.lake/
 __pycache__/
 .venv/
 .DS_Store
+lean/Access*.lean
+lean/Pursuit*.lean
