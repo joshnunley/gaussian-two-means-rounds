@@ -6,17 +6,17 @@ Proof companion to Joshua Nunley's paper. For independent standard Gaussian rows
 
 | Paper | Lean | Status |
 |---|---|---|
-| Theorem 1, limits of the best absolute score, sign score and two-center gain, and their attainment with a fixed number of matrix products, a stable direction and $O(nd)$ real operations | `optimization` | Proved from the hypothesis below |
-| Theorem 3, the exact leading losses $C_u/m$ of the absolute score and $2AC_u/m$ of the training gain after $m$ rounds, with $C_u>0$, also when the centers are returned within the budget | `product_rounds` | Proved without hypotheses |
-| Theorem 3, the best values for $m$ rounds as limits for actual procedures | `round_upper`, `round_attained`, `gain_upper`, `gain_attained`, `centers_upper`, `centers_attained` | Proved without hypotheses |
-| Inequality (8), curvature on an interval of constant slope, with $\ge$ in place of $>$, for finitely many slopes and a smoothed absolute value, and the shape it gives for the absolute value itself | `smooth_curved`, `swing` | Proved without hypotheses |
-| Theorem 2, shape of every near optimum: one limiting law with its density bound, symmetry and exact support, convergence in Wasserstein distance, balance and positions of the centers, test loss, and the smallest margins of exact fits | `near_optima` | Proved from the hypothesis below |
-| Theorem 2, description (10) of the limiting law by the end of a diffusion | `near_optima`, `diffuse_law` | Proved from the hypothesis below, for every Brownian motion in the sense of Mathlib |
-| Section 5, the final value $R(1)=u^2/A$ of the optimal price | `final_width` | Proved without hypotheses |
+| Theorem 1, limits of the best absolute score, sign score and two-center gain, and their attainment with a fixed number of matrix products, a stable direction and $O(nd)$ real operations | `optimization` | Proved |
+| Theorem 3, the exact leading losses $C_u/m$ of the absolute score and $2AC_u/m$ of the training gain after $m$ rounds, with $C_u>0$, also when the centers are returned within the budget | `product_rounds` | Proved |
+| Theorem 3, the best values for $m$ rounds as limits for actual procedures | `round_upper`, `round_attained`, `gain_upper`, `gain_attained`, `centers_upper`, `centers_attained` | Proved |
+| Inequality (8), curvature on an interval of constant slope, with $\ge$ in place of $>$, for finitely many slopes and a smoothed absolute value, and the shape it gives for the absolute value itself | `smooth_curved`, `swing` | Proved |
+| Theorem 2, shape of every near optimum: one limiting law with its density bound, symmetry and exact support, convergence in Wasserstein distance, balance and positions of the centers, test loss, and the smallest margins of exact fits | `near_optima` | Proved |
+| Theorem 2, description (10) of the limiting law by the end of a diffusion | `near_optima`, `diffuse_law` | Proved, for every Brownian motion in the sense of Mathlib |
+| Section 5, the final value $R(1)=u^2/A$ of the optimal price | `final_width` | Proved |
 
-The one hypothesis is `PressureFormula`. It is Theorem 1 of the companion paper on [Gaussian projection pursuit](https://github.com/joshnunley/gaussian-projection-pursuit), for one projection without marks, and its Lean proof is not complete. It is stated as a proposition and assumed by name, never as an axiom.
+Proved means proved in full. No result of another paper is assumed, and the only axioms are the three standard ones of Lean and Mathlib.
 
-The results on matrix products come from the companion library on [projection access](https://github.com/joshnunley/projection-access), where they are proved without hypotheses. The [statement guide](SCOPE.md) explains the definitions, the order of the proof and what remains written.
+Two inputs come from the libraries of companion papers, which are proved there and rebuilt here. The upper bound for the free energy of a test in all directions, one half of Theorem 1 of that paper, comes from [Gaussian projection pursuit](https://github.com/joshnunley/gaussian-projection-pursuit). The results on matrix products come from [projection access](https://github.com/joshnunley/projection-access). The [statement guide](SCOPE.md) explains the definitions, the order of the proof and what remains written.
 
 ## Reproduce
 

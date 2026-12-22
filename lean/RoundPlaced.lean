@@ -64,13 +64,13 @@ def Placed (u : ℝ) (ν : Measure ℝ) (δ : ℝ) {n d : ℕ} (X : Matrix (Fin 
 
 /-- **Centers with nearly the largest gain.** For every accuracy there is a loss of gain below which, with
 probability tending to one, all pairs of centers have the stated shape. -/
-theorem centers_near (hP : PressureFormula) (hu : 0 < u) (hg : Access.Growing n d u)
+theorem centers_near (hu : 0 < u) (hg : Access.Growing n d u)
     (hd : ∀ k, 1 ≤ d k) (hν : LimitLaw u ν) {δ : ℝ} (hδ : 0 < δ) : ∃ ε > 0,
     Tendsto (fun k => gmat (Fin (n k)) (Fin (d k)) {X | ∃ cp cm,
       u ^ 2 + best u ^ 2 - ε ≤ trained (rows X) cp cm ∧ ¬ Placed u ν δ X cp cm}) atTop (𝓝 0) := by
   have gt := best_gt hu
   have A0 : 0 < best u := hu.trans gt
-  obtain ⟨ε₁, e1, far⟩ := law_near hP hu hg hd hν (half_pos hδ)
+  obtain ⟨ε₁, e1, far⟩ := law_near hu hg hd hν (half_pos hδ)
   set A := best u with hA
   set C := 6 * A + 2 * u ^ 2 + 14
   have C1 : 1 ≤ C := by have := sq_nonneg u; linarith
@@ -85,7 +85,7 @@ theorem centers_near (hP : PressureFormula) (hu : 0 < u) (hg : Access.Growing n 
     have := (min_le_right (min (1 / 8) (A / 2)) _).trans (min_le_right (δ / C) (ε₁ / C))
     rwa [le_div_iff₀' (by linarith)] at this
   have b5 : β ≤ δ := by nlinarith
-  obtain ⟨g, g0, gA, even⟩ := contrast_even hP hu hg β0
+  obtain ⟨g, g0, gA, even⟩ := contrast_even hu hg β0
   -- the loss
   obtain ⟨e, e0, x1, x2, x3, x4⟩ : ∃ e > 0, 2 * e < g * (2 * A - g) ∧ 2 * e ≤ A * β ∧
       4 * (2 * e + 2 * A * e + e ^ 2) ≤ β ^ 2 ∧ e ≤ β := by
@@ -101,7 +101,7 @@ theorem centers_near (hP : PressureFormula) (hu : 0 < u) (hg : Access.Growing n 
     rw [le_div_iff₀ (by positivity)] at h3
     exact ⟨e, h6, by linarith, by linarith, by nlinarith, h4⟩
   have T1 := middle_limit hu hg e0
-  have T2 := contrast_top hP hu hg e0
+  have T2 := contrast_top hu hg e0
   have lim := (T1.add T2).add (even.add far)
   simp only [add_zero] at lim
   refine ⟨e, e0, tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds lim (fun _ => bot_le)

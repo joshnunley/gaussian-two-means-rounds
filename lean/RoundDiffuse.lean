@@ -112,7 +112,7 @@ def guess (R γ : ℝ → ℝ) (x : ℝ → ℝ) : ℝ :=
 /-- **Formula (10).** Let `R` be the optimal price and let `γ` be the rate at which it falls. For every
 Brownian motion `B` and every solution `X` of `X t = B t + ∫ s in 0..t, γ s * v_x (s, X s)`, the sum of
 `B 1` and the predictor is `X 1` pushed away from zero by `R 1`, and its law is the limit law. -/
-theorem diffuse_law (hP : PressureFormula) (hu : 0 < u) (h : Best u R) (hγ : Falls R γ)
+theorem diffuse_law (hu : 0 < u) (h : Best u R) (hγ : Falls R γ)
     (hB : IsBrownianReal B P) (hX : ∀ᵐ ω ∂P, Solves R γ (along B ω) (X · ω)) :
     (∀ᵐ ω ∂P, B 1 ω + guess R γ (X · ω) = X 1 ω + R 1 * sgn (X 1 ω)) ∧
       LimitLaw u (P.map fun ω => B 1 ω + guess R γ (X · ω)) := by
@@ -123,7 +123,7 @@ theorem diffuse_law (hP : PressureFormula) (hu : 0 < u) (h : Best u R) (hγ : Fa
     rw [guess]
     linarith
   refine ⟨eq, ?_⟩
-  obtain ⟨κ, k⟩ := core_exists hP h hu
+  obtain ⟨κ, k⟩ := core_exists h hu
   obtain ⟨mX, e⟩ := k.diffuse h.1.toCone hγ hB hX
   have l := k.law h hu
   rw [← e, AEMeasurable.map_map_of_aemeasurable (push_meas _).aemeasurable mX] at l

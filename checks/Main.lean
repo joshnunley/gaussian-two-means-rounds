@@ -1,7 +1,7 @@
 import RoundReturn
 import RoundOptima
 import RoundMild
-/-! The main results with the definitions and the named hypothesis in their statements. -/
+/-! The main results with the definitions in their statements. -/
 #check @GaussianRounds.optimization
 #check @GaussianRounds.round_upper
 #check @GaussianRounds.round_attained
@@ -25,7 +25,6 @@ import RoundMild
 #check @GaussianRounds.falls
 #check @GaussianRounds.final_width
 #check @GaussianRounds.best_test
-#print GaussianRounds.PressureFormula
 #print Access.Stable
 #print Access.gap
 #print Access.Cheap

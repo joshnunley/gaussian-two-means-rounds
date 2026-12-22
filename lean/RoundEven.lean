@@ -25,7 +25,7 @@ theorem lopsided_tested (hR : Rate R) (u : ℝ) {θ₁ : ℝ} (hθ₁ : 0 < θ�
 
 /-- Upper bound for the contrast of groups whose sizes differ at least as prescribed, from price tests
 for the parameters of these groups. -/
-theorem contrast_high (hP : PressureFormula) (hu : 0 < u) (hg : Access.Growing n d u) {θ₁ v : ℝ}
+theorem contrast_high (hu : 0 < u) (hg : Access.Growing n d u) {θ₁ v : ℝ}
     (hv : u < v)
     (ht : ∀ θ ≥ θ₁, ∀ ε > 0, ∃ ξ, Tested u (fun x => skew θ (x + ξ)) (v + ε)) {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun k => gmat (Fin (n k)) (Fin (d k)) {X | ∃ S : Finset (Fin (n k)), S.Nonempty ∧
@@ -88,13 +88,13 @@ theorem contrast_high (hP : PressureFormula) (hu : 0 < u) (hg : Access.Growing n
     linarith
   have E1 := middle_limit hu hg η0
   have E2 := hρ ρ (min_le_right _ _)
-  have E3 := score_upper hP hR.1 hu hg one_pos
+  have E3 := score_upper hR.1 hu hg one_pos
   have E4 : ∀ θ ∈ t, Tendsto (fun k => gmat (Fin (n k)) (Fin (d k))
       (high (fun x => skew θ (x + ξ θ)) (n k) (d k) (v + η / 2 + η / 2))) atTop (𝓝 0) := fun θ h =>
-    test_upper hP (L := Real.exp |θ|) (fun x y => by
+    test_upper (L := Real.exp |θ|) (fun x y => by
         have := skew_lip θ (x + ξ θ) (y + ξ θ)
         rwa [add_sub_add_right_eq_sub] at this)
-      (fun x => le_trans (by positivity) (skew_ge θ (x + ξ θ))) (hξ θ (t0 θ h)) (by positivity) hu hg
+      (fun x => le_trans (by positivity) (skew_ge θ (x + ξ θ))) (hξ θ (t0 θ h)) hu hg
       (half_pos η0)
   have E5 := tendsto_finsetSum t E4
   rw [Finset.sum_const_zero] at E5
@@ -162,7 +162,7 @@ theorem contrast_high (hP : PressureFormula) (hu : 0 < u) (hg : Access.Growing n
     linarith
 
 /-- Groups whose share is away from one half have contrast bounded away from the optimum. -/
-theorem contrast_even (hP : PressureFormula) (hu : 0 < u) (hg : Access.Growing n d u) {δ : ℝ}
+theorem contrast_even (hu : 0 < u) (hg : Access.Growing n d u) {δ : ℝ}
     (hδ : 0 < δ) : ∃ g > 0, g < best u ∧ Tendsto (fun k => gmat (Fin (n k)) (Fin (d k))
       {X | ∃ S : Finset (Fin (n k)), S.Nonempty ∧ S.card ≤ Sᶜ.card ∧ share S ≤ 1 / 2 - δ ∧
         ∃ q, ‖q‖ = 1 ∧ best u - g ≤ contrast (rows X) S q}) atTop (𝓝 0) := by
@@ -176,7 +176,7 @@ theorem contrast_even (hP : PressureFormula) (hu : 0 < u) (hg : Access.Growing n
   have g0 : 0 < g₀ := lt_min η0 (by linarith)
   have g1 : g₀ ≤ η := min_le_left _ _
   have g2 : g₀ ≤ (A - u) / 2 := min_le_right _ _
-  have T := contrast_high hP hu hg (θ₁ := Real.arsinh (2 * δ)) (v := A - g₀)
+  have T := contrast_high hu hg (θ₁ := Real.arsinh (2 * δ)) (v := A - g₀)
     (by linarith) (fun θ hθ ε hε => by
       obtain ⟨ξ, h⟩ := H θ hθ (ε + (η - g₀)) (by linarith)
       refine ⟨ξ, ?_⟩
@@ -199,12 +199,12 @@ theorem contrast_even (hP : PressureFormula) (hu : 0 < u) (hg : Access.Growing n
   nlinarith
 
 /-- No group has contrast above the optimum. -/
-theorem contrast_top (hP : PressureFormula) (hu : 0 < u) (hg : Access.Growing n d u) {ε : ℝ}
+theorem contrast_top (hu : 0 < u) (hg : Access.Growing n d u) {ε : ℝ}
     (hε : 0 < ε) : Tendsto (fun k => gmat (Fin (n k)) (Fin (d k))
       {X | ∃ S : Finset (Fin (n k)), S.Nonempty ∧ S.card ≤ Sᶜ.card ∧
         ∃ q, ‖q‖ = 1 ∧ best u + ε ≤ contrast (rows X) S q}) atTop (𝓝 0) := by
   obtain ⟨R, hR, e⟩ := exists_best hu
-  have T := contrast_high hP hu hg (θ₁ := 0) (v := best u) (best_gt hu)
+  have T := contrast_high hu hg (θ₁ := 0) (v := best u) (best_gt hu)
     (fun θ hθ ε hε => e ▸ skew_tested hR.1 u hθ hε) hε
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds T (fun _ => bot_le) fun k =>
     measure_mono ?_

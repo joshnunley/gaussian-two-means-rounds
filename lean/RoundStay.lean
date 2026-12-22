@@ -89,7 +89,7 @@ lemma heavy_reaches {n m d : ℕ} {X : Matrix (Fin n) (Fin d) ℝ} {q : Matrix (
 /-- **No loss of second moments.** For every `η` there are a tolerance and a fraction of rows such
 that, with probability tending to one, no direction within the tolerance of the optimum has a second
 moment of `η` on so few rows. -/
-theorem no_escape (hP : PressureFormula) (hu : 0 < u) (hg : Access.Growing n d u)
+theorem no_escape (hu : 0 < u) (hg : Access.Growing n d u)
     (hd : ∀ k, 1 ≤ d k) {η : ℝ} (hη : 0 < η) : ∃ ε : ℝ, 0 < ε ∧ ∃ ρ : ℝ, 0 < ρ ∧
       Tendsto (fun k => gmat (Fin (n k)) (Fin (d k))
         {X | ∃ q : Matrix (Fin (d k)) (Fin 1) ℝ, qᵀ * q = 1 ∧ best u - ε ≤ absScore (X * q) ∧
@@ -114,7 +114,7 @@ theorem no_escape (hP : PressureFormula) (hu : 0 < u) (hg : Access.Growing n d u
   set N := fun k => n k + ⌈κ * n k⌉₊ with hN
   have u' : 0 < u / √(1 + κ) := by positivity
   have uu : u / √(1 + κ) ≤ u := div_le_self hu.le (Real.one_le_sqrt.2 (by linarith))
-  obtain ⟨c, c0, hc⟩ := high_exp hP u' hg' hd ε0
+  obtain ⟨c, c0, hc⟩ := high_exp u' hg' hd ε0
   obtain ⟨ρ₀, r0, hρ₀⟩ := exists_rate (show 0 < c / 4 by positivity)
   set ρ := min ρ₀ (min (c / 8) ((g / (2 * C)) ^ 2)) with hρ
   have ρ0 : 0 < ρ := by positivity

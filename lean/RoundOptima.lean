@@ -24,12 +24,12 @@ def TopGain (ε : ℝ) {n d : ℕ} (X : Matrix (Fin n) (Fin d) ℝ) (cp cm : Euc
   ∀ cp' cm', trained (rows X) cp' cm' - ε ≤ trained (rows X) cp cm
 
 /-- Near optima of the sample are near optimal for the limits of Theorem 1. -/
-lemma top_near (hP : PressureFormula) (hu : 0 < u) (hg : Access.Growing n d u) (hd : ∀ k, 1 ≤ d k)
+lemma top_near (hu : 0 < u) (hg : Access.Growing n d u) (hd : ∀ k, 1 ≤ d k)
     {ε : ℝ} (hε : 0 < ε) : Tendsto (fun k => gmat (Fin (n k)) (Fin (d k))
       {X | (∃ q, TopScore (ε / 2) X q ∧ absScore (X * q) < best u - ε) ∨
         ∃ cp cm, TopGain (ε / 2) X cp cm ∧ trained (rows X) cp cm < u ^ 2 + best u ^ 2 - ε})
       atTop (𝓝 0) := by
-  obtain ⟨-, -, -, m, P, -, -, att⟩ := optimization hP hu hg hd (half_pos hε)
+  obtain ⟨-, -, -, m, P, -, -, att⟩ := optimization hu hg hd (half_pos hε)
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds att (fun _ => bot_le) fun k =>
     measure_mono ?_
   rintro X (⟨q, hq, h⟩ | ⟨cp, cm, hc, h⟩)
@@ -39,7 +39,7 @@ lemma top_near (hP : PressureFormula) (hu : 0 < u) (hg : Access.Growing n d u) (
     linarith [hc (middle (rows X) + best u • column ((P k).output m () X))
       (middle (rows X) - best u • column ((P k).output m () X))]
 
-/-- **Theorem 2**, from the pressure formula of the companion paper. There is one probability law `ν` on the
+/-- **Theorem 2.** There is one probability law `ν` on the
 line, symmetric, with a density at most `1 / √(2π)` and support exactly `{x | u ^ 2 / A ≤ |x|}`, where
 `A = best u` is the limit of the largest absolute score. It is the law of formula (10) of the paper:
 for every price `R` of least total cost, falling at rate `γ`, every Brownian motion `B`, and every solution
@@ -56,7 +56,7 @@ and the predictor `guess R γ X` has the law `ν`. For samples of growing size a
   the least possible one by `u ^ 2 + (A - √(2 / π)) ^ 2` up to `δ`;
 * for exact maximizers, the smallest absolute projection, and the smallest distance of a point to the
   bisector of the two centers, are within `δ` of `u ^ 2 / A`. -/
-theorem near_optima (hP : PressureFormula) (hu : 0 < u) : ∃ ν : Measure ℝ,
+theorem near_optima (hu : 0 < u) : ∃ ν : Measure ℝ,
     IsProbabilityMeasure ν ∧
     (∃ f : ℝ → ℝ≥0∞, Measurable f ∧ (∀ x, f x ≤ ENNReal.ofReal (1 / √(2 * Real.pi))) ∧
       ν = volume.withDensity f) ∧
@@ -76,18 +76,18 @@ theorem near_optima (hP : PressureFormula) (hu : 0 < u) : ∃ ν : Measure ℝ,
         δ ≤ |(⨅ i, |(X * q) i 0|) - u ^ 2 / best u|}) atTop (𝓝 0) ∧
       Tendsto (fun k => gmat (Fin (n k)) (Fin (d k)) {X | ∃ cp cm, TopGain 0 X cp cm ∧
         δ ≤ |(⨅ i, Metric.infDist (rows X i) (bisector cp cm)) - u ^ 2 / best u|}) atTop (𝓝 0) := by
-  obtain ⟨ν, hν, uniq⟩ := limit_law hP hu
+  obtain ⟨ν, hν, uniq⟩ := limit_law hu
   refine ⟨ν, hν.prob, hν.density, hν.supp, hν.even, fun R γ hR hγ Ω _ P B X hB hX =>
-    uniq _ (diffuse_law hP hu hR hγ hB hX).2, fun n d hg hd δ hδ => ?_⟩
-  obtain ⟨ε₁, e1, H1⟩ := law_near hP hu hg hd hν hδ
-  obtain ⟨ε₂, e2, H2⟩ := centers_near hP hu hg hd hν hδ
-  obtain ⟨ε₃, e3, H3⟩ := test_excess hP hu hg hd hδ
+    uniq _ (diffuse_law hu hR hγ hB hX).2, fun n d hg hd δ hδ => ?_⟩
+  obtain ⟨ε₁, e1, H1⟩ := law_near hu hg hd hν hδ
+  obtain ⟨ε₂, e2, H2⟩ := centers_near hu hg hd hν hδ
+  obtain ⟨ε₃, e3, H3⟩ := test_excess hu hg hd hδ
   set ε := min ε₁ (min ε₂ ε₃)
   have ε0 : 0 < ε := by positivity
   have l1 : ε ≤ ε₁ := min_le_left _ _
   have l2 : ε ≤ ε₂ := (min_le_right _ _).trans (min_le_left _ _)
   have l3 : ε ≤ ε₃ := (min_le_right _ _).trans (min_le_right _ _)
-  have top := top_near hP hu hg hd ε0
+  have top := top_near hu hg hd ε0
   have join : ∀ {s t : ∀ k, Set (Matrix (Fin (n k)) (Fin (d k)) ℝ)},
       Tendsto (fun k => gmat (Fin (n k)) (Fin (d k)) (t k)) atTop (𝓝 0) →
       (∀ k, s k ⊆ {X | (∃ q, TopScore (ε / 2) X q ∧ absScore (X * q) < best u - ε) ∨
@@ -110,8 +110,8 @@ theorem near_optima (hP : PressureFormula) (hu : 0 < u) : ∃ ν : Measure ℝ,
     by_cases c : trained (rows X) cp cm < u ^ 2 + best u ^ 2 - ε
     · exact Or.inl (Or.inr ⟨cp, cm, hc, c⟩)
     · exact Or.inr ⟨cp, cm, by linarith [not_lt.1 c], h⟩
-  · simpa only [TopScore, sub_zero, and_assoc] using direction_margin hP hu hg hd hδ
-  · simpa only [TopGain, sub_zero] using center_margin hP hu hg hd hδ
+  · simpa only [TopScore, sub_zero, and_assoc] using direction_margin hu hg hd hδ
+  · simpa only [TopGain, sub_zero] using center_margin hu hg hd hδ
 
 end GaussianRounds
 

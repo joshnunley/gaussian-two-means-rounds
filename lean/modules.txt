@@ -87,6 +87,10 @@ RoundSplit
 RoundMinor
 RoundSystem
 RoundSphere
+RoundCool
+RoundMollify
+RoundNormal
+RoundQuench
 RoundPressure
 RoundOptimum
 RoundValue

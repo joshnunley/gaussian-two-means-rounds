@@ -184,7 +184,7 @@ lemma rows_large (hg : Access.Growing n d u) (hu : 0 < u) : Tendsto n atTop atTo
   rw [div_mul_cancel₀ _ this]
 
 /-- **The upper bound for the absolute score fails with exponentially small probability.** -/
-theorem high_exp (hP : PressureFormula) (hu : 0 < u) (hg : Access.Growing n d u)
+theorem high_exp (hu : 0 < u) (hg : Access.Growing n d u)
     (hd : ∀ k, 1 ≤ d k) {ε : ℝ} (hε : 0 < ε) : ∃ c : ℝ, 0 < c ∧ ∀ᶠ k in atTop,
       gmat (Fin (n k)) (Fin (d k)) (high (fun x => |x|) (n k) (d k) (best u + ε)) ≤
         ENNReal.ofReal (Real.exp (-(c * n k))) := by
@@ -206,7 +206,7 @@ theorem high_exp (hP : PressureFormula) (hu : 0 < u) (hg : Access.Growing n d u)
     have b := ENNReal.tendsto_ofReal a
     rw [ENNReal.ofReal_zero] at b
     exact b.eventually (gt_mem_nhds (by norm_num))
-  have up := (absolute_score hP hu hg hd t0).1.eventually
+  have up := (absolute_score hu hg hd t0).1.eventually
     (gt_mem_nhds (show (0 : ℝ≥0∞) < 1 / 2 by norm_num))
   filter_upwards [small, up] with k h1 h2
   obtain ⟨e, he⟩ := matrix_tails (peak_lip (n := n k) (hd k))

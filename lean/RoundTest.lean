@@ -373,13 +373,13 @@ variable {u : ℝ} {n d : ℕ → ℕ}
 /-- **Test loss of centers with nearly the largest gain.** Conditionally on the sample, the expected
 squared loss on an independent standard Gaussian observation exceeds the least possible one by
 `u ^ 2 + (A - √(2 / π)) ^ 2`, up to an error that tends to zero in probability. -/
-theorem test_excess (hP : PressureFormula) (hu : 0 < u) (hg : Access.Growing n d u) (hd : ∀ k, 1 ≤ d k)
+theorem test_excess (hu : 0 < u) (hg : Access.Growing n d u) (hd : ∀ k, 1 ≤ d k)
     {δ : ℝ} (hδ : 0 < δ) : ∃ ε > 0, Tendsto (fun k => gmat (Fin (n k)) (Fin (d k)) {X | ∃ cp cm,
       u ^ 2 + best u ^ 2 - ε ≤ trained (rows X) cp cm ∧
         δ < |testLoss cp cm - bestTest (d k) - (u ^ 2 + (best u - √(2 / Real.pi)) ^ 2)|})
       atTop (𝓝 0) := by
   have A0 : 0 < best u := hu.trans (best_gt hu)
-  obtain ⟨ν, hν, -⟩ := limit_law hP hu
+  obtain ⟨ν, hν, -⟩ := limit_law hu
   set A := best u with hA
   set C := 2 * u + 10 * A + 20
   have C0 : 0 < C := by positivity
@@ -388,7 +388,7 @@ theorem test_excess (hP : PressureFormula) (hu : 0 < u) (hg : Access.Growing n d
   have b1 : C * β ≤ δ := by
     have := min_le_right 1 (δ / C)
     rwa [le_div_iff₀' C0] at this
-  obtain ⟨ε, ε0, H⟩ := centers_near hP hu hg hd hν β0
+  obtain ⟨ε, ε0, H⟩ := centers_near hu hg hd hν β0
   have lim := H.add (middle_limit hu hg β0)
   rw [add_zero] at lim
   refine ⟨ε, ε0, tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds lim (fun _ => bot_le)

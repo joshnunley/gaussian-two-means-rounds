@@ -54,7 +54,7 @@ lemma Lip.flip {ψ : ℝ → ℝ} (h : Lip 1 ψ) : Lip 1 fun x => 1 - ψ x := fu
 
 /-- **Near optimal directions have nearly the same averages.** The common value is an average over
 the law of one feedback path pushed away from zero, for all test functions at once. -/
-theorem gather (hP : PressureFormula) (h : Best u R) (hu : 0 < u) {η : ℝ} (hη : 0 < η) (K₁ : ℕ) :
+theorem gather (h : Best u R) (hu : 0 < u) {η : ℝ} (hη : 0 < η) (K₁ : ℕ) :
     ∃ ε > 0, ∃ K ≥ K₁, 2 ≤ K ∧ ∃ M > 0, ∃ p : ℕ → ℝ → ℝ, (∀ k, Monotone (p k)) ∧
       (∀ k x, |p k x| ≤ 1) ∧ Guided R K M η p ∧ ∀ ψ : ℝ → ℝ, Lip 1 ψ → (∀ x, 0 ≤ ψ x) → (∀ x, ψ x ≤ 1) →
         Gathers u ε ψ (∫ x, ψ (push (R 1) x)
@@ -82,10 +82,10 @@ theorem gather (hP : PressureFormula) (h : Best u R) (hu : 0 < u) {η : ℝ} (h�
   have A0 : 0 ≤ best u := (hu.trans (best_gt hu)).le
   have nn : ∀ ψ' : ℝ → ℝ, (∀ x, 0 ≤ ψ' x) → ∀ x, 0 ≤ tilted δ ψ' x := fun ψ' h x =>
     add_nonneg (abs_nonneg _) (mul_nonneg δ0.le (h x))
-  have t1 := test_upper hP (tilted_lip δ0.le hψ) (nn ψ ψ0) k1 (by positivity) hu hg
+  have t1 := test_upper (tilted_lip δ0.le hψ) (nn ψ ψ0) k1 hu hg
     (show 0 < δ * (η / 5) by positivity)
-  have t2 := test_upper hP (tilted_lip δ0.le hψ.flip) (nn _ fun x => by linarith [ψ1 x]) k2
-    (add_nonneg A0 (mul_nonneg δ0.le (by linarith))) hu hg (show 0 < δ * (η / 5) by positivity)
+  have t2 := test_upper (tilted_lip δ0.le hψ.flip) (nn _ fun x => by linarith [ψ1 x]) k2
+    hu hg (show 0 < δ * (η / 5) by positivity)
   have t3 := t1.add t2
   rw [add_zero] at t3
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds t3 (fun _ => bot_le)
@@ -116,10 +116,10 @@ lemma growing_exists (hu : 0 < u) : ∃ n d : ℕ → ℕ, Access.Growing n d u 
 
 /-- **Two gathering numbers of one function are close.** Near optimal directions exist, and their
 average is close to both. -/
-theorem meet (hP : PressureFormula) (hu : 0 < u) {ε ε' a a' η η' : ℝ} (hε : 0 < ε) (hε' : 0 < ε')
+theorem meet (hu : 0 < u) {ε ε' a a' η η' : ℝ} (hε : 0 < ε) (hε' : 0 < ε')
     {ψ : ℝ → ℝ} (h : Gathers u ε ψ a η) (h' : Gathers u ε' ψ a' η') : |a - a'| ≤ η + η' := by
   obtain ⟨n, d, hg, hd⟩ := growing_exists hu
-  obtain ⟨-, m, P, -, -, hm⟩ := absolute_score hP hu hg hd (lt_min hε hε')
+  obtain ⟨-, m, P, -, -, hm⟩ := absolute_score hu hg hd (lt_min hε hε')
   have t := (hm.add (h n d hg)).add (h' n d hg)
   rw [add_zero, add_zero] at t
   obtain ⟨k, hk⟩ := (t.eventually_lt_const (show (0 : ℝ≥0∞) < 1 by norm_num)).exists

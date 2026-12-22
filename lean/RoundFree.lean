@@ -63,7 +63,7 @@ lemma share_room {τ A : ℝ} (h : τ < A) : ∃ δ > 0, δ < 1 ∧ ∀ w, 0 ≤
   linarith [w1.trans (min_le_left _ _)]
 
 /-- **Upper bound for two free centers.** -/
-theorem free_upper (hP : PressureFormula) (hR : Rate R) (hA : u < total u R) (hu : 0 < u)
+theorem free_upper (hR : Rate R) (hA : u < total u R) (hu : 0 < u)
     (hg : Access.Growing n d u) {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun k => gmat (Fin (n k)) (Fin (d k))
       {X | ∃ cp cm, u ^ 2 + total u R ^ 2 + ε ≤ trained (rows X) cp cm}) atTop (𝓝 0) := by
@@ -93,13 +93,13 @@ theorem free_upper (hP : PressureFormula) (hR : Rate R) (hA : u < total u R) (hu
   obtain ⟨t, t0, ht⟩ := skew_net ξ (Real.arsinh (1 / ρ)) (ε := η / (A + 2)) (by positivity)
   have E1 := middle_limit hu hg η0
   have E2 := hρ ρ (min_le_right _ _)
-  have E3 := score_upper hP hR hu hg one_pos
+  have E3 := score_upper hR hu hg one_pos
   have E4 : ∀ θ ∈ t, Tendsto (fun k => gmat (Fin (n k)) (Fin (d k))
       (high (fun x => skew θ (x + ξ θ)) (n k) (d k) (A + η / 2 + η / 2))) atTop (𝓝 0) := fun θ h =>
-    test_upper hP (L := Real.exp |θ|) (fun x y => by
+    test_upper (L := Real.exp |θ|) (fun x y => by
         have := skew_lip θ (x + ξ θ) (y + ξ θ)
         rwa [add_sub_add_right_eq_sub] at this)
-      (fun x => le_trans (by positivity) (skew_ge θ (x + ξ θ))) (hξ θ (t0 θ h)) (by positivity) hu hg
+      (fun x => le_trans (by positivity) (skew_ge θ (x + ξ θ))) (hξ θ (t0 θ h)) hu hg
       (half_pos η0)
   have E5 := tendsto_finsetSum t E4
   rw [Finset.sum_const_zero] at E5
@@ -242,14 +242,15 @@ lemma cheap_returned (hn : ∀ k, 1 ≤ n k) (hd : ∀ k, 1 ≤ d k) (c : ℝ) {
   rw [b4]
   omega
 
-/-- **Theorem 1**, from the pressure formula of the companion paper. With `best u` the least total cost of a reciprocal price, the largest absolute score of a direction
-and the largest normalized length of a signed sum of rows converge to `best u` in probability, the
-largest training gain of two centers converges to `u ^ 2 + best u ^ 2`, and for every accuracy one
-deterministic procedure with a fixed number of matrix products, one column each, attains all three.
-Its direction is stable, in the sense that it is nearly the same on two Gaussian samples of correlation
-near one. The direction gives the signs, and the centers at distance `best u` from the mean on its line.
-The direction, the signs and the centers are all found with `O(n d)` operations on real numbers. -/
-theorem optimization (hP : PressureFormula) (hu : 0 < u)
+/-- **Theorem 1.** With `best u` the least total cost of a reciprocal price, the largest absolute
+score of a direction and the largest normalized length of a signed sum of rows converge to `best u`
+in probability, the largest training gain of two centers converges to `u ^ 2 + best u ^ 2`, and for
+every accuracy one deterministic procedure with a fixed number of matrix products, one column each,
+attains all three. Its direction is stable, in the sense that it is nearly the same on two Gaussian
+samples of correlation near one. The direction gives the signs, and the centers at distance `best u`
+from the mean on its line. The direction, the signs and the centers are all found with `O(n d)`
+operations on real numbers. -/
+theorem optimization (hu : 0 < u)
     (hg : Access.Growing n d u) (hd : ∀ k, 1 ≤ d k) {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun k => gmat (Fin (n k)) (Fin (d k))
         {X | ∃ q : Matrix (Fin (d k)) (Fin 1) ℝ, qᵀ * q = 1 ∧ best u + ε ≤ absScore (X * q)})
@@ -271,15 +272,15 @@ theorem optimization (hP : PressureFormula) (hu : 0 < u)
   set A := best u with hA
   have A0 : 0 < A := hu.trans gt
   obtain ⟨R, hR, e⟩ := exists_best hu
-  have up := (absolute_score hP hu hg hd hε).1
-  refine ⟨up, (sign_limit hP hu hg hd hε).1, ?_, ?_⟩
-  · have a := free_upper hP hR.1 (by rw [e]; exact gt) hu hg hε
+  have up := (absolute_score hu hg hd hε).1
+  refine ⟨up, (sign_limit hu hg hd hε).1, ?_, ?_⟩
+  · have a := free_upper hR.1 (by rw [e]; exact gt) hu hg hε
     rwa [e] at a
   set η := ε / (4 * A + 1)
   have η0 : 0 < η := by positivity
   have η1 : η * (4 * A + 1) = ε := by simp only [η]; field_simp
   have ηε : η ≤ ε := by nlinarith
-  obtain ⟨m, P, sP, qP, h⟩ := (absolute_score hP hu hg hd η0).2
+  obtain ⟨m, P, sP, qP, h⟩ := (absolute_score hu hg hd η0).2
   refine ⟨m, P, sP, cheap_returned (fun k => hg.pos k) hd A qP, ?_⟩
   have lim := h.add (middle_limit hu hg η0)
   rw [add_zero] at lim

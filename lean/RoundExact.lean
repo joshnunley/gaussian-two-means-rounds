@@ -155,15 +155,15 @@ lemma law_reach (hν : LimitLaw u ν) (hu : 0 < u) {δ : ℝ} (hδ : 0 < δ) : �
 
 /-- **Exact direction.** The smallest absolute projection on a direction with the largest absolute score
 converges to `u ^ 2 / A` in probability. -/
-theorem direction_margin (hP : PressureFormula) (hu : 0 < u) (hg : Access.Growing n d u)
+theorem direction_margin (hu : 0 < u) (hg : Access.Growing n d u)
     (hd : ∀ k, 1 ≤ d k) {δ : ℝ} (hδ : 0 < δ) :
     Tendsto (fun k => gmat (Fin (n k)) (Fin (d k)) {X | ∃ q : Matrix (Fin (d k)) (Fin 1) ℝ,
       qᵀ * q = 1 ∧ (∀ q' : Matrix (Fin (d k)) (Fin 1) ℝ, q'ᵀ * q' = 1 → absScore (X * q') ≤ absScore (X * q)) ∧
         δ ≤ |(⨅ i, |(X * q) i 0|) - u ^ 2 / best u|}) atTop (𝓝 0) := by
   have A0 : 0 < best u := hu.trans (best_gt hu)
-  obtain ⟨ν, hν, -⟩ := limit_law hP hu
+  obtain ⟨ν, hν, -⟩ := limit_law hu
   obtain ⟨c, c0, reach⟩ := law_reach hν hu hδ
-  obtain ⟨ε, ε0, far⟩ := law_near hP hu hg hd hν (half_pos c0)
+  obtain ⟨ε, ε0, far⟩ := law_near hu hg hd hν (half_pos c0)
   set A := best u with hA
   -- a small loss
   obtain ⟨e, e0, low⟩ : ∃ e > 0, u ^ 2 / A - δ < (u ^ 2 - e) / (A + e) := by
@@ -173,7 +173,7 @@ theorem direction_margin (hP : PressureFormula) (hu : 0 < u) (hg : Access.Growin
       cont.eventually (lt_mem_nhds (by simp only [sub_zero, add_zero]; linarith))
     obtain ⟨r, r0, hr⟩ := Metric.eventually_nhds_iff.1 h
     exact ⟨r / 2, half_pos r0, hr (by rw [Real.dist_eq, sub_zero, abs_of_pos (half_pos r0)]; linarith)⟩
-  obtain ⟨up, -, -, m, P, -, -, att⟩ := optimization hP hu hg hd (lt_min e0 ε0)
+  obtain ⟨up, -, -, m, P, -, -, att⟩ := optimization hu hg hd (lt_min e0 ε0)
   have lim := ((rows_all hu hg e0).add up).add (att.add far)
   simp only [add_zero] at lim
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds lim (fun _ => bot_le) fun k => ?_
@@ -259,13 +259,13 @@ lemma center_dist {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {
 
 /-- **Exact centers.** The smallest distance of a point to the bisector of the best two centers converges to
 `u ^ 2 / A` in probability. -/
-theorem center_margin (hP : PressureFormula) (hu : 0 < u) (hg : Access.Growing n d u)
+theorem center_margin (hu : 0 < u) (hg : Access.Growing n d u)
     (hd : ∀ k, 1 ≤ d k) {δ : ℝ} (hδ : 0 < δ) :
     Tendsto (fun k => gmat (Fin (n k)) (Fin (d k)) {X | ∃ cp cm,
       (∀ cp' cm', trained (rows X) cp' cm' ≤ trained (rows X) cp cm) ∧
         δ ≤ |(⨅ i, Metric.infDist (rows X i) (bisector cp cm)) - u ^ 2 / best u|}) atTop (𝓝 0) := by
   have A0 : 0 < best u := hu.trans (best_gt hu)
-  obtain ⟨ν, hν, -⟩ := limit_law hP hu
+  obtain ⟨ν, hν, -⟩ := limit_law hu
   obtain ⟨c, c0, reach⟩ := law_reach hν hu (half_pos hδ)
   -- a small loss
   obtain ⟨e, e0, low⟩ : ∃ e > 0, u ^ 2 / best u - δ < (4 * u ^ 2 - 20 * e) / (4 * (best u + e)) := by
@@ -286,8 +286,8 @@ theorem center_margin (hP : PressureFormula) (hu : 0 < u) (hg : Access.Growing n
   have b2 : β ≤ 1 := (min_le_left _ _).trans (min_le_right _ _)
   have b3 : β ≤ δ / 4 := (min_le_right _ _).trans (min_le_left _ _)
   have b4 : β ≤ c / 2 := (min_le_right _ _).trans (min_le_right _ _)
-  obtain ⟨ε, ε0, place⟩ := centers_near hP hu hg hd hν β0
-  obtain ⟨-, -, -, m, P, -, -, att⟩ := optimization hP hu hg hd ε0
+  obtain ⟨ε, ε0, place⟩ := centers_near hu hg hd hν β0
+  obtain ⟨-, -, -, m, P, -, -, att⟩ := optimization hu hg hd ε0
   have lim := ((rows_all hu hg (show 0 < min (e / 4) 1 by positivity)).add
     (middle_limit hu hg one_pos)).add (att.add place)
   simp only [add_zero] at lim

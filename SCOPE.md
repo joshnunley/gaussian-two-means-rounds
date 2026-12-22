@@ -2,34 +2,34 @@
 
 This guide follows *Gaussian Two-Means and the Cost of Product Rounds*. All names are in namespace `GaussianRounds` unless another one is given. The [statement listing](logs/statements.log) shows the complete types of the main results and of every definition in them. There are no numerical inputs, simulations or external certificates.
 
-The library has two parts. The first proves Theorem 3 without hypotheses and Theorems 1 and 2 from one named hypothesis. The second is a set of separate analytical reductions for steps of the written proof.
+The library has two parts. The first proves Theorems 1, 2 and 3 without hypotheses. The second is a set of separate analytical reductions for steps of the written proof.
 
 ## Main results
 
 | Paper | Lean | Status |
 |---|---|---|
-| Theorem 1, limits of the largest absolute score, sign score and training gain | `optimization` in [RoundFree](lean/RoundFree.lean) | Proved from `PressureFormula` |
-| Theorem 1, attainment by a deterministic procedure with a fixed number of products of one column, and the signs it returns | `optimization` | Proved from the same hypothesis |
-| Theorem 1, stability of the direction of that procedure | `optimization`, from `Access.rounds_stable` in [RoundSteady](lean/RoundSteady.lean) | Proved, the second without hypotheses |
-| Theorem 1, count of $O(nd)$ real operations for the direction, the signs and the two centers | `optimization`, from `Access.Plan.plan_cheap` in [RoundBudget](lean/RoundBudget.lean) | Proved, the second without hypotheses |
-| Section 3, a unique optimal price with contact at every time, equation (7) | `exists_best`, `best_unique`, `contact_all` | Proved, no hypothesis |
-| Section 4, inequality (8) with $\ge$ in place of $>$, for finitely many constant slopes and a smoothed absolute value | `smooth_curved` in [RoundAhead](lean/RoundAhead.lean) | Proved, no hypothesis |
-| Section 4, the shape that (8) gives in an interval of constant slope, for the absolute value itself | `swing` in [RoundSwing](lean/RoundSwing.lean) | Proved, no hypothesis |
-| Theorem 3, meaning of $A_m$ for procedures | `round_upper`, `round_attained` in [RoundMain](lean/RoundMain.lean) | Proved, no hypothesis |
-| Theorem 3, meaning of $G_m$ for procedures that return the direction, equation $G_m=u^2+H_m^2$ | `gain_upper`, `gain_attained` in [RoundTrain](lean/RoundTrain.lean) | Proved, no hypothesis |
-| Theorem 3, bounds for procedures that return the centers within the budget | `centers_upper`, `centers_attained` in [RoundReturn](lean/RoundReturn.lean) | Proved, no hypothesis |
-| Theorem 3, $m(A-A_m)\to C_u$, $m(u^2+A^2-G_m)\to2AC_u$ and $0<C_u<\infty$, and the same limit with returned centers | `product_rounds` in [RoundReturn](lean/RoundReturn.lean), from `round_loss` and `gain_loss` | Proved, no hypothesis |
-| Theorem 2, every near optimum | `near_optima` in [RoundOptima](lean/RoundOptima.lean) | Proved from `PressureFormula` |
-| Theorem 2, the limiting law is the only one with these properties | `limit_law` in [RoundShadow](lean/RoundShadow.lean) | Proved from the same hypothesis |
-| Section 5, $R(1)=u^2/A$ | `final_width` in [RoundHalf](lean/RoundHalf.lean) | Proved, no hypothesis |
-| Section 7, the least test loss of two centers is $d-2/\pi$ | `best_test` in [RoundTest](lean/RoundTest.lean) | Proved, no hypothesis |
-| Theorem 2, description (10) of the limiting law by the end of a diffusion | `near_optima`, from `diffuse_law` in [RoundDiffuse](lean/RoundDiffuse.lean) | Proved from the same hypothesis |
-| Section 3, the value function $v$ and its equation, integrated in time | `front_mild` in [RoundMild](lean/RoundMild.lean), `front_value` | Proved, no hypothesis |
-| Section 3, existence of the diffusion for every Brownian motion | `diffuse_exists` in [RoundDiffuse](lean/RoundDiffuse.lean) | Proved, no hypothesis |
+| Theorem 1, limits of the largest absolute score, sign score and training gain | `optimization` in [RoundFree](lean/RoundFree.lean) | Proved |
+| Theorem 1, attainment by a deterministic procedure with a fixed number of products of one column, and the signs it returns | `optimization` | Proved |
+| Theorem 1, stability of the direction of that procedure | `optimization`, from `Access.rounds_stable` in [RoundSteady](lean/RoundSteady.lean) | Proved |
+| Theorem 1, count of $O(nd)$ real operations for the direction, the signs and the two centers | `optimization`, from `Access.Plan.plan_cheap` in [RoundBudget](lean/RoundBudget.lean) | Proved |
+| Section 3, a unique optimal price with contact at every time, equation (7) | `exists_best`, `best_unique`, `contact_all` | Proved |
+| Section 4, inequality (8) with $\ge$ in place of $>$, for finitely many constant slopes and a smoothed absolute value | `smooth_curved` in [RoundAhead](lean/RoundAhead.lean) | Proved |
+| Section 4, the shape that (8) gives in an interval of constant slope, for the absolute value itself | `swing` in [RoundSwing](lean/RoundSwing.lean) | Proved |
+| Theorem 3, meaning of $A_m$ for procedures | `round_upper`, `round_attained` in [RoundMain](lean/RoundMain.lean) | Proved |
+| Theorem 3, meaning of $G_m$ for procedures that return the direction, equation $G_m=u^2+H_m^2$ | `gain_upper`, `gain_attained` in [RoundTrain](lean/RoundTrain.lean) | Proved |
+| Theorem 3, bounds for procedures that return the centers within the budget | `centers_upper`, `centers_attained` in [RoundReturn](lean/RoundReturn.lean) | Proved |
+| Theorem 3, $m(A-A_m)\to C_u$, $m(u^2+A^2-G_m)\to2AC_u$ and $0<C_u<\infty$, and the same limit with returned centers | `product_rounds` in [RoundReturn](lean/RoundReturn.lean), from `round_loss` and `gain_loss` | Proved |
+| Theorem 2, every near optimum | `near_optima` in [RoundOptima](lean/RoundOptima.lean) | Proved |
+| Theorem 2, the limiting law is the only one with these properties | `limit_law` in [RoundShadow](lean/RoundShadow.lean) | Proved |
+| Section 5, $R(1)=u^2/A$ | `final_width` in [RoundHalf](lean/RoundHalf.lean) | Proved |
+| Section 7, the least test loss of two centers is $d-2/\pi$ | `best_test` in [RoundTest](lean/RoundTest.lean) | Proved |
+| Theorem 2, description (10) of the limiting law by the end of a diffusion | `near_optima`, from `diffuse_law` in [RoundDiffuse](lean/RoundDiffuse.lean) | Proved |
+| Section 3, the value function $v$ and its equation, integrated in time | `front_mild` in [RoundMild](lean/RoundMild.lean), `front_value` | Proved |
+| Section 3, existence of the diffusion for every Brownian motion | `diffuse_exists` in [RoundDiffuse](lean/RoundDiffuse.lean) | Proved |
 
-### The hypothesis
+### The input for all directions
 
-`PressureFormula` in [RoundPressure](lean/RoundPressure.lean) is Theorem 1 of the companion paper *Gaussian projection pursuit with several fitted scores* (Hexagon 2612.05214) for one projection without marks. It gives the free energy of a bounded Lipschitz test of the projections in a random direction. It is a proposition that appears as an assumption of `optimization`, `near_optima` and `limit_law`. It is not an axiom, and nothing in the library proves it. It enters only through bounds that hold for all directions, splits and centers at once.
+Theorems 1 and 2 need bounds that hold for all directions, splits and centers at once. They come from the upper half of Theorem 1 of the companion paper *Gaussian projection pursuit with several fitted scores* (Hexagon 2612.05214). Its library proves `pressure_upper`, which bounds the mean log normalizer of a smooth bounded potential by the value of any step path. `quench_upper` in [RoundQuench](lean/RoundQuench.lean) is the case of one projection without marks. The rest is done here. The log normalizer is close to its mean (`logsum_near` in [RoundNormal](lean/RoundNormal.lean)), a schedule gives a step path at low temperature (`cooled_path` in [RoundCool](lean/RoundCool.lean)), and `test_upper` in [RoundPressure](lean/RoundPressure.lean) is the bound for a Lipschitz test in every direction. The lower half of that theorem is not used.
 
 ### How to read the statements
 
@@ -65,7 +65,7 @@ The procedures, the region of laws and the theorems that connect the two come fr
 | Inequality (8), densities of the forward motion, and the inequality at one time | RoundBell, RoundTime, RoundSite |
 | Inequality (8) along an interval, and the limit to the absolute value | RoundTally, RoundAhead, RoundSwing |
 | Contact at every time | RoundPattern, RoundIdentity, RoundShape |
-| Upper bounds over all directions | RoundUpper, RoundSystem, RoundSphere, RoundPressure |
+| Upper bounds over all directions | RoundUpper, RoundSystem, RoundSphere, RoundCool, RoundMollify, RoundNormal, RoundQuench, RoundPressure |
 | Stability of the procedures of the companion paper, by running them on two matrices close in operator norm | RoundNudge, RoundBeside, RoundCouple, RoundSteady |
 | The number of operations of these procedures | RoundWork, RoundBudget |
 | A displacement that collects the optimum, and its realization by products | RoundGain, RoundLower, RoundOptimum, RoundValue |
@@ -93,7 +93,7 @@ The Lean proof differs from the written one in one respect that matters for a re
 The Lean proof reaches the statement of the paper by a partly different route. It uses no stochastic calculus. The description (10) by a diffusion comes last and is not used in the other parts.
 
 * *Second moments.* In place of Lemma 4, a small group of rows is compared with the same number of extra rows. These can raise the largest score only by a known small amount, so no small group carries a fixed part of the second moment of a near optimal direction (`no_escape`).
-* *Uniqueness.* A displacement whose cost nearly meets the duality bound is close in mean square to one linear function of the sign (RoundReply). Near optimal displacements therefore end close to one path, uniformly over the grids. Testing with $|x|$ plus a small multiple of a bounded function, the pressure formula shows that all near optimal directions have nearly the same averages (`Gathers`). The limiting law is the one with these averages.
+* *Uniqueness.* A displacement whose cost nearly meets the duality bound is close in mean square to one linear function of the sign (RoundReply). Near optimal displacements therefore end close to one path, uniformly over the grids. Testing with $|x|$ plus a small multiple of a bounded function, the upper bound for all directions shows that all near optimal directions have nearly the same averages (`Gathers`). The limiting law is the one with these averages.
 * *Formula (10).* The limiting law is a weak limit of laws of paths with small time steps, whose steps follow the slopes of the recursion (`Guided`). When the same steps are driven by a path of a Brownian motion, they converge to the solution for that path, whatever the solution is (`trace_end`). The slope is Lipschitz in space only before time one, so the last part of the interval is bounded by the fall of $R$ there. The law of the end of the diffusion is therefore the limiting law before the shift by $R(1)$. A solution exists for every continuous path as the limit of an increasing sequence, since $v_x$ is nondecreasing in space (`solve`).
 * *Support.* The law puts no mass in $|x|<R(1)$ and positive mass on every interval outside. The value $R(1)=u^2/A$ follows from a change of time. A nearly optimal sign is played at a slightly different speed, its score is still at most the optimal value, and the derivative in the speed gives the identity. This replaces the martingale identity of Section 5.
 * *Centers.* Groups whose share is away from one half lose a fixed amount of contrast by the strict form of the comparison used for Theorem 3 (`skew_strict`). The exact identity for the gain then gives the balance and the positions of the centers (`fit_shape`). The least test loss uses the inequality $(\mathbb E|Z-t|)^2\le t^2+2/\pi$ for a standard Gaussian $Z$ (`fold_sq`).

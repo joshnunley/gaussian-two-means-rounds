@@ -1,12 +1,12 @@
-import RoundSystem
 import RoundLower
-import RoundSphere
-import RoundUneven
-import Mathlib.MeasureTheory.Integral.Indicator
+import RoundCool
+import RoundMollify
+import RoundQuench
 
-/-! Upper bounds for all directions of a Gaussian matrix, from the pressure formula of the companion
-paper on projection pursuit. A nonnegative Lipschitz test that passes a price test at level `v` has
-an empirical average of at most `v + ε` in every direction, with probability tending to one. -/
+/-! Upper bounds for all directions of a Gaussian matrix, from the upper bound for the pressure in
+the companion paper on projection pursuit. A nonnegative Lipschitz test that passes a price test at
+level `v` has an empirical average of at most `v + ε` in every direction, with probability tending
+to one. -/
 
 open MeasureTheory ProbabilityTheory Set Filter Matrix WithLp
 open Projection.Law
@@ -17,20 +17,6 @@ set_option linter.unusedSectionVars false
 noncomputable section
 
 namespace GaussianRounds
-
-/-- **The pressure formula** of the companion paper on projection pursuit, its Theorem 1, for one
-projection and no marks. This statement is a hypothesis here. The free energy of a bounded Lipschitz
-test of the projections in a random direction converges almost surely to the variational formula. -/
-def PressureFormula : Prop :=
-  ∀ (c α : ℝ) (n d : ℕ → ℕ) [∀ k, NeZero (n k)] (σ : ∀ k, Measure (Matrix (Fin (d k)) (Fin 1) ℝ))
-    [∀ k, IsProbabilityMeasure (σ k)], 0 < c → (∀ᶠ k : ℕ in atTop, c * k ≤ n k) → 0 < α →
-    Tendsto (fun k => (n k : ℝ) / d k) atTop (𝓝 α) → (∀ k, Projection.Rotation.Invariant (σ k)) →
-    ∀ (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
-      (X : ∀ k, Ω → Fin (n k) → Fin (d k) → ℝ), (∀ k, AEMeasurable (X k) μ) →
-      (∀ k, μ.map (X k) = gaussMatrix (n k) (d k)) →
-      ∀ (L B : ℝ) (H : Joint ℝ 1 → ℝ), BL L B H → ∀ᵐ ω ∂μ,
-        Tendsto (logZ σ H (fun _ _ => 0) fun k => X k ω) atTop
-          (𝓝 (formula α (Measure.dirac 0) H))
 
 variable {g : ℝ → ℝ} {L u v : ℝ}
 
@@ -59,42 +45,33 @@ lemma cap_BL (h : Lip L g) (h0 : ∀ x, 0 ≤ g x) {T : ℝ} (hT : 0 ≤ T) : BL
     rw [abs_of_nonneg (le_min (h0 _) hT)]
     exact min_le_right _ _
 
-/-- The least reward of a test is at most its level in a price test. -/
-theorem reward_le (Y : Systems 1 (Measure.dirac (0 : ℝ))) (hL : Lip L g) (h0 : ∀ x, 0 ≤ g x)
-    (ht : Tested u g v) (hv : 0 ≤ v) {T : ℝ} (hT : 0 ≤ T) :
-    ⨅ S : Sched 1, Y.reward u (cap g T) S ≤ v := by
-  by_cases hb : BddBelow (range fun S : Sched 1 => Y.reward u (cap g T) S)
-  swap
-  · rw [iInf, Real.sInf_of_not_bddBelow hb]; exact hv
+/-- One schedule rewards a test by at most its level in a price test, less half the budget. -/
+theorem plan_tested (Y : Systems 1 (Measure.dirac (0 : ℝ))) (hL : Lip L g) (h0 : ∀ x, 0 ≤ g x)
+    (ht : Tested u g v) {T : ℝ} (hT : 0 ≤ T) : ∃ S : Sched 1, ∀ D : (Y.sys S).Adm,
+      (Y.sys S).mean u (cap g T) D.1 - u ^ 2 / 2 * (Y.sys S).cost D.1 ≤ v - u ^ 2 / 2 * S.budget := by
   obtain ⟨β, K, hβ, β1, hK, M, hM, key⟩ := ht
-  refine (ciInf_le hb (plan hβ β1 hK)).trans ?_
-  have each : ∀ D : (Y.sys (plan hβ β1 hK)).Adm, (Y.sys (plan hβ β1 hK)).mean u (cap g T) D.1 -
-      u ^ 2 / 2 * (Y.sys (plan hβ β1 hK)).cost D.1 ≤
-        v - u ^ 2 / 2 * ∫ t in (0 : ℝ)..1, 1 / chord β K t := by
-    rintro ⟨D, hDm, hD⟩
-    set Z := Y.sys (plan hβ β1 hK)
-    set W := sampled hβ β1 hK Z hM
-    have hM' : (M : ℝ) ≠ 0 := by exact_mod_cast hM.ne'
-    have eT : ((K * M : ℕ) : ℝ) / M = K := by push_cast; field_simp
-    have lD : MemLp (fun ω => u * D ω 0) 2 (Y.μ (plan hβ β1 hK)) :=
-      ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)).comp_memLp' hD).const_mul u
-    have mD : Measurable[W.G (K * M)] fun ω => u * D ω 0 := by
-      change Measurable[Z.F (((K * M : ℕ) : ℝ) / M)] _
-      rw [eT]
-      exact ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)).continuous.measurable.comp hDm).const_mul u
-    have k1 := key W _ mD lD
-    have k2 := sampled_cost (u := u) hβ β1 hK Z hM hD
-    have k3 : Z.mean u (cap g T) D ≤ ∫ ω, g (W.pos (K * M) ω + u * D ω 0) ∂(Y.μ (plan hβ β1 hK)) := by
-      refine integral_mono_of_nonneg (Eventually.of_forall fun ω => le_min (h0 _) hT)
-        (Walk.short_int hL.short ((Walk.pos_memLp (W := W) le_rfl).add lD))
-        (Eventually.of_forall fun ω => (min_le_left _ _).trans (le_of_eq ?_))
-      rw [sampled_pos, eT]
-      rfl
-    simp only
-    linarith
-  have sup := ciSup_le each
-  unfold Systems.reward
+  refine ⟨plan hβ β1 hK, ?_⟩
   rw [plan_budget]
+  rintro ⟨D, hDm, hD⟩
+  set Z := Y.sys (plan hβ β1 hK)
+  set W := sampled hβ β1 hK Z hM
+  have hM' : (M : ℝ) ≠ 0 := by exact_mod_cast hM.ne'
+  have eT : ((K * M : ℕ) : ℝ) / M = K := by push_cast; field_simp
+  have lD : MemLp (fun ω => u * D ω 0) 2 (Y.μ (plan hβ β1 hK)) :=
+    ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)).comp_memLp' hD).const_mul u
+  have mD : Measurable[W.G (K * M)] fun ω => u * D ω 0 := by
+    change Measurable[Z.F (((K * M : ℕ) : ℝ) / M)] _
+    rw [eT]
+    exact ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)).continuous.measurable.comp hDm).const_mul u
+  have k1 := key W _ mD lD
+  have k2 := sampled_cost (u := u) hβ β1 hK Z hM hD
+  have k3 : Z.mean u (cap g T) D ≤ ∫ ω, g (W.pos (K * M) ω + u * D ω 0) ∂(Y.μ (plan hβ β1 hK)) := by
+    refine integral_mono_of_nonneg (Eventually.of_forall fun ω => le_min (h0 _) hT)
+      (Walk.short_int hL.short ((Walk.pos_memLp (W := W) le_rfl).add lD))
+      (Eventually.of_forall fun ω => (min_le_left _ _).trans (le_of_eq ?_))
+    rw [sampled_pos, eT]
+    rfl
+  simp only
   linarith
 
 /-- Empirical average of a test. -/
@@ -205,90 +182,215 @@ lemma high_closed (hg : Continuous g) (n d : ℕ) (a : ℝ) : IsClosed (high g n
   · rintro ⟨q, hq, h⟩; exact ⟨(⟨q, hq⟩, X), h, rfl⟩
   · rintro ⟨⟨⟨q, hq⟩, X'⟩, h, rfl⟩; exact ⟨q, hq, h⟩
 
-/-- Almost sure version along sequences of at least linear growth. -/
-theorem high_rare (hP : PressureFormula) (hL : Lip L g) (h0 : ∀ x, 0 ≤ g x) (ht : Tested u g v)
-    (hv : 0 ≤ v) (hu : 0 < u) {ε : ℝ} (hε : 0 < ε)
-    {n d : ℕ → ℕ} (hn : ∀ k, 0 < n k) (hk : ∀ k, k ≤ n k) (hd : ∀ k, 1 ≤ d k)
-    (hr : Tendsto (fun k => (n k : ℝ) / d k) atTop (𝓝 (u ^ 2)⁻¹)) :
+/-- The log integral of the companion paper, for a test of the projection alone. -/
+lemma lm_logsum {n d : ℕ} (hn : 0 < n) (f : ℝ → ℝ) (X : Fin n → Fin d → ℝ) :
+    lm n (sphere d) (avg (fun z : Joint ℝ 1 => f (z.snd 0)) (fun _ => 0) X) =
+      (n : ℝ)⁻¹ * logsum f X := by
+  have n0 : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
+  have e : ∀ U : Matrix (Fin d) (Fin 1) ℝ,
+      (n : ℝ) * avg (fun z : Joint ℝ 1 => f (z.snd 0)) (fun _ => 0) X U = ∑ i, f ((of X * U) i 0) :=
+    fun U => by
+      rw [avg, ← mul_assoc, mul_inv_cancel₀ n0, one_mul]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      have : (of X * U) i 0 = (Uᵀ *ᵥ X i) 0 := by simp [mul_apply, mulVec, dotProduct, mul_comm]
+      rw [this]; rfl
+  simp only [lm, if_neg n0, e, logsum]
+
+/-- A function of the projection alone, as a test of the companion paper. -/
+lemma snd_BL {f : ℝ → ℝ} {L B : ℝ} (h : ∀ x y, |f x - f y| ≤ L * |x - y|) (hb : ∀ x, |f x| ≤ B) :
+    BL L B fun z : Joint ℝ 1 => f (z.snd 0) where
+  lip x y := by
+    have a : |x.snd 0 - y.snd 0| ≤ dist x y := by
+      have a1 : ‖(x - y).snd 0‖ ≤ ‖(x - y).snd‖ := PiLp.norm_apply_le _ _
+      have a2 : ‖(x - y).snd‖ ≤ ‖x - y‖ := by
+        have e := WithLp.prod_norm_sq_eq_of_L2 (x - y)
+        exact le_of_sq_le_sq (by rw [e]; exact le_add_of_nonneg_left (sq_nonneg _)) (norm_nonneg _)
+      rw [dist_eq_norm]
+      exact a1.trans a2
+    have hL : 0 ≤ L := by simpa using (abs_nonneg _).trans (h 1 0)
+    have b := (le_abs_self _).trans (h (x.snd 0) (y.snd 0))
+    have c := mul_le_mul_of_nonneg_left a hL
+    linarith
+  bdd x := hb _
+
+/-- **Upper bound along sequences of large sizes.** At low temperature the log normalizer of a smooth
+version of the test bounds its average in every direction. Its mean is bounded by a step path that
+nearly has the level of the price test, and it is close to its mean. -/
+theorem high_rare (hL : Lip L g) (h0 : ∀ x, 0 ≤ g x) (ht : Tested u g v)
+    (hu : 0 < u) {ε : ℝ} (hε : 0 < ε) {n d : ℕ → ℕ} (hn : ∀ k, 0 < n k) (hd : ∀ k, 0 < d k)
+    (hl : Tendsto d atTop atTop) (hr : Tendsto (fun k => (n k : ℝ) / d k) atTop (𝓝 (u ^ 2)⁻¹)) :
     Tendsto (fun k => Access.Exposure.gmat (Fin (n k)) (Fin (d k)) (high g (n k) (d k) (v + ε)))
       atTop (𝓝 0) := by
   have : ∀ k, NeZero (n k) := fun k => ⟨(hn k).ne'⟩
-  set P : Measure (∀ k, Matrix (Fin (n k)) (Fin (d k)) ℝ) :=
-    Measure.infinitePi fun k => Access.Exposure.gmat (Fin (n k)) (Fin (d k))
-  have ev : ∀ k, MeasurePreserving (fun X : ∀ k, Matrix (Fin (n k)) (Fin (d k)) ℝ => X k) P
-      (Access.Exposure.gmat (Fin (n k)) (Fin (d k))) := fun k => measurePreserving_eval_infinitePi _ k
-  have α0 : 0 < (u ^ 2)⁻¹ := by positivity
-  have hc : ∀ᶠ k : ℕ in atTop, (1 : ℝ) * k ≤ n k := Eventually.of_forall fun k => by
-    rw [one_mul]; exact_mod_cast hk k
-  have hX : ∀ k, AEMeasurable (fun X : ∀ k, Matrix (Fin (n k)) (Fin (d k)) ℝ => X k) P := fun k =>
-    (ev k).measurable.aemeasurable
-  have hl : ∀ k, P.map (fun X : ∀ k, Matrix (Fin (n k)) (Fin (d k)) ℝ => X k) =
-      gaussMatrix (n k) (d k) := fun k => (ev k).map_eq
-  obtain ⟨Y⟩ := systems_exist 1 (Measure.dirac (0 : ℝ))
-  set C := opConst (2 / (u ^ 2)⁻¹)
-  set B := 2 * (g 0 ^ 2 + L ^ 2 * C ^ 2)
-  have B0 : 0 ≤ B := by positivity
-  obtain ⟨T, hT, hCT⟩ : ∃ T : ℝ, 0 < T ∧ B / T ≤ ε / 3 := by
-    refine ⟨3 * (B + 1) / ε, by positivity, ?_⟩
+  set α := (u ^ 2)⁻¹ with hα
+  have α0 : 0 < α := by positivity
+  have uα : u ^ 2 = α⁻¹ := by rw [hα, inv_inv]
+  set K := 2 / α
+  set C := opConst K
+  have C0 : 0 ≤ C := by unfold C opConst K; positivity
+  obtain ⟨T, hT, hCT⟩ : ∃ T : ℝ, 0 < T ∧ 2 * (g 0 ^ 2 + L ^ 2 * C ^ 2) / T ≤ ε / 8 := by
+    refine ⟨8 * (2 * (g 0 ^ 2 + L ^ 2 * C ^ 2) + 1) / ε, by positivity, ?_⟩
     rw [div_le_iff₀ (by positivity)]
-    have : ε / 3 * (3 * (B + 1) / ε) = B + 1 := by field_simp
+    have : ε / 8 * (8 * (2 * (g 0 ^ 2 + L ^ 2 * C ^ 2) + 1) / ε) =
+        2 * (g 0 ^ 2 + L ^ 2 * C ^ 2) + 1 := by field_simp
     linarith
-  have m1 := maximum_formula (c := 1) (u := u) one_pos hc α0 hr (by rw [inv_inv])
-    (fun k => sphere_invariant (hd k)) (θ := fun _ _ _ => 0) hX hl
-    (fun L B H hH => hP 1 _ n d (fun k => sphere (d k)) one_pos hc α0 hr
-      (fun k => sphere_invariant (hd k)) _ P _ hX hl L B H hH) Y (cap_BL hL h0 hT.le)
-  have hdim : ∀ᶠ k in atTop, (d k : ℝ) ≤ 2 / (u ^ 2)⁻¹ * n k := (dims α0 hr).mono fun k h => h.2
-  have m2 := op_sure one_pos hc (by positivity) hdim hX hl
-  have lim : ∀ᵐ X ∂P, ∀ᶠ k in atTop, X k ∉ high g (n k) (d k) (v + ε) := by
-    filter_upwards [m1, m2] with X h1 h2
-    have h3 := h1.eventually (ge_mem_nhds (lt_of_le_of_lt (reward_le Y hL h0 ht hv hT.le)
-      (lt_add_of_pos_right v (by positivity : 0 < ε / 3))))
-    filter_upwards [h2, h3] with k k2 k3
-    rintro ⟨q, hq, hs⟩
-    have a1 := meanOf_le hL h0 (X k) hq k2 hT
-    have a2 : avg (cap g T) (fun _ => (0 : ℝ)) (X k) q ≤
-        top (cap g T) (fun _ _ => (0 : ℝ)) (fun k => X k) k := by
-      refine le_ciSup (f := fun U : {U : Matrix (Fin (d k)) (Fin 1) ℝ // Uᵀ * U = 1} =>
-        avg (cap g T) (fun _ => (0 : ℝ)) (X k) U.1) ?_ ⟨q, hq⟩
-      obtain ⟨-, B, hB⟩ := avg_bdd (d := d k) (cap_BL hL h0 hT.le) (fun _ => (0 : ℝ)) (X k)
-      refine ⟨B, ?_⟩
-      rintro _ ⟨U, rfl⟩
-      exact (abs_le.1 (hB U.1)).2
+  -- a smooth version of the cut test
+  have g0L : ∀ x y, |min (g x) T - min (g y) T| ≤ L * |x - y| := fun x y =>
+    (abs_min_sub_min_le_max _ _ _ _).trans (by
+      rw [sub_self, abs_zero, max_eq_left (abs_nonneg _)]; exact hL x y)
+  have g0B : ∀ x, |min (g x) T| ≤ T := fun x => by
+    rw [abs_of_nonneg (le_min (h0 x) hT.le)]; exact min_le_right _ _
+  obtain ⟨p, p1, p2, p3, D, D0, e1, e2, e3, c3, b0, b1, b2, b3, near⟩ :=
+    smooth_near g0L g0B (show 0 < ε / 16 by positivity)
+  have pL : ∀ x y, |p x - p y| ≤ D * |x - y| := fun x y => by
+    have := convex_univ.norm_image_sub_le_of_norm_hasDerivWithin_le (f := p) (f' := p1) (C := D)
+      (fun z _ => (e1 z).hasDerivWithinAt) (fun z _ => b1 z) (mem_univ y) (mem_univ x)
+    exact this
+  have hH := snd_BL pL b0
+  -- a step path at low temperature
+  obtain ⟨Y⟩ := systems_exist 1 (Measure.dirac (0 : ℝ))
+  obtain ⟨S, hS⟩ := plan_tested Y hL h0 ht hT.le
+  have cool := cooled_path (Y.sys S) α0 uα (cap_BL hL h0 hT.le) hS (show 0 < ε / 8 by positivity)
+  set η := ε / (16 * (D * C + 1)) with hη
+  have η0 : 0 < η := by positivity
+  have η1 : D * C * η ≤ ε / 16 := by
+    have : D * C * η = D * C / (D * C + 1) * (ε / 16) := by rw [hη]; field_simp
+    rw [this]
+    have h1 : D * C / (D * C + 1) ≤ 1 := (div_le_one (by positivity)).2 (by linarith)
+    nlinarith
+  set r := K * (1 : ℕ) * Real.log (1 + 2 * Real.sqrt (1 : ℕ) / η)
+  have small : ∀ᶠ x in 𝓝[>] (0 : ℝ), x * r ≤ ε / 16 := by
+    have : Tendsto (fun x : ℝ => x * r) (𝓝 0) (𝓝 (0 * r)) := tendsto_id.mul_const r
+    rw [zero_mul] at this
+    exact nhdsWithin_le_nhds (this.eventually (ge_mem_nhds (by positivity)))
+  obtain ⟨x, ⟨⟨q, hq⟩, hxr⟩, hx⟩ := ((cool.and small).and self_mem_nhdsWithin).exists
+  have x0 : 0 < x := hx
+  set β := x⁻¹ with hβ
+  have β0 : 0 < β := inv_pos.2 x0
+  have xβ : x * β = 1 := mul_inv_cancel₀ x0.ne'
+  set f : ℝ → ℝ := fun t => β * p t with hf
+  have sm : Smooth3 f (fun t => β * p1 t) (fun t => β * p2 t) (fun t => β * p3 t) (β * D) := by
+    have bd : ∀ (q : ℝ → ℝ), (∀ t, |q t| ≤ D) → ∀ t, |β * q t| ≤ β * D := fun q h t => by
+      rw [abs_mul, abs_of_pos β0]; exact mul_le_mul_of_nonneg_left (h t) β0.le
+    exact ⟨by positivity, fun t => (e1 t).const_mul β, fun t => (e2 t).const_mul β,
+      fun t => (e3 t).const_mul β, continuous_const.mul c3, bd _ b0, bd _ b1, bd _ b2, bd _ b3⟩
+  have fc : Continuous f := cont_of sm.d1
+  set c := Projection.Law.chain q.steps (fun z : EuclideanSpace ℝ (Fin 1) => f (z 0)) 0
+  -- the value of this path
+  have hc : q.A / α + c ≤ β * (v + ε / 8 + ε / 16) := by
+    have a1 : Projection.Law.value q.steps (Measure.dirac (0 : ℝ)) (fun z => x⁻¹ * cap g T z) =
+        Projection.Law.chain q.steps (fun z => x⁻¹ * cap g T (toLp 2 ((0 : ℝ), z))) 0 := by
+      rw [Projection.Law.value, integral_dirac]
+    have a2 : c ≤ Projection.Law.chain q.steps
+        (fun z => x⁻¹ * cap g T (toLp 2 ((0 : ℝ), z))) 0 + β * (ε / 16) := by
+      refine Projection.Law.chain_le ((hH.scale β).section (0 : ℝ))
+        (((cap_BL hL h0 hT.le).scale x⁻¹).section (0 : ℝ)) q.steps_good fun z => ?_
+      have key : ∀ t, β * p t ≤ β * min (g t) T + β * (ε / 16) := fun t => by
+        have := mul_le_mul_of_nonneg_left (abs_le.1 (near t)).2 β0.le
+        rw [mul_sub] at this
+        linarith
+      exact key _
+    rw [a1] at hq
+    set c' := Projection.Law.chain q.steps (fun z => x⁻¹ * cap g T (toLp 2 ((0 : ℝ), z))) 0
+    have a3 := mul_le_mul_of_nonneg_left hq β0.le
+    rw [← mul_assoc, mul_comm β x, xβ, one_mul] at a3
+    have a4 : β * (u ^ 2 / 2 * S.budget + (v - u ^ 2 / 2 * S.budget) + ε / 8) = β * (v + ε / 8) := by ring
+    rw [a4] at a3
     linarith
-  have key := tendsto_measure_of_ae_tendsto_indicator_of_isFiniteMeasure (μ := P) (L := atTop)
-    (A := ∅) (As := fun k => (fun X : ∀ k, Matrix (Fin (n k)) (Fin (d k)) ℝ => X k) ⁻¹'
-      high g (n k) (d k) (v + ε)) MeasurableSet.empty
-    (fun k => (ev k).measurable (high_closed hL.short.cont _ _ _).measurableSet)
-    (lim.mono fun X h => h.mono fun k hk => ⟨fun h => (hk h).elim, fun h => h.elim⟩)
-  rw [measure_empty] at key
-  refine key.congr fun k => ?_
-  exact (ev k).measure_preimage (high_closed hL.short.cont _ _ _).measurableSet.nullMeasurableSet
+  -- the mean of the log normalizer, per row
+  have up := quench_upper sm hn hd hl hr q (show 0 < α * β * (ε / 16) by positivity)
+  set W := q.A + α * c + α * β * (ε / 16)
+  have hW : W / α ≤ β * (v + ε / 4) := by
+    have : W / α = q.A / α + c + β * (ε / 16) := by simp only [W]; field_simp
+    rw [this]; linarith
+  have lim : Tendsto (fun k => W / ((n k : ℝ) / d k)) atTop (𝓝 (W / α)) :=
+    tendsto_const_nhds.div hr α0.ne'
+  have ratio := lim.eventually (ge_mem_nhds (show W / α < β * (v + ε / 4 + ε / 16) by nlinarith))
+  have n_top : Tendsto (fun k => (n k : ℝ)) atTop atTop := by
+    have a : Tendsto (fun k => (n k : ℝ) / d k * d k) atTop atTop :=
+      hr.pos_mul_atTop α0 (tendsto_natCast_atTop_atTop.comp hl)
+    refine a.congr fun k => ?_
+    have : (d k : ℝ) ≠ 0 := by exact_mod_cast (hd k).ne'
+    rw [div_mul_cancel₀ _ this]
+  have t1 : Tendsto (fun k => ENNReal.ofReal (Real.exp (-(n k : ℝ)))) atTop (𝓝 0) := by
+    have := ENNReal.tendsto_ofReal (Real.tendsto_exp_neg_atTop_nhds_zero.comp n_top)
+    rwa [ENNReal.ofReal_zero] at this
+  have t2 : Tendsto (fun k => ENNReal.ofReal (3 * (2 * (β * D) + 1) / (β * (ε / 16)) * (√(n k : ℝ))⁻¹))
+      atTop (𝓝 0) := by
+    have := ENNReal.tendsto_ofReal (((tendsto_inv_atTop_zero.comp
+      (Real.tendsto_sqrt_atTop.comp n_top))).const_mul (3 * (2 * (β * D) + 1) / (β * (ε / 16))))
+    rwa [mul_zero, ENNReal.ofReal_zero] at this
+  have t := t1.add t2
+  rw [add_zero] at t
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds t
+    (Eventually.of_forall fun _ => bot_le) ?_
+  filter_upwards [up, ratio, dims α0 hr] with k k1 k2 k3
+  have n0 : (0 : ℝ) < n k := by exact_mod_cast hn k
+  have d0 := k3.1
+  set E := ∫ X, logsum f X ∂(gaussMatrix (n k) (d k))
+  have kE : E ≤ n k * (β * (v + ε / 4 + ε / 16)) := by
+    have a : E ≤ W * d k := (div_le_iff₀ d0).1 k1
+    have b : W * d k = W / ((n k : ℝ) / d k) * n k := by field_simp
+    rw [b] at a
+    refine a.trans ?_
+    rw [mul_comm (n k : ℝ)]
+    exact mul_le_mul_of_nonneg_right k2 n0.le
+  have m1 := op_measure (n := n k) (d := d k) (K := K) (by positivity) k3.2
+  have m2 := logsum_near (n := n k) (d := d k) fc sm.b0 (hn k) (show 0 < β * (ε / 16) by positivity)
+  refine le_trans (measure_mono (fun X hX => ?_)) ((measure_union_le _ _).trans (add_le_add m1 m2))
+  by_contra hw
+  have op : Op (opConst K) X := by by_contra h; exact hw (Or.inl h)
+  have w2 : logsum f X < E + n k * (β * (ε / 16)) := by
+    by_contra h; exact hw (Or.inr (not_lt.1 h))
+  obtain ⟨U, hU, hs⟩ := hX
+  have a1 := meanOf_le hL h0 X hU op hT
+  have a2 : avg (cap g T) (fun _ => (0 : ℝ)) X U ≤
+      avg (fun z : Joint ℝ 1 => p (z.snd 0)) (fun _ => (0 : ℝ)) X U + ε / 16 :=
+    Projection.Law.avg_le _ _ U fun z => by
+      have := (abs_le.1 (near (z.snd 0))).1
+      change min (g _) T ≤ _
+      linarith
+  have a3 := avg_le_lm (mul_nonneg (abs_nonneg β) D0) C0 (hH.scale β) (fun _ => (0 : ℝ)) op (hn k).ne'
+    k3.2 (sphere_invariant (hd k)) hU η0
+  have a4 : lm (n k) (sphere (d k)) (avg (fun z : Joint ℝ 1 => β * p (z.snd 0)) (fun _ => (0 : ℝ)) X) =
+      (n k : ℝ)⁻¹ * logsum f X := lm_logsum (hn k) f X
+  have a0 : avg (fun z : Joint ℝ 1 => β * p (z.snd 0)) (fun _ => (0 : ℝ)) X U =
+      β * avg (fun z : Joint ℝ 1 => p (z.snd 0)) (fun _ => (0 : ℝ)) X U := avg_mul _ X U β _
+  rw [a0, a4, abs_of_pos β0] at a3
+  have a5 : (n k : ℝ)⁻¹ * logsum f X < β * (v + ε / 4 + ε / 16) + β * (ε / 16) := by
+    rw [inv_mul_lt_iff₀ n0]
+    refine w2.trans_le ?_
+    rw [mul_add]
+    linarith
+  have a6 : r ≤ β * (ε / 16) := by
+    have := mul_le_mul_of_nonneg_left hxr β0.le
+    rwa [← mul_assoc, mul_comm β x, xβ, one_mul] at this
+  have a7 : β * D * C * η ≤ β * (ε / 16) := by
+    have := mul_le_mul_of_nonneg_left η1 β0.le
+    linarith
+  have a8 : v + ε ≤ avg (fun z : Joint ℝ 1 => p (z.snd 0)) (fun _ => (0 : ℝ)) X U + ε / 16 + ε / 8 := by
+    linarith
+  have a9 := mul_le_mul_of_nonneg_left a8 β0.le
+  have a10 : 0 < β * ε := by positivity
+  change _ ≤ _ + _ + r at a3
+  linarith
 
 /-- **Upper bound for a test in every direction**, in probability. -/
-theorem test_upper (hP : PressureFormula) (hL : Lip L g) (h0 : ∀ x, 0 ≤ g x) (ht : Tested u g v)
-    (hv : 0 ≤ v) (hu : 0 < u) {n d : ℕ → ℕ} (hg : Access.Growing n d u) {ε : ℝ} (hε : 0 < ε) :
+theorem test_upper (hL : Lip L g) (h0 : ∀ x, 0 ≤ g x) (ht : Tested u g v)
+    (hu : 0 < u) {n d : ℕ → ℕ} (hg : Access.Growing n d u) {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun k => Access.Exposure.gmat (Fin (n k)) (Fin (d k)) (high g (n k) (d k) (v + ε)))
       atTop (𝓝 0) := by
   have ratio : Tendsto (fun k => (n k : ℝ) / d k) atTop (𝓝 (u ^ 2)⁻¹) := by
     have a := (hg.ratio.pow 2).inv₀ (by positivity)
     refine a.congr fun k => ?_
     rw [Real.sq_sqrt (by positivity), inv_div]
-  have big : Tendsto n atTop atTop := by
-    have a : Tendsto (fun k => (n k : ℝ) / d k * d k) atTop atTop :=
-      ratio.pos_mul_atTop (by positivity) (tendsto_natCast_atTop_atTop.comp hg.large)
-    refine tendsto_natCast_atTop_iff.1 (a.congr' ?_)
-    filter_upwards [hg.large.eventually_ge_atTop 1] with k hk
-    have : (d k : ℝ) ≠ 0 := by exact_mod_cast (by omega : d k ≠ 0)
-    rw [div_mul_cancel₀ _ this]
   refine tendsto_of_subseq_tendsto fun s hs => ?_
-  have ex : ∀ k : ℕ, ∃ j, k ≤ j ∧ k ≤ n (s j) ∧ 1 ≤ d (s j) := fun k => by
-    obtain ⟨j, h1, h2, h3⟩ := ((eventually_ge_atTop k).and
-      (((big.comp hs).eventually_ge_atTop k).and ((hg.large.comp hs).eventually_ge_atTop 1))).exists
-    exact ⟨j, h1, h2, h3⟩
-  choose m h1 h2 h3 using ex
+  have ex : ∀ k : ℕ, ∃ j, k ≤ j ∧ 1 ≤ d (s j) := fun k =>
+    ((eventually_ge_atTop k).and ((hg.large.comp hs).eventually_ge_atTop 1)).exists
+  choose m h1 h3 using ex
   have hm : Tendsto m atTop atTop := tendsto_atTop_mono h1 tendsto_id
-  exact ⟨m, high_rare hP hL h0 ht hv hu hε (n := fun k => n (s (m k))) (d := fun k => d (s (m k)))
-    (fun k => hg.pos _) h2 h3 (ratio.comp (hs.comp hm))⟩
+  exact ⟨m, high_rare hL h0 ht hu hε (n := fun k => n (s (m k))) (d := fun k => d (s (m k)))
+    (fun k => hg.pos _) h3 (hg.large.comp (hs.comp hm)) (ratio.comp (hs.comp hm))⟩
 
 end GaussianRounds
 

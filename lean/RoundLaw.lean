@@ -258,10 +258,10 @@ structure Core (u : ℝ) (R : ℝ → ℝ) (κ : Measure ℝ) : Prop where
 
 /-- **The limit law exists.** Averages over every near optimal direction converge to averages of one
 symmetric law, which has a bounded density and charges every interval. -/
-theorem core_exists (hP : PressureFormula) (h : Best u R) (hu : 0 < u) : ∃ κ, Core u R κ := by
+theorem core_exists (h : Best u R) (hu : 0 < u) : ∃ κ, Core u R κ := by
   have c0 : 0 ≤ R 1 := (best_last h hu).le
   choose ε ε0 K hK hK2 M hM p hp hpb gd G using
-    fun j : ℕ => gather hP h hu (show (0 : ℝ) < 1 / (j + 1) by positivity) j
+    fun j : ℕ => gather h hu (show (0 : ℝ) < 1 / (j + 1) by positivity) j
   have K0 : ∀ j, 0 < K j := fun j => by have := hK2 j; omega
   have N0 : ∀ j, 0 < K j * M j := fun j => Nat.mul_pos (K0 j) (hM j)
   have mp : ∀ j k, Measurable (p j k) := fun j k => (hp j k).measurable
@@ -296,7 +296,7 @@ theorem core_exists (hP : PressureFormula) (h : Best u R) (hu : 0 < u) : ∃ κ,
       (1 / ((i : ℝ) + 1))
     rw [add_zero] at z
     exact le_of_tendsto_of_tendsto' b z fun j =>
-      meet hP hu (ε0 i) (ε0 j) (G i ψ hψ h0 h1) (G j ψ hψ h0 h1)
+      meet hu (ε0 i) (ε0 j) (G i ψ hψ h0 h1) (G j ψ hψ h0 h1)
   have gath : ∀ η > 0, ∃ ε > 0, ∀ ψ : ℝ → ℝ, Lip 1 ψ → (∀ x, 0 ≤ ψ x) → (∀ x, ψ x ≤ 1) →
       Gathers u ε ψ (∫ x, ψ (push (R 1) x) ∂(κ : Measure ℝ)) η := fun η hη => by
     obtain ⟨i, hi⟩ := exists_nat_one_div_lt (half_pos hη)
@@ -352,7 +352,7 @@ theorem core_exists (hP : PressureFormula) (h : Best u R) (hu : 0 < u) : ∃ κ,
       have all : ∀ η > 0, |∫ x, (fun y => ψ (-y)) (push (R 1) x) ∂(κ : Measure ℝ) -
           ∫ x, ψ (push (R 1) x) ∂(κ : Measure ℝ)| ≤ η := fun η hη => by
         obtain ⟨e1, e10, g1⟩ := gath (η / 2) (half_pos hη)
-        have := meet hP hu e10 e10 (g1 _ hψ' (fun x => h0 _) fun x => h1 _) (g1 ψ hψ h0 h1).flip
+        have := meet hu e10 e10 (g1 _ hψ' (fun x => h0 _) fun x => h1 _) (g1 ψ hψ h0 h1).flip
         rwa [add_halves] at this
       exact sub_eq_zero.1 (abs_eq_zero.1 (le_antisymm (le_of_forall_pos_le_add fun η hη => by
         rw [zero_add]; exact all η hη) (abs_nonneg _)))

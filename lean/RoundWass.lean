@@ -87,14 +87,14 @@ def Stray (u ε : ℝ) (ν : Measure ℝ) (δ : ℝ) (n d : ℕ) : Set (Matrix (
 
 /-- **Convergence of the projections in Wasserstein distance**, uniformly over near optimal
 directions. -/
-theorem law_near (hP : PressureFormula) (hu : 0 < u) (hg : Access.Growing n d u) (hd : ∀ k, 1 ≤ d k)
+theorem law_near (hu : 0 < u) (hg : Access.Growing n d u) (hd : ∀ k, 1 ≤ d k)
     {ν : Measure ℝ} (hν : LimitLaw u ν) {δ : ℝ} (hδ : 0 < δ) : ∃ ε > 0,
     Tendsto (fun k => gmat (Fin (n k)) (Fin (d k)) (Stray u ε ν δ (n k) (d k))) atTop (𝓝 0) := by
   have := hν.prob
   set C := opConst (2 * u ^ 2)
   have C0 : 0 < C := by unfold C opConst; positivity
   choose ε ε0 ρ ρ0 esc using fun i : ℕ =>
-    no_escape hP hu hg hd (show (0 : ℝ) < 1 / ((i : ℝ) + 1) by positivity)
+    no_escape hu hg hd (show (0 : ℝ) < 1 / ((i : ℝ) + 1) by positivity)
   obtain ⟨e, he⟩ := exists_surjective_nat (ℚ × ℚ × ℕ)
   obtain ⟨J, hJ⟩ := few_tests hν.sq (fun i => C ^ 2 / ρ i) he hδ
   obtain ⟨ε₁, e1, gath⟩ := hν.gathers (1 / ((J : ℝ) + 1)) (by positivity)

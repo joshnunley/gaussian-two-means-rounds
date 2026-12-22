@@ -15,7 +15,7 @@ PINS = [
     ("Access", "https://github.com/joshnunley/projection-access.git",
      "62ff5efbccf22b3aff92fd3fb469df61edd6f552", ["Theorems"]),
     ("Pursuit", "https://github.com/joshnunley/gaussian-projection-pursuit.git",
-     "af5001136f1dffbd6e220dfaf3af684aecb18493", ["Costform"]),
+     "c9299b2e7d611606fd75382835920386bde7cd6a", ["Costform", "UpperBound"]),
 ]
 
 

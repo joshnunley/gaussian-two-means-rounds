@@ -173,10 +173,10 @@ theorem Core.law {κ : Measure ℝ} (k : Core u R κ) (h : Best u R) (hu : 0 < u
     have := H ψ hψ h0 h1
     rwa [← integral_map mp.aemeasurable hψ.short.cont.measurable.aestronglyMeasurable] at this
 
-/-- **The limit law exists and is unique**, from the pressure formula. -/
-theorem limit_law (hP : PressureFormula) (hu : 0 < u) : ∃! ν, LimitLaw u ν := by
+/-- **The limit law exists and is unique.** -/
+theorem limit_law (hu : 0 < u) : ∃! ν, LimitLaw u ν := by
   obtain ⟨R, h, -⟩ := exists_best hu
-  obtain ⟨κ, k⟩ := core_exists hP h hu
+  obtain ⟨κ, k⟩ := core_exists h hu
   refine ⟨κ.map (push (R 1)), k.law h hu, fun ν hν => ?_⟩
   have l := k.law h hu
   have := l.prob
@@ -185,7 +185,7 @@ theorem limit_law (hP : PressureFormula) (hu : 0 < u) : ∃! ν, LimitLaw u ν :
   have near : ∀ η > 0, |∫ x, ψ x ∂ν - ∫ x, ψ x ∂(κ.map (push (R 1)))| ≤ η := fun η hη => by
     obtain ⟨ε, hε, H⟩ := hν.gathers (η / 2) (by positivity)
     obtain ⟨ε', hε', H'⟩ := l.gathers (η / 2) (by positivity)
-    exact (meet hP hu hε hε' (H ψ hψ h0 h1) (H' ψ hψ h0 h1)).trans (add_halves η).le
+    exact (meet hu hε hε' (H ψ hψ h0 h1) (H' ψ hψ h0 h1)).trans (add_halves η).le
   have := le_of_forall_pos_le_add fun η hη => (near η hη).trans (zero_add η).ge
   exact sub_eq_zero.1 (abs_nonpos_iff.1 this)
 

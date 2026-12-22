@@ -171,16 +171,240 @@ Checking AccessTrials
 Checking AccessTriangle
 'Access.W2_triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Access.distW2_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitAncestor
+'Projection.Cascade.map_fiber' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.bind_child' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.finite_fiber' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.tilt_fiber' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitApproach
 'Projection.Law.convex_smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.finite_tilt' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.approach' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitArrival
+'Projection.Cascade.Renewal.spent_grows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Renewal.count_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitAverages
+'Projection.Gibbs.draw_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Energy.av_some' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Energy.av_next' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Energy.av_compare' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitAvg
 'Projection.Law.avg_lip' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.avg_le_lm' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitBlend
+'Projection.Gibbs.Blend.gibbs_bdd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Blend.pair_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitBlendFlow
+'Projection.Gibbs.Blend.Nice.avg_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Blend.Nice.avg_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitBlendPart
+'Projection.Gibbs.Energy.exp_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Blend.parts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Blend.slope_abs' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitBlendRise
+'Projection.Gibbs.Blend.total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Blend.free_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitBranch
+'Projection.Cascade.reorder_of_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.transfer_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.branch' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitBranchAdd
+'Projection.Gibbs.value_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.lane_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.lanes_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitBranchComp
+'Projection.Gibbs.value_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.lanes_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Twofold.comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitBranchLaw
+'Projection.Cascade.finite_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.projected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.branch_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.unchanged' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitBranchLog
+'Projection.Cascade.shift_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.branch_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitBranches
+'Projection.Gibbs.Twofold.node' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitBulk
+'Projection.Clock.Bulk.Sync.powers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Bulk.Sync.all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Bulk.Sync.old' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitBulkLimit
+'Projection.Clock.Bulk.Sync.limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Bulk.compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Bulk.tree_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitBush
+'Projection.Gibbs.Bush.exists_bush' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitBushLaw
+'Projection.Gibbs.Bush.depth_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitBushPush
+'Projection.Gibbs.Bush.push' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitCampbell
+'Projection.Cascade.count_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.poisson_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.campbell' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitCascadeBuild
+'Projection.Cascade.renewal_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.renew' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.build' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitCascadeFamily
+'Projection.Cascade.leaf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.branchSum_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.recursion_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitCascadeLevel
+'Projection.Cascade.parent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.tree_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.forget_parent' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitCascadeRoot
+'Projection.Cascade.Family.root_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Family.bare_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Family.change' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Family.centered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Family.log_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitCascadeValue
+'Projection.Cascade.Family.fluctuation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Reference.value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.row_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitChildTransport
+'Projection.Cascade.push_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.all_marks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.telescope' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitClimb
+'Projection.Gibbs.ascend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.exists_rig' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitClockArray
+'Projection.Clock.Old.cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Old.synchronized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Old.refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitClockBare
+'Projection.Clock.Coupled.approx' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Bare.limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitClockBound
+'Projection.Clock.Interactions.array' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Interactions.sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.channel' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitClockBoxes
+'Projection.Clock.generate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.boxes' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitClockCompare
+'Projection.Clock.Fixed.comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.moments' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitClockDecode
+'Projection.Clock.Coupled.decode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Coupled.scalar_inc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Coupled.scalar_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitClockDelete
+'Projection.Clock.Restored.same' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitClockEnd
+'Projection.Ordered.Path.limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitClockGG
+'Projection.Clock.GG.next' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.GG.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitClockLaw
+'Projection.Clock.split_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.choices_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitClockLift
+'Projection.Clock.lift_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitClockMap
+'Projection.Clock.GG.map' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitClockMatrix
+'Projection.Clock.Powers.psd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.powers_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.quad_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitClockMaximum
+'Projection.Clock.Similarity.step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Similarity.largest' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitClockOrder
+'Projection.Clock.ScalarData.ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.ScalarData.decode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.ScalarData.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitClockPath
+'Projection.Clock.ScalarData.couple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Coupled.fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitClockQuantile
+'Projection.Clock.Window.score' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Window.law' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitClockRange
+'Projection.Clock.Window.in_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.on_compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitClockReadout
+'Projection.Clock.Readout.limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitClockRefine
+'Projection.Clock.Coupled.dist_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Coupled.convergence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Coupled.finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitClockScalar
+'Projection.Clock.real_powers' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitClockSupport
+'Projection.Clock.Ultra.nocross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.in_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.support_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitClockSync
+'Projection.Clock.Coupled.paint_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Coupled.law_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitClockTangent
+'Projection.Clock.Triangle.first_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Triangle.tested' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Triangle.price' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitClockTerm
+'Projection.Clock.bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Triangle.third_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitClockThree
+'Projection.Clock.UniformGG.two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.UniformGG.triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitCoin
+'Projection.Gibbs.Test.mark' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Test.mark_av' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Test.mark_off' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitColorBelow
+'Projection.Cascade.Color.Built.constantRun' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitColorBias
+'Projection.Cascade.Color.constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Color.normal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Color.tilted' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitColorBridge
+'Projection.Clock.Sign.Refinement.sequence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.Refinement.clock' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.Refinement.moments' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.Refinement.channel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.Refinement.restored' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitColorCanonical
+'Projection.Cascade.Grown.schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitColorCut
+'Projection.Clock.Sign.Grid.attachAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.Grid.signs_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.Grid.marking' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitColorGrid
+'Projection.Clock.Sign.Grid.mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.Grid.Left.correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitColorModel
+'Projection.Clock.Sign.Grid.aligned' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.Grid.attachment_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitColorRun
+'Projection.Cascade.Color.here' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Color.deeper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Color.Chosen.paint' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitColorSchedule
+'Projection.Cascade.Color.Schedule.height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Color.Schedule.range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Color.Schedule.choose' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitColorShape
+'Projection.Cascade.Color.Chosen.address' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Color.Run.next' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Color.Run.raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitColorSplit
+'Projection.Cascade.Color.strip_mp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Color.split_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Color.split_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitCompare
 'Projection.Law.System.cost_le_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.System.grid_le_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitConditional
+'Projection.Replica.System.Encoding.after' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.System.of_raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.System.fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitCones
 'Projection.Law.member_below' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.member_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -200,14 +424,51 @@ Checking PursuitCostform
 'Projection.Law.zero_temperature' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.maximum_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.possible_laws_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitCounts
+'Projection.Cascade.Renewal.renew' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Renewal.wave_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitCropSplit
+'Projection.Gibbs.boughs_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.crop_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Bush.two_in' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitCtrl
 'Projection.Law.System.wt_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitDeletion
+'Projection.Replica.Deletion.identify' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitDensityCopies
+'Projection.Cascade.iid_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.iid_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitDepthComparison
+'Projection.Replica.System.bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.depth_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.compare_depth' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitDrawn
+'Projection.Gibbs.exists_drawer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Drawer.defect_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitDuplicate
+'Projection.Clock.Twin.Replicas.duplicate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitEnergy
+'Projection.Gibbs.Energy.Fine.I_lip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Energy.Fine.I_der' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitExists
 'Projection.Law.system_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitFeasible
 'Projection.Law.possible_laws' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitFeed
 'Projection.Law.togo_flat' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitFieldCloud
+'Projection.Gibbs.Field.cloud_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.value_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitFieldLimit
+'Projection.Gibbs.Fits.cap_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Fits.beam_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitFieldMake
+'Projection.Gibbs.Field.pi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Field.many' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Field.carry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Field.one' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitFieldValue
+'Projection.Gibbs.beam_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitFit
 'Projection.Law.System.fit_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitFlat
@@ -215,6 +476,12 @@ Checking PursuitFlat
 'Projection.Law.Flat.step' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.soft_flat' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.soft_close' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitFluct
+'Projection.Gibbs.Slopes.average' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitFractionalMass
+'Projection.Cascade.power_inc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.control_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.fractional' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitFrameAction
 'Projection.Rotation.orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Rotation.coef_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -227,15 +494,28 @@ Checking PursuitFrameDiv
 'Projection.Rotation.contraction' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Rotation.span' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Rotation.divergence' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitFrameField
+'Projection.Gibbs.field_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitFrameHaar
 'Projection.Rotation.Invariant.int' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Rotation.cont' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Rotation.Invariant.inf' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitFrameIntegral
+'Projection.Rotation.sum_inf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Rotation.Invariant.horizontal_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Rotation.Invariant.gibbs' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitFrameOrbit
 'Projection.Rotation.bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Rotation.rotated' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Rotation.velocity' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Rotation.orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitFrameUnique
+'Projection.Rotation.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitFresh
+'Projection.Replica.regroup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.System.join_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.System.Control.fresh_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.System.condition' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitGaussConc
 'Projection.Law.smooth_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.mollify' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -243,6 +523,19 @@ Checking PursuitGaussConc
 Checking PursuitGaussJensen
 'Projection.Law.jensen_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.lintegral_exp_dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitGaussQuad
+'Projection.Gibbs.gauss_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.gauss_quad' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitGaussTilt
+'Projection.Gibbs.gauss_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.gauss_turn' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitGaussianTest
+'Projection.Replica.Channel.root_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.Channel.transported' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.Channel.Test.envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.Channel.Test.integrable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.Channel.Test.avg_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.Channel.Test.first_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitGenealogy
 'Projection.Ordered.conditional' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Ordered.averaged' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -252,14 +545,140 @@ Checking PursuitGradient
 'Projection.Pressure.dilate' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Pressure.boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Pressure.approximate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitGram
+'Projection.Gibbs.spins_gram' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.mono_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitGramPoly
+'Projection.Gibbs.spins_sgram' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.spins_smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.spins_lip' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitGrid
+'Projection.Pressure.norm_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.grid_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.grid_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitGrove
+'Projection.Gibbs.Allfold.node' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitGroveBoth
+'Projection.Gibbs.grove_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.grove_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Allfold.comp' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitHeadIdentity
 'Projection.Ordered.head_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitHelly
+'Projection.Gibbs.helly' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitInsertion
+'Projection.Replica.finite_moments' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.inserted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.insertion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.log_insertion' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitInterpolation
+'Projection.Pressure.ArrayLimit.sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.integrated_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.interpolation' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitIsonormal
 'Projection.Law.isonormal' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.pickv_indep' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitKernels
+'Projection.Clock.Bulk.Frame.form' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Bulk.powers_rat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Bulk.quad_sep' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitLanesMono
+'Projection.Gibbs.lanes_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.hatOf_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitLeafAncestry
+'Projection.Cascade.Agrees.node' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Agrees.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Grown.ancestry' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitLeafAnnealed
+'Projection.Cascade.Model.permuted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Model.observed_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Model.annealed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitLeafConditional
+'Projection.Cascade.Model.fresh_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Model.leaf_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Model.conditional_push' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitLeafDensity
+'Projection.Cascade.density_push' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.copy_push' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.count_push' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.count_prod_push' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitLeafDisorder
+'Projection.Cascade.refresh_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitLeafDraw
+'Projection.Cascade.draw_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitLeafDraws
+'Projection.Gibbs.pi_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.two_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.tilt_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.pair_draw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.perm_draw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.label_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitLeafFlatten
+'Projection.Cascade.Family.positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Valid.old_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Valid.node' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitLeafInvariant
+'Projection.Cascade.Model.bareAt_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Model.bareAt_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Model.invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitLeafLaw
+'Projection.Cascade.Grown.valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Grown.integrable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Grown.old' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Grown.prepend' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitLeafLimit
+'Projection.Replica.exists_common_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.inserted_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Model.phi_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitLeafMarginal
+'Projection.Cascade.Model.terminal_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Model.marginal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitLeafNormalize
+'Projection.Cascade.conditional_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.picked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.normalized_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitLeafOrder
+'Projection.Cascade.preserves' depends on axioms: [propext, Quot.sound]
+'Projection.Cascade.agrees_tip' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitLeafPermutation
+'Projection.Cascade.descend_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.altered_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.scalar_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Aligned.joined' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitLeafReadout
+'Projection.Cascade.Model.density_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Model.after_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Model.out_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitLeafSamples
+'Projection.Cascade.Model.mass_change' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Model.samples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Model.all_samples' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitLeafScore
+'Projection.Cascade.bounded_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.RowScore.meas_last' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.RowScore.abs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.RowScore.term' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitLeafSystem
+'Projection.Cascade.Model.exists_pick' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Model.meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Model.system' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Model.avg' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitLeafTree
+'Projection.Cascade.valid_tip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.flatten' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitLeafValue
+'Projection.Cascade.Model.normalizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Model.reference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Model.exact_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Model.log_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Model.inserted_value' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitLimits
 'Projection.Law.regular_of_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.conv_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitLinearGaussian
+'Projection.Replica.matrix_adjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.gaussian_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.Channel.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitLogDet
 'Projection.Scale.logdet_line' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Scale.price_line' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -268,13 +687,57 @@ Checking PursuitLogMean
 'Projection.Law.lm_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.chain_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.chain_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitMarch
+'Projection.Gibbs.March.avg' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitMarchPair
+'Projection.Gibbs.Settled.pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Settled.sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitMarchSlope
+'Projection.Gibbs.Settled.pull_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Settled.pull_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitMarchTangent
+'Projection.Gibbs.Settled.balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Settled.tested' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitMarchTrace
+'Projection.Gibbs.March.avg_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Scene.body_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitMarkStep
+'Projection.Cascade.FiniteStep.probability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.FiniteStep.additive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.FiniteStep.factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.FiniteStep.two' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitMarked
 'Projection.Law.possible_laws_marked' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitMassLog
+'Projection.Cascade.negative_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.mass_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.branch_auto' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitMassSquare
+'Projection.Cascade.negative_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.log_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitMatching
+'Projection.Cascade.matches_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Matches.equiv' depends on axioms: [Classical.choice, Quot.sound]
+'Projection.Cascade.Reorder.matches' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitMerge
 'Projection.Law.chain_fine' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.chain_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitMute
+'Projection.Gibbs.mute_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.two_splits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.mute_light' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitNet
 'Projection.Law.exists_net' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitNewReplica
+'Projection.Clock.Bulk.Fresh.close' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Bulk.event' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitOneSorter
+'Projection.Cascade.sorter_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Sorter.parameterized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Sorter.reorders' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitOneTree
+'Projection.Gibbs.exists_trees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.common_subsequence' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitOpBound
 'Projection.Law.scores_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.op_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -285,15 +748,46 @@ Checking PursuitOrderedEquation
 Checking PursuitOrderedInverse
 'Projection.Ordered.Equation.product' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Ordered.Equation.initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPairRule
+'Projection.Clock.PairRule.pair_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.PairRule.average' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.PairRule.independent_ae' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPairSplit
+'Projection.Gibbs.pair_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.pair_product' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitPathBound
 'Projection.Ordered.Path.int' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Ordered.Path.segment' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Ordered.Path.error' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPathBranch
+'Projection.Cascade.Path.points' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Path.single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Path.branch' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitPathCost
 'Projection.Law.Path.resolvent' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.Path.A_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPathIdentify
+'Projection.Ordered.probe_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Ordered.probe_score' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Ordered.identify_paths' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPathLaw
+'Projection.Cascade.Path.extend_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Path.process' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPathMix
+'Projection.Cascade.Path.mix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Path.two' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPathNode
+'Projection.Cascade.Path.first_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Path.second_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Path.Law.node' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPathQuantile
+'Projection.Observation.Score.ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Observation.Score.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitPathSched
 'Projection.Law.Path.sched_budget_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPathTree
+'Projection.Gibbs.path_fits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.path_spin' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitPerturb
 'Projection.Law.lm_L1' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.lm_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -302,6 +796,19 @@ Checking PursuitPerturb
 'Projection.Law.gauss_sq_int' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitPick
 'Projection.Law.pick' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPlain
+'Projection.Gibbs.Plain.energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.add_draw' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPlainPart
+'Projection.Gibbs.Plain.parts' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPlainTurn
+'Projection.Gibbs.Plain.Smooth.frame_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Plain.Smooth.turn_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Plain.Smooth.tangent' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPlan
+'Projection.Gibbs.Plan.good' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.March.pull_low' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Plan.change_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitPlanLimit
 'Projection.Law.plans_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.plans_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -312,17 +819,104 @@ Checking PursuitPlans
 Checking PursuitPlateau
 'Projection.Ordered.defect_flat' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Ordered.Flat.error' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPointCounts
+'Projection.Cascade.Cells.exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.PPP.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPoissonEmpty
+'Projection.Cascade.tail_intensity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.void' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.mass_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.mass_tail_raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPoissonExist
+'Projection.Cascade.Renewal.arrivals' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPoissonLaw
+'Projection.Cascade.PPP.move' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.PPP.mark' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.PPP.relabel' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPoissonMoment
+'Projection.Cascade.control_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.total_control' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPoissonTilt
+'Projection.Cascade.rate_translate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.marking' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPolar
+'Projection.Gibbs.exists_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.polar' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPosterior
+'Projection.Replica.System.posterior_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.System.posterior_prob' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitPredict
 'Projection.Law.cost_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.rebuild' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.trace_second' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPressureLimits
+'Projection.Pressure.refine_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.lower_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.refined_average' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.lower_telescope' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPressurePair
+'Projection.Pressure.bil_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.pair_monotone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.derivative_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.trace_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitPriceCertificate
 'Projection.Ordered.price_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPriceCompact
+'Projection.Pressure.Direct.contraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.Direct.inv_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPriceComparison
+'Projection.Pressure.Direct.rate_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.Direct.end_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.Direct.monotone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.Direct.sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.Direct.weak_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPriceCost
+'Projection.Pressure.Direct.spin_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.Direct.Pair.trace_origin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.Direct.Pair.cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPriceCurve
+'Projection.Pressure.Direct.rate_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.Direct.right_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPriceDefect
+'Projection.Pressure.Direct.Pair.derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.Direct.Pair.scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.Direct.Pair.delta_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitPriceEndpoint
 'Projection.Ordered.endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPriceInjective
+'Projection.Pressure.Direct.injective' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitPriceOrder
 'Projection.Ordered.residual_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Ordered.pd_of_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPricePrimitive
+'Projection.Pressure.Direct.deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.Direct.avg' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPriceResidual
+'Projection.Pressure.Direct.Pair.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.Direct.inv_diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.Direct.total' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPriceReturn
+'Projection.Pressure.Direct.Pair.ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.Direct.Pair.Y_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.Direct.Pair.origin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.Direct.Pair.equation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.Direct.Pair.terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPriceSquare
+'Projection.Pressure.Direct.running' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.Direct.initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.Direct.root_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPriceStrict
+'Projection.Pressure.Direct.residual_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.Direct.strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPriceTrial
+'Projection.Pressure.identify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.price_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitPriceZero
+'Projection.Pressure.Direct.sq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.Direct.rate_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitProbe
+'Projection.Gibbs.Probe.exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Probe.gap_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitPush
 'Projection.Law.last_step' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.push_BL' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -330,6 +924,53 @@ Checking PursuitQuad
 'Projection.Law.lift' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.res_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitQuadStep
+'Projection.Gibbs.step_mats' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.quad_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitQuadTree
+'Projection.Gibbs.value_quad_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.frm_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitRankAction
+'Projection.Cascade.Rank.finite_mp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Rank.action_mp' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitRankBuild
+'Projection.Cascade.Rank.posterior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Rank.raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Rank.construct' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitRankKernel
+'Projection.Cascade.Rank.Source.transformed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Rank.Source.clouds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Rank.Source.bare' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitRankProduct
+'Projection.Cascade.Rank.independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Rank.logs_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Rank.product' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitRankRotate
+'Projection.Cascade.Rank.same' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Rank.fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Rank.separated' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitRankSeed
+'Projection.Cascade.Rank.unit_mp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Rank.realizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitRankSeparate
+'Projection.Cascade.Rank.unzip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Rank.packed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Rank.separate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitRankSingle
+'Projection.Cascade.Rank.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Rank.single_mp' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitRankSource
+'Projection.Cascade.Renewal.process' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.sources' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitRankWindow
+'Projection.Cascade.Rank.window_mp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Rank.shift_mp' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitRanked
+'Projection.Cascade.PPP.all_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.recovered' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitRankedLaw
+'Projection.Cascade.code' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.PPP.ranked_law' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitReach
 'Projection.Law.System.reach' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitRecord
@@ -341,6 +982,20 @@ Checking PursuitRecoverScore
 Checking PursuitRecur
 'Projection.Law.value_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.pressure_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitRecursiveStep
+'Projection.Cascade.terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Carries.lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitRenewal
+'Projection.Cascade.Renewal.solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Renewal.cons_mp' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitReplica
+'Projection.Replica.Row.err' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.Moments.poly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.Moments.log' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.Moments.restore' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitReplicas
+'Projection.Gibbs.Energy.Fine.pi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Energy.replica_parts' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitResponse
 'Projection.Replica.orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Replica.response' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -348,25 +1003,250 @@ Checking PursuitRetain
 'Projection.Law.exists_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.tail_small' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.near_fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitRig
+'Projection.Gibbs.Rig.row_meet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Rig.fld_meet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Pot.lip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Rig.net_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitRigCore
+'Projection.Gibbs.Rig.net_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Rig.net_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Rig.core' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitRigRow
+'Projection.Gibbs.Rig.rung' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Rig.rung_live' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Rig.rung_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Rig.rung_feed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitRigSeries
+'Projection.Gibbs.Rig.series' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Sizes.g_small' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitRightLimits
 'Projection.Ordered.freq_right' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Ordered.right_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitRootSteady
+'Projection.Gibbs.root_close' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.steady_mix' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitRowCovariance
+'Projection.Replica.Inputs.independent_gram' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.Inputs.local_gram' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.Inputs.exact_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.Inputs.all_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitRowSteady
+'Projection.Gibbs.Steady.moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Steady.dist' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitRung
+'Projection.Gibbs.Rung.blend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Rung.blend_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Rung.blend_live' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Rung.blend_still' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitRungFree
+'Projection.Gibbs.root_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Rung.still_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Rung.row_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitRungMany
+'Projection.Gibbs.Rung.split_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Rung.row_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitRungPush
+'Projection.Gibbs.Rung.cell_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Rung.mean_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.meanOf_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitRungTest
+'Projection.Gibbs.Rung.row_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Test.two_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Rung.split' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitScale
 'Projection.Scale.logdet_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Scale.root_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Scale.pairing' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Scale.Steps.scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitScene
+'Projection.Gibbs.Rung.compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Scene.row_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Scene.compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Scene.row_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSceneChord
+'Projection.Gibbs.Scene.row_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Scene.chord_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSceneEnd
+'Projection.Gibbs.Scene.level_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSceneFlow
+'Projection.Gibbs.Scene.slope' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSceneNear
+'Projection.Gibbs.Scene.row_entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Scene.body_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSceneRows
+'Projection.Gibbs.Scene.level_rows_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSceneSeries
+'Projection.Gibbs.Rig.scene_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Rig.scene_change' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSceneSwing
+'Projection.Gibbs.rowsum_der' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.rowsum_der2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Scene.swing_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSceneTangent
+'Projection.Gibbs.Plain.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Scene.tangent' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSceneTurn
+'Projection.Gibbs.Scene.plain_av' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Scene.slide1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Scene.slide3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Plain.Smooth.bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitSched
 'Projection.Law.System.least' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitSeparate
 'Projection.Law.System.near_law' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.System.passes_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSeries
+'Projection.Gibbs.Series.err' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Stir.dull' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSeriesFit
+'Projection.Gibbs.Series.fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.fits' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSeriesFree
+'Projection.Gibbs.Series.level_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSeriesLimit
+'Projection.Gibbs.Series.err_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Series.exists_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSeriesTree
+'Projection.Gibbs.Stir.arr_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Series.limit_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSettle
+'Projection.Gibbs.March.dev_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSettled
+'Projection.Gibbs.March.settle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Settled.tug_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitShared
+'Projection.Replica.System.expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.System.Control.size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.System.shared_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.System.shared_restoration' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.System.shared_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSheeted
+'Projection.Gibbs.Scene.sheet_av' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Scene.sheet_age' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitShift
 'Projection.Law.std_tilt' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.lm_drift' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSignAttachment
+'Projection.Clock.Sign.Attachment.equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSignBridge
+'Projection.Clock.Sign.Data.fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.mixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.same' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSignClock
+'Projection.Clock.Sign.Tree.law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.Tree.two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.Tree.round' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSignCoins
+'Projection.Clock.Sign.mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.lookup' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSignDensity
+'Projection.Clock.Sign.tilt_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.Level.Z' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.Level.conditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.Level.integrable' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSignDerivative
+'Projection.Clock.Sign.linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSignEdges
+'Projection.Clock.Sign.tails_gg' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSignExchange
+'Projection.Clock.Sign.Attachment.average' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.Attached.exchange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.Tree.marked_gg' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSignGrid
+'Projection.Clock.Sign.Grid.depth_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.Grid.pair_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.Sequence.bare' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSignLayout
+'Projection.Clock.Sign.reindex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.fetch_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSignNodes
+'Projection.Clock.Sign.Nodes.post' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.Nodes.diag' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.Nodes.pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSignPaths
+'Projection.Clock.Sign.Level.to_paths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.Level.from_paths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSignRule
+'Projection.Clock.Sign.Level.rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.Tree.gg' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSignScore
+'Projection.Clock.Sign.ratio_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.change_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.bias' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSignSeeds
+'Projection.Clock.Sign.take_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.extra_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.sample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.more' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSignTree
+'Projection.Clock.Sign.Tree.similarity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.Level.nodes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.Level.center_bd' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSignTrial
+'Projection.Clock.Sign.Level.redraw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.Level.derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSkew
+'Projection.Gibbs.Field.skew' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Field.parts' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitSoftCouple
 'Projection.Law.rest_add' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.soft_coupling' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSortPoints
+'Projection.Cascade.full_old' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.sortable' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSplitRow
+'Projection.Replica.Split.pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.Split.p_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.Split.one_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.Split.two_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitStepMatch
+'Projection.Gibbs.chain_skip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.tree_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.lm_mass_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.cell_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitStepPrice
+'Projection.Gibbs.inv_diff_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Fits.exists_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitStir
+'Projection.Gibbs.Stir.steady' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitStirArray
+'Projection.Gibbs.Stir.arr_shape' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitStirDefect
+'Projection.Gibbs.Stir.defect_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Stir.miss_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitStirMake
+'Projection.Gibbs.Core.stir' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Core.framed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Stir.root_len' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitStirMiss
+'Projection.Gibbs.drift_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Bush.label_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitStirProbe
+'Projection.Gibbs.Stir.probe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Stir.drift_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSwap
+'Projection.Gibbs.grow_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Blend.Even.level_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Blend.Even.free_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Blend.off_compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Blend.level_grow' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSway
+'Projection.Gibbs.Bush.sway' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSwayMean
+'Projection.Gibbs.Bush.press_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Bush.press_dist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Bush.tilted_depth' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSwing
+'Projection.Gibbs.Swing.blend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Swing.blend_E' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitSwingRise
+'Projection.Gibbs.Swing.rise' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitTailProduct
 'Projection.Ordered.cross' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Ordered.against_one' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -379,12 +1259,51 @@ Checking PursuitTangent
 Checking PursuitTangentInverse
 'Projection.Ordered.equation_of_response' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Ordered.tangent_inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitThermal
+'Projection.Gibbs.Dom.secant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Dom.spread_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Dom.dist_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitThermostat
+'Projection.Gibbs.Calm.drift_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitThreeReplica
 'Projection.Ordered.response_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitTightEvent
+'Projection.Gibbs.tight_lim' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitTilt
+'Projection.Replica.weight_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.normalizer_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.tilt_prob' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.tilt_iid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Replica.tilted_test' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitTraceScore
 'Projection.Ordered.score_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Ordered.score_separates' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Ordered.observable_equation' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitTrack
+'Projection.Gibbs.exists_track' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitTrackAvg
+'Projection.Gibbs.Track.avg' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitTreeChain
+'Projection.Gibbs.value_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.cell_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitTreeField
+'Projection.Gibbs.Bush.exists_whole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Whole.add' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitTreeGrid
+'Projection.Gibbs.Fits.finer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.exists_grids' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitTreeMass
+'Projection.Cascade.Mass.unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Mass.log_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Cascade.Mass.parent' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitTreeSum
+'Projection.Gibbs.level_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Fits.bp_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Fits.bp_round' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Fits.last_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitTrialSupport
+'Projection.Pressure.trial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Pressure.comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitTriangle
 'Projection.Ordered.triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitTrimCount
@@ -410,6 +1329,19 @@ Checking PursuitTrimming
 'Projection.Law.refit_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.fit_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.trimming' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitTurned
+'Projection.Gibbs.Bush.turned' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Bush.average' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitTurnedAll
+'Projection.Gibbs.Bush.average_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.Bush.two_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitUltrametric
+'Projection.Clock.Twin.Replicas.nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Twin.Replicas.similarity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Twin.Replicas.gg' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitUpperBound
+'Projection.Gibbs.posdef_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Gibbs.pressure_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitWalk
 'Projection.Law.mix_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking PursuitWass
@@ -417,6 +1349,28 @@ Checking PursuitWass
 'Projection.Law.exists_family' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.W2_emp_change' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Projection.Law.W2sq_emp_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitWeakClock
+'Projection.Clock.Sign.Sequence.identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.Sequence.exists_clock' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Sign.Sequence.clock' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitWeakEdges
+'Projection.Clock.GG.liftLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.GG.edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitWeakEquation
+'Projection.Clock.Weak.left_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Weak.right_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Weak.equation' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitWeakGrid
+'Projection.Clock.Weak.diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Weak.edge_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitWeakRule
+'Projection.Clock.Weak.fresh_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Weak.closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Weak.gg' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PursuitWeakSupport
+'Projection.Clock.Weak.constraint_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Weak.preserve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projection.Clock.Weak.compact' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking RoundBase
 'GaussianRounds.priceSquare' depends on axioms: [propext, Classical.choice, Quot.sound]
 'GaussianRounds.minCharge' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -689,6 +1643,14 @@ Checking RoundSystem
 'GaussianRounds.sampled_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking RoundSphere
 'GaussianRounds.sphere_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundCool
+'GaussianRounds.cooled_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundMollify
+'GaussianRounds.smooth_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundNormal
+'GaussianRounds.logsum_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundQuench
+'GaussianRounds.quench_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking RoundPressure
 'GaussianRounds.test_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking RoundOptimum
