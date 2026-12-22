@@ -24,7 +24,8 @@ MATHLIB = "0df444a360eaa60ab8c11dca51a86af692955474"
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 REDUCTIONS = 22  # leading modules of modules.txt that hold the separate analytical reductions
 MAIN = ["optimization", "round_upper", "round_attained", "round_loss", "gain_upper", "gain_attained",
-        "gain_loss", "centers_upper", "centers_attained", "product_rounds"]
+        "gain_loss", "centers_upper", "centers_attained", "product_rounds",
+        "contact_all", "smooth_curved", "swing"]
 
 
 class BadCheck(Exception):

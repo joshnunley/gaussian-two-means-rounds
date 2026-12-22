@@ -194,14 +194,14 @@ theorem centers_attained (hu : 0 < u) (hg : Access.Growing n d u) (hd : ∀ k, 1
   simp only [withMean_gain]
   exact hP
 
-/-- **Theorem 3**, from the curvature inequality alone. The reciprocal price `R` of least total cost
+/-- **Theorem 3**. The reciprocal price `R` of least total cost
 exists and is unique, and `leading u R` is positive. The best absolute score of `m` rounds falls short
 of `best u` by `leading u R / m` to first order, and the best training gain falls short of
 `u ^ 2 + best u ^ 2` by `2 * best u * leading u R / m`. The loss of the training gain has the same first
 order when the centers are returned within the budget. By `round_upper`, `round_attained`, `gain_upper`,
 `gain_attained`, `centers_upper` and `centers_attained`, the values `roundBest u m` and `gainBest u m`
 are the limits for actual procedures. -/
-theorem product_rounds (C : Curvature) (hu : 0 < u) : ∃ R, Best u R ∧
+theorem product_rounds (hu : 0 < u) : ∃ R, Best u R ∧
     (∀ R', Best u R' → ∀ t ∈ Icc (0 : ℝ) 1, R' t = R t) ∧ 0 < leading u R ∧
       Tendsto (fun m : ℕ => (m : ℝ) * (best u - roundBest u m)) atTop (𝓝 (leading u R)) ∧
       Tendsto (fun m : ℕ => (m : ℝ) * (u ^ 2 + best u ^ 2 - gainBest u m)) atTop
@@ -209,10 +209,10 @@ theorem product_rounds (C : Curvature) (hu : 0 < u) : ∃ R, Best u R ∧
       ∀ Q : ℕ → ℝ, (∀ m, gainBest u m ≤ Q (m + 1)) → (∀ m, Q (m + 1) ≤ gainBest u (m + 1)) →
         Tendsto (fun m : ℕ => ((m : ℝ) + 1) * (u ^ 2 + best u ^ 2 - Q (m + 1))) atTop
           (𝓝 (2 * best u * leading u R)) := by
-  obtain ⟨R, h, uniq, L0, lim⟩ := gain_loss C hu
-  obtain ⟨R', h', -, -, lim'⟩ := round_loss C hu
+  obtain ⟨R, h, uniq, L0, lim⟩ := gain_loss hu
+  obtain ⟨R', h', -, -, lim'⟩ := round_loss hu
   have e : leading u R' = leading u R := by
-    obtain ⟨_, g⟩ := cost_limit h hu fun t h0 h1 => contact_all C h hu h0 h1
+    obtain ⟨_, g⟩ := cost_limit h hu fun t h0 h1 => contact_all h hu h0 h1
     obtain ⟨R₀, h₀, e₀⟩ := exists_best hu
     have t : total u R = best u := le_antisymm (e₀ ▸ h.2 R₀ h₀.1) (e₀ ▸ h₀.2 R h.1)
     rw [t] at g

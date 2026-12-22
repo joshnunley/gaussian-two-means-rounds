@@ -1,48 +1,47 @@
 @GaussianRounds.optimization : ∀ {u : ℝ} {n d : ℕ → ℕ},
   GaussianRounds.PressureFormula →
-    GaussianRounds.Curvature →
-      0 < u →
-        Access.Growing n d u →
-          (∀ (k : ℕ), 1 ≤ d k) →
-            ∀ {ε : ℝ},
-              0 < ε →
+    0 < u →
+      Access.Growing n d u →
+        (∀ (k : ℕ), 1 ≤ d k) →
+          ∀ {ε : ℝ},
+            0 < ε →
+              Filter.Tendsto
+                  (fun k =>
+                    (Access.Exposure.gmat (Fin (n k)) (Fin (d k)))
+                      {X | ∃ q, q.transpose * q = 1 ∧ GaussianRounds.best u + ε ≤ GaussianRounds.absScore (X * q)})
+                  Filter.atTop (nhds 0) ∧
                 Filter.Tendsto
                     (fun k =>
                       (Access.Exposure.gmat (Fin (n k)) (Fin (d k)))
-                        {X | ∃ q, q.transpose * q = 1 ∧ GaussianRounds.best u + ε ≤ GaussianRounds.absScore (X * q)})
+                        {X |
+                          ∃ s,
+                            (∀ (i : Fin (n k)), s i = 1 ∨ s i = -1) ∧
+                              GaussianRounds.best u + ε ≤ GaussianRounds.signScore X s})
                     Filter.atTop (nhds 0) ∧
                   Filter.Tendsto
                       (fun k =>
                         (Access.Exposure.gmat (Fin (n k)) (Fin (d k)))
                           {X |
-                            ∃ s,
-                              (∀ (i : Fin (n k)), s i = 1 ∨ s i = -1) ∧
-                                GaussianRounds.best u + ε ≤ GaussianRounds.signScore X s})
+                            ∃ cp cm,
+                              u ^ 2 + GaussianRounds.best u ^ 2 + ε ≤
+                                GaussianRounds.trained (GaussianRounds.rows X) cp cm})
                       Filter.atTop (nhds 0) ∧
-                    Filter.Tendsto
+                    ∃ m P,
+                      Filter.Tendsto
                         (fun k =>
                           (Access.Exposure.gmat (Fin (n k)) (Fin (d k)))
                             {X |
-                              ∃ cp cm,
-                                u ^ 2 + GaussianRounds.best u ^ 2 + ε ≤
-                                  GaussianRounds.trained (GaussianRounds.rows X) cp cm})
-                        Filter.atTop (nhds 0) ∧
-                      ∃ m P,
-                        Filter.Tendsto
-                          (fun k =>
-                            (Access.Exposure.gmat (Fin (n k)) (Fin (d k)))
-                              {X |
-                                GaussianRounds.absScore (X * (P k).output m () X) < GaussianRounds.best u - ε ∨
-                                  (GaussianRounds.signScore X fun i =>
-                                        GaussianRounds.sgn ((X * (P k).output m () X) i 0)) <
-                                      GaussianRounds.best u - ε ∨
-                                    GaussianRounds.trained (GaussianRounds.rows X)
-                                        (GaussianRounds.middle (GaussianRounds.rows X) +
-                                          GaussianRounds.best u • GaussianRounds.column ((P k).output m () X))
-                                        (GaussianRounds.middle (GaussianRounds.rows X) -
-                                          GaussianRounds.best u • GaussianRounds.column ((P k).output m () X)) <
-                                      u ^ 2 + GaussianRounds.best u ^ 2 - ε})
-                          Filter.atTop (nhds 0)
+                              GaussianRounds.absScore (X * (P k).output m () X) < GaussianRounds.best u - ε ∨
+                                (GaussianRounds.signScore X fun i =>
+                                      GaussianRounds.sgn ((X * (P k).output m () X) i 0)) <
+                                    GaussianRounds.best u - ε ∨
+                                  GaussianRounds.trained (GaussianRounds.rows X)
+                                      (GaussianRounds.middle (GaussianRounds.rows X) +
+                                        GaussianRounds.best u • GaussianRounds.column ((P k).output m () X))
+                                      (GaussianRounds.middle (GaussianRounds.rows X) -
+                                        GaussianRounds.best u • GaussianRounds.column ((P k).output m () X)) <
+                                    u ^ 2 + GaussianRounds.best u ^ 2 - ε})
+                        Filter.atTop (nhds 0)
 @GaussianRounds.round_upper : ∀ {u : ℝ} {m : ℕ} {n d : ℕ → ℕ},
   Access.Growing n d u →
     1 ≤ m →
@@ -69,14 +68,13 @@
                   {X | GaussianRounds.absScore (X * (P k).output m () X) < GaussianRounds.roundBest u m - ε})
               Filter.atTop (nhds 0)
 @GaussianRounds.round_loss : ∀ {u : ℝ},
-  GaussianRounds.Curvature →
-    0 < u →
-      ∃ R,
-        GaussianRounds.Best u R ∧
-          (∀ (R' : ℝ → ℝ), GaussianRounds.Best u R' → ∀ t ∈ Set.Icc 0 1, R' t = R t) ∧
-            0 < GaussianRounds.leading u R ∧
-              Filter.Tendsto (fun m => ↑m * (GaussianRounds.best u - GaussianRounds.roundBest u m)) Filter.atTop
-                (nhds (GaussianRounds.leading u R))
+  0 < u →
+    ∃ R,
+      GaussianRounds.Best u R ∧
+        (∀ (R' : ℝ → ℝ), GaussianRounds.Best u R' → ∀ t ∈ Set.Icc 0 1, R' t = R t) ∧
+          0 < GaussianRounds.leading u R ∧
+            Filter.Tendsto (fun m => ↑m * (GaussianRounds.best u - GaussianRounds.roundBest u m)) Filter.atTop
+              (nhds (GaussianRounds.leading u R))
 @GaussianRounds.gain_upper : ∀ {u : ℝ} {m : ℕ} {n d : ℕ → ℕ},
   0 < u →
     Access.Growing n d u →
@@ -114,14 +112,13 @@
                         GaussianRounds.gainBest u m - ε})
                 Filter.atTop (nhds 0)
 @GaussianRounds.gain_loss : ∀ {u : ℝ},
-  GaussianRounds.Curvature →
-    0 < u →
-      ∃ R,
-        GaussianRounds.Best u R ∧
-          (∀ (R' : ℝ → ℝ), GaussianRounds.Best u R' → ∀ t ∈ Set.Icc 0 1, R' t = R t) ∧
-            0 < GaussianRounds.leading u R ∧
-              Filter.Tendsto (fun m => ↑m * (u ^ 2 + GaussianRounds.best u ^ 2 - GaussianRounds.gainBest u m))
-                Filter.atTop (nhds (2 * GaussianRounds.best u * GaussianRounds.leading u R))
+  0 < u →
+    ∃ R,
+      GaussianRounds.Best u R ∧
+        (∀ (R' : ℝ → ℝ), GaussianRounds.Best u R' → ∀ t ∈ Set.Icc 0 1, R' t = R t) ∧
+          0 < GaussianRounds.leading u R ∧
+            Filter.Tendsto (fun m => ↑m * (u ^ 2 + GaussianRounds.best u ^ 2 - GaussianRounds.gainBest u m))
+              Filter.atTop (nhds (2 * GaussianRounds.best u * GaussianRounds.leading u R))
 @GaussianRounds.centers_upper : ∀ {u : ℝ} {m : ℕ} {n d : ℕ → ℕ},
   0 < u →
     Access.Growing n d u →
@@ -151,21 +148,86 @@
                     {X | (F k).gain (m + 1) () X < GaussianRounds.gainBest u m - ε})
                 Filter.atTop (nhds 0)
 @GaussianRounds.product_rounds : ∀ {u : ℝ},
-  GaussianRounds.Curvature →
-    0 < u →
-      ∃ R,
-        GaussianRounds.Best u R ∧
-          (∀ (R' : ℝ → ℝ), GaussianRounds.Best u R' → ∀ t ∈ Set.Icc 0 1, R' t = R t) ∧
-            0 < GaussianRounds.leading u R ∧
-              Filter.Tendsto (fun m => ↑m * (GaussianRounds.best u - GaussianRounds.roundBest u m)) Filter.atTop
-                  (nhds (GaussianRounds.leading u R)) ∧
-                Filter.Tendsto (fun m => ↑m * (u ^ 2 + GaussianRounds.best u ^ 2 - GaussianRounds.gainBest u m))
-                    Filter.atTop (nhds (2 * GaussianRounds.best u * GaussianRounds.leading u R)) ∧
-                  ∀ (Q : ℕ → ℝ),
-                    (∀ (m : ℕ), GaussianRounds.gainBest u m ≤ Q (m + 1)) →
-                      (∀ (m : ℕ), Q (m + 1) ≤ GaussianRounds.gainBest u (m + 1)) →
-                        Filter.Tendsto (fun m => (↑m + 1) * (u ^ 2 + GaussianRounds.best u ^ 2 - Q (m + 1)))
-                          Filter.atTop (nhds (2 * GaussianRounds.best u * GaussianRounds.leading u R))
+  0 < u →
+    ∃ R,
+      GaussianRounds.Best u R ∧
+        (∀ (R' : ℝ → ℝ), GaussianRounds.Best u R' → ∀ t ∈ Set.Icc 0 1, R' t = R t) ∧
+          0 < GaussianRounds.leading u R ∧
+            Filter.Tendsto (fun m => ↑m * (GaussianRounds.best u - GaussianRounds.roundBest u m)) Filter.atTop
+                (nhds (GaussianRounds.leading u R)) ∧
+              Filter.Tendsto (fun m => ↑m * (u ^ 2 + GaussianRounds.best u ^ 2 - GaussianRounds.gainBest u m))
+                  Filter.atTop (nhds (2 * GaussianRounds.best u * GaussianRounds.leading u R)) ∧
+                ∀ (Q : ℕ → ℝ),
+                  (∀ (m : ℕ), GaussianRounds.gainBest u m ≤ Q (m + 1)) →
+                    (∀ (m : ℕ), Q (m + 1) ≤ GaussianRounds.gainBest u (m + 1)) →
+                      Filter.Tendsto (fun m => (↑m + 1) * (u ^ 2 + GaussianRounds.best u ^ 2 - Q (m + 1))) Filter.atTop
+                        (nhds (2 * GaussianRounds.best u * GaussianRounds.leading u R))
+@GaussianRounds.contact_all : ∀ {R : ℝ → ℝ} {u : ℝ},
+  GaussianRounds.Best u R → 0 < u → ∀ {t : ℝ}, 0 ≤ t → t < 1 → GaussianRounds.Gamma R t = GaussianRounds.pay u R t
+@GaussianRounds.smooth_curved : ∀ {l l' : ℕ → ℝ} {d d' : ℕ → NNReal} {k n : ℕ} {m r : ℝ} {D : NNReal},
+  (∀ (i : ℕ), 0 ≤ l i) →
+    (∀ (i : ℕ), 0 ≤ l' i) →
+      (∀ (i j : ℕ), i ≤ j → j < k → l i ≤ l j) →
+        (∀ (i j : ℕ), i ≤ j → j < n → l' i ≤ l' j) →
+          (∀ i < k, l i ≤ m) →
+            (∀ i < n, m ≤ l' i) →
+              (∀ (i : ℕ), d i ≠ 0) →
+                (∀ (i : ℕ), d' i ≠ 0) →
+                  0 < m →
+                    m ≤ r →
+                      (∀ i < n, l' i ≤ r) →
+                        ∃ M M1 M2,
+                          ∀ s ∈ Set.Ioo 0 ↑D,
+                            HasDerivAt
+                                (fun s =>
+                                  GaussianRounds.inner l d k m D (GaussianRounds.run l' d' (GaussianRounds.sabs r) 0 n)
+                                    (GaussianRounds.pull l' d' (GaussianRounds.sabs r) (GaussianRounds.th r) 0 n)
+                                    s.toNNReal)
+                                (M s) s ∧
+                              HasDerivAt M (M1 s) s ∧
+                                HasDerivAt M1 (M2 s) s ∧ 0 < M s ∧ (0 ≤ M1 s → 3 / 2 * M1 s ^ 2 ≤ M s * M2 s)
+@GaussianRounds.swing : ∀ {l l' : ℕ → ℝ} {d d' : ℕ → NNReal} {k n : ℕ} {m u : ℝ} {D : NNReal} {q ρ : ℝ → ℝ},
+  (∀ (i : ℕ), 0 ≤ l i) →
+    (∀ (i : ℕ), 0 ≤ l' i) →
+      (∀ (i j : ℕ), i ≤ j → j < k → l i ≤ l j) →
+        (∀ (i j : ℕ), i ≤ j → j < n → l' i ≤ l' j) →
+          (∀ i < k, l i ≤ m) →
+            (∀ i < n, m ≤ l' i) →
+              (∀ (i : ℕ), d i ≠ 0) →
+                (∀ (i : ℕ), d' i ≠ 0) →
+                  0 < m →
+                    D ≠ 0 →
+                      0 < u →
+                        (∀ s ∈ Set.Ioo 0 ↑D, HasDerivAt ρ (-m) s) →
+                          (∀ s ∈ Set.Ioo 0 ↑D, 0 < ρ s) →
+                            (∀ s ∈ Set.Ioo 0 ↑D, HasDerivAt q (u ^ 2 / ρ s ^ 2) s) →
+                              ∃ s1 s2,
+                                0 ≤ s1 ∧
+                                  s1 ≤ s2 ∧
+                                    s2 ≤ ↑D ∧
+                                      MonotoneOn
+                                          (fun s =>
+                                            GaussianRounds.inner l d k m D (GaussianRounds.run l' d' (fun x => |x|) 0 n)
+                                                (GaussianRounds.pull l' d' (fun x => |x|) GaussianRounds.sgn 0 n)
+                                                s.toNNReal -
+                                              q s)
+                                          (Set.Ioo 0 s1) ∧
+                                        AntitoneOn
+                                            (fun s =>
+                                              GaussianRounds.inner l d k m D
+                                                  (GaussianRounds.run l' d' (fun x => |x|) 0 n)
+                                                  (GaussianRounds.pull l' d' (fun x => |x|) GaussianRounds.sgn 0 n)
+                                                  s.toNNReal -
+                                                q s)
+                                            (Set.Ioo s1 s2) ∧
+                                          MonotoneOn
+                                            (fun s =>
+                                              GaussianRounds.inner l d k m D
+                                                  (GaussianRounds.run l' d' (fun x => |x|) 0 n)
+                                                  (GaussianRounds.pull l' d' (fun x => |x|) GaussianRounds.sgn 0 n)
+                                                  s.toNNReal -
+                                                q s)
+                                            (Set.Ioo s2 ↑D)
 def GaussianRounds.PressureFormula : Prop :=
 ∀ (c α : ℝ) (n d : ℕ → ℕ) [∀ (k : ℕ), NeZero (n k)] (σ : (k : ℕ) → MeasureTheory.Measure (Matrix (Fin (d k)) (Fin 1) ℝ))
   [∀ (k : ℕ), MeasureTheory.IsProbabilityMeasure (σ k)],
@@ -183,27 +245,6 @@ def GaussianRounds.PressureFormula : Prop :=
                       ∀ᵐ (ω : Ω) ∂μ,
                         Filter.Tendsto (Projection.Law.logZ σ H (fun x x_1 => 0) fun k => X k ω) Filter.atTop
                           (nhds (Projection.Law.formula α (MeasureTheory.Measure.dirac 0) H))
-def GaussianRounds.Curvature : Prop :=
-∀ (l l' : ℕ → ℝ) (d d' : ℕ → NNReal) (k n : ℕ) (m : ℝ) (D : NNReal),
-  (∀ (i : ℕ), 0 ≤ l i) →
-    (∀ (i : ℕ), 0 ≤ l' i) →
-      (∀ (i j : ℕ), i ≤ j → j < k → l i ≤ l j) →
-        (∀ (i j : ℕ), i ≤ j → j < n → l' i ≤ l' j) →
-          (∀ i < k, l i ≤ m) →
-            (∀ i < n, m ≤ l' i) →
-              (∀ (i : ℕ), d i ≠ 0) →
-                (∀ (i : ℕ), d' i ≠ 0) →
-                  0 < m →
-                    D ≠ 0 →
-                      ∃ M M1 M2,
-                        ∀ s ∈ Set.Ioo 0 ↑D,
-                          HasDerivAt
-                              (fun s =>
-                                GaussianRounds.inner l d k m D (GaussianRounds.run l' d' (fun x => |x|) 0 n)
-                                  (GaussianRounds.pull l' d' (fun x => |x|) GaussianRounds.sgn 0 n) s.toNNReal)
-                              (M s) s ∧
-                            HasDerivAt M (M1 s) s ∧
-                              HasDerivAt M1 (M2 s) s ∧ 0 < M s ∧ (0 ≤ M1 s → 3 / 2 * M1 s ^ 2 ≤ M s * M2 s)
 def GaussianRounds.best : ℝ → ℝ :=
 fun u => sInf {v | ∃ R, GaussianRounds.Rate R ∧ v = GaussianRounds.total u R}
 def GaussianRounds.Best : ℝ → (ℝ → ℝ) → Prop :=
@@ -320,6 +361,10 @@ fun l d f φ x =>
   GaussianRounds.heat d (fun y => φ y * Real.exp (l * f y)) x / GaussianRounds.heat d (fun y => Real.exp (l * f y)) x
 def GaussianRounds.sgn : ℝ → ℝ :=
 fun x => if 0 ≤ x then 1 else -1
+def GaussianRounds.sabs : ℝ → ℝ → ℝ :=
+fun r x => r⁻¹ * Real.log (2 * Real.cosh (r * x))
+def GaussianRounds.th : ℝ → ℝ → ℝ :=
+fun r x => Real.sinh (r * x) / Real.cosh (r * x)
 structure Access.Growing (n d : ℕ → ℕ) (u : ℝ) : Prop
 number of parameters: 3
 fields:

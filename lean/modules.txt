@@ -41,6 +41,17 @@ RoundIdentity
 RoundExist
 RoundMerge
 RoundPattern
+RoundSoft
+RoundBell
+RoundTop
+RoundArch
+RoundBow
+RoundClass
+RoundTime
+RoundSite
+RoundTally
+RoundAhead
+RoundSwing
 RoundShape
 RoundGain
 RoundLower

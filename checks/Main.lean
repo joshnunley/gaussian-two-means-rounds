@@ -1,5 +1,5 @@
 import RoundReturn
-/-! The main results with the definitions and the two named hypotheses in their statements. -/
+/-! The main results with the definitions and the named hypothesis in their statements. -/
 #check @GaussianRounds.optimization
 #check @GaussianRounds.round_upper
 #check @GaussianRounds.round_attained
@@ -10,8 +10,10 @@ import RoundReturn
 #check @GaussianRounds.centers_upper
 #check @GaussianRounds.centers_attained
 #check @GaussianRounds.product_rounds
+#check @GaussianRounds.contact_all
+#check @GaussianRounds.smooth_curved
+#check @GaussianRounds.swing
 #print GaussianRounds.PressureFormula
-#print GaussianRounds.Curvature
 #print GaussianRounds.best
 #print GaussianRounds.Best
 #print GaussianRounds.total
@@ -39,6 +41,8 @@ import RoundReturn
 #print GaussianRounds.heat
 #print GaussianRounds.tilt
 #print GaussianRounds.sgn
+#print GaussianRounds.sabs
+#print GaussianRounds.th
 #print Access.Growing
 #print Access.Procedure
 #print Access.roundRegion

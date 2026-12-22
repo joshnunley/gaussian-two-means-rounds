@@ -169,7 +169,7 @@ end signs
 /-- **Theorem 1 for signs.** The largest norm of a signed sum of the rows, divided by their number,
 converges to the same optimal value, and the signs of the projections of the previous procedures
 attain it to any fixed accuracy. -/
-theorem sign_limit (hP : PressureFormula) (H : Curvature) (hu : 0 < u) {n d : ℕ → ℕ}
+theorem sign_limit (hP : PressureFormula) (hu : 0 < u) {n d : ℕ → ℕ}
     (hg : Access.Growing n d u) (hd : ∀ k, 1 ≤ d k) {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun k => Access.Exposure.gmat (Fin (n k)) (Fin (d k))
         {X | ∃ s : Fin (n k) → ℝ, (∀ i, s i = 1 ∨ s i = -1) ∧ best u + ε ≤ signScore X s})
@@ -178,7 +178,7 @@ theorem sign_limit (hP : PressureFormula) (H : Curvature) (hu : 0 < u) {n d : �
         Tendsto (fun k => Access.Exposure.gmat (Fin (n k)) (Fin (d k))
           {X | signScore X (fun i => sgn ((X * (P k).output m () X) i 0)) < best u - ε})
           atTop (𝓝 0) := by
-  obtain ⟨h1, m, P, h2⟩ := absolute_score hP H hu hg hd hε
+  obtain ⟨h1, m, P, h2⟩ := absolute_score hP hu hg hd hε
   refine ⟨tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h1 (fun _ => bot_le)
     fun k => measure_mono ?_, m, P, tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h2
     (fun _ => bot_le) fun k => measure_mono fun X hX => ?_⟩

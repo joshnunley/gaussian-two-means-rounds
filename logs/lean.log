@@ -600,6 +600,33 @@ Checking RoundMerge
 'GaussianRounds.chain_star' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking RoundPattern
 'GaussianRounds.pattern' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundSoft
+'GaussianRounds.heat_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.heat_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.jet_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundBell
+'GaussianRounds.heat_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.Bell.heat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.Bell.mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.bell_gauss' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundTop
+'GaussianRounds.top_principle' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundArch
+Checking RoundBow
+Checking RoundClass
+'GaussianRounds.Arch.heat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.Arch.power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.arch_sabs' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundTime
+'GaussianRounds.flow_parts' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundSite
+'GaussianRounds.Site.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundTally
+'GaussianRounds.arch_curved' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundAhead
+'GaussianRounds.smooth_curved' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundSwing
+'GaussianRounds.swing' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking RoundShape
 'GaussianRounds.shape' depends on axioms: [propext, Classical.choice, Quot.sound]
 'GaussianRounds.contact_all' depends on axioms: [propext, Classical.choice, Quot.sound]

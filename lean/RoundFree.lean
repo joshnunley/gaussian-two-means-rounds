@@ -173,13 +173,12 @@ theorem free_upper (hP : PressureFormula) (hR : Rate R) (hA : u < total u R) (hu
   have : (A + 2 * η) ^ 2 + η ≤ A ^ 2 + η * (4 * A + 5) := by nlinarith
   linarith
 
-/-- **Theorem 1**, from the pressure formula of the companion paper and the curvature inequality.
-With `best u` the least total cost of a reciprocal price, the largest absolute score of a direction
+/-- **Theorem 1**, from the pressure formula of the companion paper. With `best u` the least total cost of a reciprocal price, the largest absolute score of a direction
 and the largest normalized length of a signed sum of rows converge to `best u` in probability, the
 largest training gain of two centers converges to `u ^ 2 + best u ^ 2`, and for every accuracy one
 deterministic procedure with a fixed number of matrix products, one column each, attains all three.
 Its direction gives the signs, and the centers at distance `best u` from the mean on its line. -/
-theorem optimization (hP : PressureFormula) (H : Curvature) (hu : 0 < u)
+theorem optimization (hP : PressureFormula) (hu : 0 < u)
     (hg : Access.Growing n d u) (hd : ∀ k, 1 ≤ d k) {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun k => gmat (Fin (n k)) (Fin (d k))
         {X | ∃ q : Matrix (Fin (d k)) (Fin 1) ℝ, qᵀ * q = 1 ∧ best u + ε ≤ absScore (X * q)})
@@ -200,15 +199,15 @@ theorem optimization (hP : PressureFormula) (H : Curvature) (hu : 0 < u)
   set A := best u with hA
   have A0 : 0 < A := hu.trans gt
   obtain ⟨R, hR, e⟩ := exists_best hu
-  have up := (absolute_score hP H hu hg hd hε).1
-  refine ⟨up, (sign_limit hP H hu hg hd hε).1, ?_, ?_⟩
+  have up := (absolute_score hP hu hg hd hε).1
+  refine ⟨up, (sign_limit hP hu hg hd hε).1, ?_, ?_⟩
   · have a := free_upper hP hR.1 (by rw [e]; exact gt) hu hg hε
     rwa [e] at a
   set η := ε / (4 * A + 1)
   have η0 : 0 < η := by positivity
   have η1 : η * (4 * A + 1) = ε := by simp only [η]; field_simp
   have ηε : η ≤ ε := by nlinarith
-  obtain ⟨m, P, h⟩ := (absolute_score hP H hu hg hd η0).2
+  obtain ⟨m, P, h⟩ := (absolute_score hP hu hg hd η0).2
   refine ⟨m, P, ?_⟩
   have lim := h.add (middle_limit hu hg η0)
   rw [add_zero] at lim

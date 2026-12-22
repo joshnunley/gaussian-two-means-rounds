@@ -1,8 +1,7 @@
 import RoundCost
 import RoundFree
 
-/-! **Theorem 3 for the absolute score**, from the curvature inequality alone. The value `roundBest u m`
-is the limit of the best score that `m` rounds of matrix products of sublinear width can reach. It is
+/-! **Theorem 3 for the absolute score**. The value `roundBest u m` is the limit of the best score that `m` rounds of matrix products of sublinear width can reach. It is
 below `best u` by an explicit positive constant over `m`. -/
 
 open MeasureTheory ProbabilityTheory Set Filter Matrix
@@ -182,11 +181,11 @@ theorem round_attained (hg : Access.Growing n d u) (hd : ∀ k, 1 ≤ d k) (m : 
 /-- **Theorem 3 for the absolute score.** The reciprocal price `R` of least total cost exists and is
 unique, the constant `leading u R` is positive, and the best score of `m` rounds falls short of the
 unrestricted optimum `best u` by this constant over `m`, to first order. -/
-theorem round_loss (H : Curvature) (hu : 0 < u) :
+theorem round_loss (hu : 0 < u) :
     ∃ R, Best u R ∧ (∀ R', Best u R' → ∀ t ∈ Icc (0 : ℝ) 1, R' t = R t) ∧ 0 < leading u R ∧
       Tendsto (fun m : ℕ => (m : ℝ) * (best u - roundBest u m)) atTop (𝓝 (leading u R)) := by
   obtain ⟨R, h, e⟩ := exists_best hu
-  obtain ⟨a, b⟩ := cost_limit h hu fun t h0 h1 => contact_all H h hu h0 h1
+  obtain ⟨a, b⟩ := cost_limit h hu fun t h0 h1 => contact_all h hu h0 h1
   rw [e] at b
   exact ⟨R, h, fun R' h' => best_unique hu h' h, a, b⟩
 

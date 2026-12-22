@@ -199,13 +199,13 @@ theorem gain_attained (hu : 0 < u) (hg : Access.Growing n d u) (hd : ∀ k, 1 �
   have := (abs_lt.1 c2).1
   linarith
 
-/-- **Theorem 3 for the training gain**, from the curvature inequality. -/
-theorem gain_loss (C : Curvature) (hu : 0 < u) : ∃ R, Best u R ∧
+/-- **Theorem 3 for the training gain**. -/
+theorem gain_loss (hu : 0 < u) : ∃ R, Best u R ∧
     (∀ R', Best u R' → ∀ t ∈ Icc (0 : ℝ) 1, R' t = R t) ∧ 0 < leading u R ∧
       Tendsto (fun m : ℕ => (m : ℝ) * (u ^ 2 + best u ^ 2 - gainBest u m)) atTop
         (𝓝 (2 * best u * leading u R)) := by
   obtain ⟨R, h, e⟩ := exists_best hu
-  have hc := fun t h0 h1 => contact_all C h hu (t := t) h0 h1
+  have hc := fun t h0 h1 => contact_all h hu (t := t) h0 h1
   have b := gain_limit h hu hc
   rw [e] at b
   exact ⟨R, h, fun R' h' => best_unique hu h' h, (cost_limit h hu hc).1, b⟩

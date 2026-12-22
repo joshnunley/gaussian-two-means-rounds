@@ -40,8 +40,19 @@ MODULE RoundTouch 35 32
 MODULE RoundIdentity 13 7
 MODULE RoundExist 46 43
 MODULE RoundMerge 33 32
+MODULE RoundSoft 60 41
+MODULE RoundBell 48 41
+MODULE RoundTop 3 3
+MODULE RoundArch 99 71
+MODULE RoundBow 54 46
+MODULE RoundClass 36 32
+MODULE RoundTime 18 14
+MODULE RoundSite 88 70
+MODULE RoundTally 30 24
+MODULE RoundAhead 52 46
 MODULE RoundPattern 10 10
-MODULE RoundShape 40 38
+MODULE RoundSwing 32 20
+MODULE RoundShape 36 35
 MODULE RoundGain 43 42
 MODULE AccessCouple 3 3
 MODULE AccessRegion 45 21
@@ -223,4 +234,4 @@ MODULE RoundFree 19 17
 MODULE RoundMain 8 8
 MODULE RoundTrain 14 14
 MODULE RoundReturn 50 31
-PASS 225 modules, 5277 entries, 4306 theorem entries, axioms #[propext, Classical.choice, Quot.sound]
+PASS 236 modules, 5793 entries, 4711 theorem entries, axioms #[propext, Classical.choice, Quot.sound]

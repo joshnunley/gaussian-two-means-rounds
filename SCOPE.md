@@ -2,28 +2,27 @@
 
 This guide follows *Gaussian Two-Means and the Cost of Product Rounds*. All names are in namespace `GaussianRounds` unless another one is given. The [statement listing](logs/statements.log) shows the complete types of the main results and of every definition in them. There are no numerical inputs, simulations or external certificates.
 
-The library has two parts. The first proves Theorems 1 and 3 from two named hypotheses. The second is a set of separate analytical reductions for steps of the written proof, most of which now matter only for Theorem 2 and for the second hypothesis.
+The library has two parts. The first proves Theorem 3 without hypotheses and Theorem 1 from one named hypothesis. The second is a set of separate analytical reductions for steps of the written proof, most of which now matter only for Theorem 2.
 
 ## Main results
 
 | Paper | Lean | Status |
 |---|---|---|
-| Theorem 1, limits of the largest absolute score, sign score and training gain | `optimization` in [RoundFree](lean/RoundFree.lean) | Proved from `PressureFormula` and `Curvature` |
-| Theorem 1, attainment by a deterministic procedure with a fixed number of products of one column, and the signs it returns | `optimization` | Proved from the same two hypotheses |
+| Theorem 1, limits of the largest absolute score, sign score and training gain | `optimization` in [RoundFree](lean/RoundFree.lean) | Proved from `PressureFormula` |
+| Theorem 1, attainment by a deterministic procedure with a fixed number of products of one column, and the signs it returns | `optimization` | Proved from the same hypothesis |
 | Theorem 1, stability of the direction and the operation count | | Written proof |
-| Section 3, a unique optimal price with contact at every time, equation (7) | `exists_best`, `best_unique`, `contact_all` | Contact uses `Curvature`. The rest has no hypothesis |
+| Section 3, a unique optimal price with contact at every time, equation (7) | `exists_best`, `best_unique`, `contact_all` | Proved, no hypothesis |
+| Section 4, inequality (8) with $\ge$ in place of $>$, for finitely many constant slopes and a smoothed absolute value | `smooth_curved` in [RoundAhead](lean/RoundAhead.lean) | Proved, no hypothesis |
+| Section 4, the shape that (8) gives in an interval of constant slope, for the absolute value itself | `swing` in [RoundSwing](lean/RoundSwing.lean) | Proved, no hypothesis |
 | Theorem 3, meaning of $A_m$ for procedures | `round_upper`, `round_attained` in [RoundMain](lean/RoundMain.lean) | Proved, no hypothesis |
 | Theorem 3, meaning of $G_m$ for procedures that return the direction, equation $G_m=u^2+H_m^2$ | `gain_upper`, `gain_attained` in [RoundTrain](lean/RoundTrain.lean) | Proved, no hypothesis |
 | Theorem 3, bounds for procedures that return the centers within the budget | `centers_upper`, `centers_attained` in [RoundReturn](lean/RoundReturn.lean) | Proved, no hypothesis |
-| Theorem 3, $m(A-A_m)\to C_u$, $m(u^2+A^2-G_m)\to2AC_u$ and $0<C_u<\infty$, and the same limit with returned centers | `product_rounds` in [RoundReturn](lean/RoundReturn.lean), from `round_loss` and `gain_loss` | Proved from `Curvature` |
+| Theorem 3, $m(A-A_m)\to C_u$, $m(u^2+A^2-G_m)\to2AC_u$ and $0<C_u<\infty$, and the same limit with returned centers | `product_rounds` in [RoundReturn](lean/RoundReturn.lean), from `round_loss` and `gain_loss` | Proved, no hypothesis |
 | Theorem 2, every near optimum | `combinedResidual`, `edgeIdentity`, `excludeLargeProjection`, `movedMargin` and others below | Selected steps only |
 
-### The two hypotheses
+### The hypothesis
 
-They are propositions that appear as assumptions of the theorems. They are not axioms, and nothing in the library proves them.
-
-* `PressureFormula` in [RoundPressure](lean/RoundPressure.lean) is Theorem 1 of the companion paper *Gaussian projection pursuit with several fitted scores* (Hexagon 2612.05214) for one projection without marks. It gives the free energy of a bounded Lipschitz test of the projections in a random direction. It enters only the upper bounds over all directions, splits and centers.
-* `Curvature` in [RoundShape](lean/RoundShape.lean) is inequality (8) of the paper, for finitely many constant slopes. In an interval of constant slope, the derivative $M$ of the mean square slope of the optimal motion satisfies $\tfrac32(M')^2\le MM''$ whenever $M'\ge0$. It enters only through the contact identity. The paper proves it in Section 4, and `RoundSlope` and `RoundCurvature` below check algebraic steps of that proof.
+`PressureFormula` in [RoundPressure](lean/RoundPressure.lean) is Theorem 1 of the companion paper *Gaussian projection pursuit with several fitted scores* (Hexagon 2612.05214) for one projection without marks. It gives the free energy of a bounded Lipschitz test of the projections in a random direction. It is a proposition that appears as an assumption of `optimization`. It is not an axiom, and nothing in the library proves it. It enters only the upper bounds over all directions, splits and centers.
 
 ### How to read the statements
 
@@ -45,6 +44,9 @@ The procedures, the region of laws and the theorems that connect the two come fr
 | Gaussian averages, the recursion and its derivatives | RoundHeat, RoundTilt, RoundRecur, RoundFlow, RoundOrder, RoundMerge |
 | Controlled walks, final signs, and stability of near optimal signs | RoundWalk, RoundTwin, RoundSign, RoundSpread, RoundReach, RoundFeed, RoundSame, RoundChain, RoundFollow |
 | Prices, first variation, existence and uniqueness | RoundRate, RoundWedge, RoundVary, RoundTouch, RoundExist |
+| Inequality (8), value functions of the backward recursion | RoundTop, RoundSoft, RoundArch, RoundBow, RoundClass |
+| Inequality (8), densities of the forward motion, and the inequality at one time | RoundBell, RoundTime, RoundSite |
+| Inequality (8) along an interval, and the limit to the absolute value | RoundTally, RoundAhead, RoundSwing |
 | Contact at every time | RoundPattern, RoundIdentity, RoundShape |
 | Upper bounds over all directions | RoundUpper, RoundSystem, RoundSphere, RoundPressure |
 | A displacement that collects the optimum, and its realization by products | RoundGain, RoundLower, RoundOptimum, RoundValue |
@@ -58,9 +60,15 @@ The procedures, the region of laws and the theorems that connect the two come fr
 
 The Lean proof differs from the written one in one respect that matters for a reader. It works on finite grids throughout and uses no stochastic calculus. Near optimal signs are compared directly through `RoundSame`, which gives convergence of their predictions without passing to a limiting diffusion.
 
+### The proof of inequality (8)
+
+The terminal value $|x|$ is replaced by $\lambda^{-1}\log(2\cosh\lambda x)$, with $\lambda$ at least as large as every slope. Let $b$ be the slope of the exponent $m\,v$ in the position $x$, $b_1=b'$, and $z=-b_1'/(2b_1)$. The class `Arch` in [RoundArch](lean/RoundArch.lean) asks for $b_1>0$, bounds on the next two derivatives, $U=z'-b_1\ge0$, and $U'\le zU$ for $x\ge0$. In the notation of the paper $b=mB$, $b_1=mc$ and $U=cJ$, and $z$ is the same. A maximum principle shows that Gaussian averages preserve the class, and powers with exponent at most one preserve it too. Each step of the recursion is one of each. On the forward side, `Bell` in [RoundBell](lean/RoundBell.lean) collects even positive densities $Q$ with $Q'/Q$ decreasing, and $Q''/Q$ increasing for $x\ge0$. It is preserved by the same two operations.
+
+At one time, `Site.main` in [RoundSite](lean/RoundSite.lean) integrates by parts and then compares even functions that are monotone for $x\ge0$ by Chebyshev's inequality. This takes the place of the drift computation for (9) in the paper. `swing` lets $\lambda\to\infty$. The inequality itself is stated for the smoothed terminal value and in the form $\tfrac32(M')^2\le MM''$ whenever $M'\ge0$. The paper has a strict inequality, which the Lean proof of contact does not need. Its consequence, that $\Gamma-\int u^2/R^2$ increases, then decreases, then increases inside an interval of constant slope, is stated for $|x|$.
+
 # Separate analytical reductions
 
-The rest of this guide describes the 22 modules of the first release. Each checks a deterministic step of the written proof, with its inputs as hypotheses. The main results above do not use them, except for the center identities in RoundBalance, RoundCenters and RoundAssigned and the elementary limits in RoundLimits. For Theorems 1 and 3, the written links named below are now covered by the main results, except those of Section 4, which prove `Curvature`.
+The rest of this guide describes the 22 modules of the first release. Each checks a deterministic step of the written proof, with its inputs as hypotheses. The main results above do not use them, except for the center identities in RoundBalance, RoundCenters and RoundAssigned and the elementary limits in RoundLimits. For Theorems 1 and 3, the written links named below are now covered by the main results, including those of Section 4.
 
 In paper notation $d/n\to u^2>0$, $R$ is the minimizing reciprocal price, $k=1/R$, $\gamma=-R'_+$, $M=\Gamma'$, and $c=R(1)$. The letter $m$ denotes a plateau height in §4, mean sign in §6 and round count in §8. All limits of performance in §8 take dimension first. Norms and inner products below can use a general real Hilbert space, including the space of square-integrable random variables with its expectation inner product.
 

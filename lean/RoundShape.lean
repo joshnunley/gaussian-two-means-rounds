@@ -1,9 +1,8 @@
 import RoundIdentity
 import RoundMerge
-import RoundPattern
+import RoundSwing
 
-/-! The shape of the excess on intervals of constant slope, from the curvature inequality for
-finitely many slopes. -/
+/-! The shape of the excess on intervals of constant slope, and contact at every time. -/
 
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped NNReal Topology Interval ENNReal
@@ -15,21 +14,6 @@ noncomputable section
 namespace GaussianRounds
 
 variable {R γ : ℝ → ℝ} {u : ℝ}
-
-/-- **Curvature inequality, the hypothesis named in the main results.** Take finitely many constant
-slopes that are nonnegative and nondecreasing in time. Consider one step of slope `m > 0` and length
-`D`, with `k` steps before it and `n` steps after it. Let `G s` be the mean square slope of the
-optimal motion from zero at time `s` inside that step. Then `G` has three derivatives, the first one
-`M` is positive, and `M' ≥ 0` implies `3 / 2 * M' ^ 2 ≤ M * M''`. This is inequality (8) of the paper
-for finitely many slopes. -/
-def Curvature : Prop := ∀ (l l' : ℕ → ℝ) (d d' : ℕ → ℝ≥0) (k n : ℕ) (m : ℝ) (D : ℝ≥0),
-  (∀ i, 0 ≤ l i) → (∀ i, 0 ≤ l' i) → (∀ i j, i ≤ j → j < k → l i ≤ l j) →
-  (∀ i j, i ≤ j → j < n → l' i ≤ l' j) → (∀ i < k, l i ≤ m) → (∀ i < n, m ≤ l' i) →
-  (∀ i, d i ≠ 0) → (∀ i, d' i ≠ 0) → 0 < m → D ≠ 0 → ∃ M M1 M2 : ℝ → ℝ, ∀ s ∈ Ioo (0 : ℝ) D,
-    HasDerivAt (fun s => inner l d k m D (run l' d' (fun x => |x|) 0 n)
-      (pull l' d' (fun x => |x|) sgn 0 n) s.toNNReal) (M s) s ∧
-    HasDerivAt M (M1 s) s ∧ HasDerivAt M1 (M2 s) s ∧ 0 < M s ∧
-    (0 ≤ M1 s → 3 / 2 * M1 s ^ 2 ≤ M s * M2 s)
 
 lemma slope_mono {β : ℝ → ℝ} (h : Cone β) {N i j : ℕ} (hij : i ≤ j) (hj : j < N) :
     slope β N i ≤ slope β N j := by
@@ -80,7 +64,7 @@ lemma pay_deriv (h : Best u R) {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) :
       (c.continuousAt (isOpen_Ioo.mem_nhds ht))
 
 /-- Shape on one grid. -/
-lemma grid_shape (H : Curvature) (h : Best u R) (hu : 0 < u) (hγ : Wedge γ)
+lemma grid_shape (h : Best u R) (hu : 0 < u) (hγ : Wedge γ)
     (e : ∀ t ∈ Icc (0 : ℝ) 1, R t = tail (R 1) γ t) {a b m : ℝ} (ha : 0 ≤ a) (hb : b ≤ 1)
     (hm0 : 0 < m) (hm : ∀ s ∈ Ioo a b, γ s = m) {K k q : ℕ} (hK : 0 < K) (hk : a ≤ (k : ℝ) / K)
     (hq : (q : ℝ) / K ≤ b) (hkq : k < q) : ∃ s1 s2, (k : ℝ) / K ≤ s1 ∧ s1 ≤ s2 ∧ s2 ≤ (q : ℝ) / K ∧
@@ -110,11 +94,6 @@ lemma grid_shape (H : Curvature) (h : Best u R) (hu : 0 < u) (hγ : Wedge γ)
   set D : ℝ≥0 := J * (1 / K)
   have De : (D : ℝ) = J / K := by simp only [D]; push_cast; ring
   have D0 : D ≠ 0 := by rw [← NNReal.coe_ne_zero, De]; positivity
-  obtain ⟨M, M1, M2, hM⟩ := H (slope R K) (fun i => slope R K (k + J + i)) (mesh K) (mesh K) k
-    (K - (k + J)) m D hl (fun i => hl _) (fun i j h1 h2 => slope_mono cone h1 (by omega))
-    (fun i j h1 h2 => slope_mono cone (by omega) (by omega))
-    (fun i hi => (slope_mono cone hi.le (by omega)).trans lk.le)
-    (fun i hi => lk.ge.trans (slope_mono cone (by omega) (by omega))) (mesh_ne hK) (mesh_ne hK) hm0 D0
   set G : ℝ → ℝ := fun s => inner (slope R K) (mesh K) k m D
     (run (fun i => slope R K (k + J + i)) (mesh K) (fun x => |x|) 0 (K - (k + J)))
     (pull (fun i => slope R K (k + J + i)) (mesh K) (fun x => |x|) sgn 0 (K - (k + J))) s.toNNReal
@@ -126,11 +105,14 @@ lemma grid_shape (H : Curvature) (h : Best u R) (hu : 0 < u) (hγ : Wedge γ)
     have := line hγ e ha hb hm hk (by linarith [hs.1] : (k : ℝ) / K ≤ k / K + s)
       (by linarith [hs.2, eD ▸ hq])
     rw [add_sub_cancel_left] at this; linarith
-  obtain ⟨s1, s2, h1, h12, h2, p1, p2, p3⟩ := pattern (G := G) (q := fun s => pay u R (k / K + s))
-    (ρ := fun s => R (k / K) - m * s) (D := D) (NNReal.coe_pos.2 (pos_iff_ne_zero.2 D0)) hm0 hu
-    (fun s hs => (hM s hs).1) (fun s hs => (hM s hs).2.1) (fun s hs => (hM s hs).2.2.1)
-    (fun s hs => (hM s hs).2.2.2.1) (fun s hs => (hM s hs).2.2.2.2)
-    (fun s _ => by simpa using ((hasDerivAt_id s).const_mul m).const_sub (R (k / K)))
+  obtain ⟨s1, s2, h1, h12, h2, p1, p2, p3⟩ := swing (l := slope R K)
+    (l' := fun i => slope R K (k + J + i)) (d := mesh K) (d' := mesh K) (k := k) (n := K - (k + J))
+    (q := fun s => pay u R (k / K + s)) (ρ := fun s => R (k / K) - m * s) hl (fun i => hl _)
+    (fun i j h1 h2 => slope_mono cone h1 (by omega))
+    (fun i j h1 h2 => slope_mono cone (by omega) (by omega))
+    (fun i hi => (slope_mono cone hi.le (by omega)).trans lk.le)
+    (fun i hi => lk.ge.trans (slope_mono cone (by omega) (by omega))) (mesh_ne hK) (mesh_ne hK) hm0
+    D0 hu (fun s _ => by simpa using ((hasDerivAt_id s).const_mul m).const_sub (R (k / K)))
     (fun s hs => by rw [← lin s hs]; exact h.1.pos _ (Ioo_subset_Ico_self (inside s hs)))
     (fun s hs => by
       rw [← lin s hs]
@@ -173,8 +155,8 @@ lemma excess_lim (h : Best u R) {t : ℝ} (h0 : 0 ≤ t) (h1 : t < 1) :
     refine ⟨by positivity, (div_le_one (by positivity)).2 ?_⟩
     exact (Nat.floor_le (by positivity)).trans (mul_le_of_le_one_left (by positivity) h1.le)
 
-/-- **Shape of the excess** from the curvature inequality. -/
-theorem shape (H : Curvature) (h : Best u R) (hu : 0 < u) (hγ : Wedge γ)
+/-- **Shape of the excess** on intervals of constant slope. -/
+theorem shape (h : Best u R) (hu : 0 < u) (hγ : Wedge γ)
     (e : ∀ t ∈ Icc (0 : ℝ) 1, R t = tail (R 1) γ t) : Shape u R γ := by
   have big : ∀ c : ℝ, ∀ᶠ i : ℕ in atTop, c < 2 ^ i := fun c =>
     (tendsto_pow_atTop_atTop_of_one_lt one_lt_two).eventually_gt_atTop c
@@ -196,7 +178,7 @@ theorem shape (H : Curvature) (h : Best u R) (hu : 0 < u) (hγ : Wedge γ)
           push_cast; rw [le_div_iff₀ p]; exact Nat.le_ceil _
         have h2 : (⌊b * 2 ^ i⌋₊ : ℝ) / (2 ^ i : ℕ) ≤ b := by
           push_cast; rw [div_le_iff₀ p]; exact Nat.floor_le (by nlinarith)
-        obtain ⟨s1, s2, k1, k2, k3, k4⟩ := grid_shape H h hu hγ e ha hb hm0 hm
+        obtain ⟨s1, s2, k1, k2, k3, k4⟩ := grid_shape h hu hγ e ha hb hm0 hm
           (K := 2 ^ i) (by positivity) h1 h2 hc
         exact ⟨s1, s2, h1.trans k1, k2, k3.trans h2, fun _ => k4⟩
       · exact ⟨a, a, le_rfl, le_rfl, hab.le, fun h => absurd h hc⟩
@@ -283,11 +265,11 @@ theorem shape (H : Curvature) (h : Best u R) (hu : 0 < u) (hγ : Wedge γ)
     rw [pl s ⟨hs, hsr.trans hr⟩, pl r ⟨r0, hr⟩]
     linarith
 
-/-- **Contact at every time**, from the curvature inequality. -/
-theorem contact_all (H : Curvature) (h : Best u R) (hu : 0 < u) {t : ℝ} (h0 : 0 ≤ t) (h1 : t < 1) :
+/-- **Contact at every time** for the optimal price. -/
+theorem contact_all (h : Best u R) (hu : 0 < u) {t : ℝ} (h0 : 0 ≤ t) (h1 : t < 1) :
     Gamma R t = pay u R t := by
   obtain ⟨γ, hγ, e⟩ := cone_tail h.1.toCone
-  exact contact h hu hγ e (shape H h hu hγ e) h0 h1
+  exact contact h hu hγ e (shape h hu hγ e) h0 h1
 
 end GaussianRounds
 
