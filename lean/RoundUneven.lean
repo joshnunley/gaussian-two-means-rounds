@@ -231,8 +231,11 @@ theorem abs_tested (hR : Rate R) (u : ℝ) {ε : ℝ} (hε : 0 < ε) :
   unfold total
   linarith
 
-theorem skew_tested (hR : Rate R) (u : ℝ) (hθ : 0 ≤ θ) {ε : ℝ} (hε : 0 < ε) :
-    ∃ ξ, Tested u (fun x => skew θ (x + ξ)) (total u R + ε) := by
+/-- Price tests from the recursion: if on fine grids some starting point has at most the symmetric
+value less `η`, the test passes at `total u R - η`, up to any `ε`. -/
+theorem skew_tested_at (hR : Rate R) (u : ℝ) {η : ℝ} (hη : ∀ K₀ : ℕ, ∃ L ≥ K₀, 0 < L ∧ ∃ y,
+    run (slope R L) (mesh L) (skew θ) 0 L y ≤ run (slope R L) (mesh L) (fun x => |x|) 0 L 0 - η)
+    {ε : ℝ} (hε : 0 < ε) : ∃ ξ, Tested u (fun x => skew θ (x + ξ)) (total u R - η + ε) := by
   have cone := hR.toCone
   set β : ℝ → ℝ := fun t => R t + ε / 4
   have hβ : Cone β := by
@@ -242,10 +245,11 @@ theorem skew_tested (hR : Rate R) (u : ℝ) (hθ : 0 ≤ θ) {ε : ℝ} (hε : 0
   have m1 := right_mem_Icc.2 (zero_le_one (α := ℝ))
   have β1 : 0 < β 1 := by have := cone.last; simp only [β]; linarith
   obtain ⟨K, hK⟩ := le_chord hβ (δ := ε / 4) (by positivity)
-  set L := K + 1
-  have hL : 0 < L := K.succ_pos
+  obtain ⟨L, KL, hL, y, hy⟩ := hη K
+  have sβ : slope β L = slope R L := by ext j; simp only [slope, β]; ring
+  rw [← sβ] at hy
   have lo : ∀ t ∈ Icc (0 : ℝ) 1, R t ≤ chord β L t := fun t ht => by
-    have := hK L (by omega) hL t ht
+    have := hK L KL hL t ht
     simp only [β] at this ⊢; linarith
   have ps : ∀ t ∈ Icc (0 : ℝ) 1, 0 < chord β L t := fun t ht =>
     (β1.trans_le (hβ.anti (node_mem _ _) m1 (node_mem _ _).2)).trans_le (chord_le hβ hL ht).2
@@ -261,7 +265,6 @@ theorem skew_tested (hR : Rate R) (u : ℝ) (hθ : 0 ≤ θ) {ε : ℝ} (hε : 0
   have c0 : 0 < Real.cosh θ ^ 2 := by have := Real.cosh_pos θ; positivity
   set δ := ε / Real.cosh θ ^ 2 with hδ
   have δ0 : 0 < δ := by positivity
-  obtain ⟨y, hy⟩ := skew_min (slope_nonneg hβ L) (mesh_ne hL) K 0 hθ
   obtain ⟨M, hM⟩ := exists_nat_gt (β 0 / δ)
   refine ⟨y + chord β L 1 * Real.sinh θ, β, L, hβ, β1, hL, M + 1, M.succ_pos, ?_⟩
   obtain ⟨N, hNe⟩ : ∃ N, N = L * (M + 1) := ⟨_, rfl⟩
@@ -319,6 +322,13 @@ theorem skew_tested (hR : Rate R) (u : ℝ) (hθ : 0 ≤ θ) {ε : ℝ} (hε : 0
   rw [k3] at key
   unfold total
   linarith
+
+theorem skew_tested (hR : Rate R) (u : ℝ) (hθ : 0 ≤ θ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ ξ, Tested u (fun x => skew θ (x + ξ)) (total u R + ε) := by
+  have a := skew_tested_at (θ := θ) hR u (η := 0) (fun K₀ => ⟨K₀ + 1, by omega, K₀.succ_pos, by
+    simpa only [sub_zero] using
+      skew_min (slope_nonneg hR.toCone (K₀ + 1)) (mesh_ne K₀.succ_pos) K₀ 0 hθ⟩) hε
+  rwa [sub_zero] at a
 
 end GaussianRounds
 

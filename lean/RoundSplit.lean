@@ -177,7 +177,8 @@ theorem trained_le (hn : 0 < n) {B : ℝ} {e : E} (he : ‖e‖ = 1)
 
 /-- The contrast is an average of the skew function of the shifted projections. -/
 theorem contrast_skew (hn : 0 < n) {S : Finset (Fin n)} (hS : S.Nonempty) (hc : S.card ≤ Sᶜ.card) :
-    ∃ θ, 0 ≤ θ ∧ (∀ ρ, 0 < ρ → ρ ≤ share S → Real.sinh θ ≤ 1 / ρ) ∧ ∀ (q : E) (ξ : ℝ),
+    ∃ θ, 0 ≤ θ ∧ Real.sinh θ = (share Sᶜ - share S) / (2 * √(share Sᶜ * share S)) ∧
+      (∀ ρ, 0 < ρ → ρ ≤ share S → Real.sinh θ ≤ 1 / ρ) ∧ ∀ (q : E) (ξ : ℝ),
       contrast x S q ≤ (n : ℝ)⁻¹ * ∑ i, skew θ (Inner.inner ℝ q (x i) + ξ) := by
   classical
   have sum := share_add hn S
@@ -200,7 +201,7 @@ theorem contrast_skew (hn : 0 < n) {S : Finset (Fin n)} (hS : S.Nonempty) (hc : 
     field_simp
     rw [ss, pe]; ring
   have d0 : 0 ≤ (p - w) / (2 * b) := div_nonneg (by linarith) (by positivity)
-  refine ⟨θ, Real.arsinh_nonneg_iff.2 d0, fun ρ h0 h1 => ?_, fun q ξ => ?_⟩
+  refine ⟨θ, Real.arsinh_nonneg_iff.2 d0, hs, fun ρ h0 h1 => ?_, fun q ξ => ?_⟩
   · rw [hs]
     have b1 : ρ ≤ 2 * b := by
       refine le_of_sq_le_sq ?_ (by positivity)

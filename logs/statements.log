@@ -27,21 +27,22 @@
                                 GaussianRounds.trained (GaussianRounds.rows X) cp cm})
                       Filter.atTop (nhds 0) ∧
                     ∃ m P,
-                      Filter.Tendsto
-                        (fun k =>
-                          (Access.Exposure.gmat (Fin (n k)) (Fin (d k)))
-                            {X |
-                              GaussianRounds.absScore (X * (P k).output m () X) < GaussianRounds.best u - ε ∨
-                                (GaussianRounds.signScore X fun i =>
-                                      GaussianRounds.sgn ((X * (P k).output m () X) i 0)) <
-                                    GaussianRounds.best u - ε ∨
-                                  GaussianRounds.trained (GaussianRounds.rows X)
-                                      (GaussianRounds.middle (GaussianRounds.rows X) +
-                                        GaussianRounds.best u • GaussianRounds.column ((P k).output m () X))
-                                      (GaussianRounds.middle (GaussianRounds.rows X) -
-                                        GaussianRounds.best u • GaussianRounds.column ((P k).output m () X)) <
-                                    u ^ 2 + GaussianRounds.best u ^ 2 - ε})
-                        Filter.atTop (nhds 0)
+                      Access.Stable m P ∧
+                        Filter.Tendsto
+                          (fun k =>
+                            (Access.Exposure.gmat (Fin (n k)) (Fin (d k)))
+                              {X |
+                                GaussianRounds.absScore (X * (P k).output m () X) < GaussianRounds.best u - ε ∨
+                                  (GaussianRounds.signScore X fun i =>
+                                        GaussianRounds.sgn ((X * (P k).output m () X) i 0)) <
+                                      GaussianRounds.best u - ε ∨
+                                    GaussianRounds.trained (GaussianRounds.rows X)
+                                        (GaussianRounds.middle (GaussianRounds.rows X) +
+                                          GaussianRounds.best u • GaussianRounds.column ((P k).output m () X))
+                                        (GaussianRounds.middle (GaussianRounds.rows X) -
+                                          GaussianRounds.best u • GaussianRounds.column ((P k).output m () X)) <
+                                      u ^ 2 + GaussianRounds.best u ^ 2 - ε})
+                          Filter.atTop (nhds 0)
 @GaussianRounds.round_upper : ∀ {u : ℝ} {m : ℕ} {n d : ℕ → ℕ},
   Access.Growing n d u →
     1 ≤ m →
@@ -228,6 +229,70 @@
                                                   s.toNNReal -
                                                 q s)
                                             (Set.Ioo s2 ↑D)
+@GaussianRounds.near_optima : ∀ {u : ℝ},
+  GaussianRounds.PressureFormula →
+    0 < u →
+      ∃ ν,
+        MeasureTheory.IsProbabilityMeasure ν ∧
+          (∃ f,
+              Measurable f ∧
+                (∀ (x : ℝ), f x ≤ ENNReal.ofReal (1 / √(2 * Real.pi))) ∧ ν = MeasureTheory.volume.withDensity f) ∧
+            ν.support = {x | u ^ 2 / GaussianRounds.best u ≤ |x|} ∧
+              MeasureTheory.Measure.map (fun x => -x) ν = ν ∧
+                ∀ (n d : ℕ → ℕ),
+                  Access.Growing n d u →
+                    (∀ (k : ℕ), 1 ≤ d k) →
+                      ∀ δ > 0,
+                        ∃ ε > 0,
+                          Filter.Tendsto
+                              (fun k =>
+                                (Access.Exposure.gmat (Fin (n k)) (Fin (d k)))
+                                  {X |
+                                    ∃ q,
+                                      GaussianRounds.TopScore ε X q ∧
+                                        ENNReal.ofReal δ <
+                                          Access.W2 (Access.rowLaw (X * q)) (GaussianRounds.upright ν)})
+                              Filter.atTop (nhds 0) ∧
+                            Filter.Tendsto
+                                (fun k =>
+                                  (Access.Exposure.gmat (Fin (n k)) (Fin (d k)))
+                                    {X |
+                                      ∃ cp cm, GaussianRounds.TopGain ε X cp cm ∧ ¬GaussianRounds.Placed u ν δ X cp cm})
+                                Filter.atTop (nhds 0) ∧
+                              Filter.Tendsto
+                                  (fun k =>
+                                    (Access.Exposure.gmat (Fin (n k)) (Fin (d k)))
+                                      {X |
+                                        ∃ cp cm,
+                                          GaussianRounds.TopGain ε X cp cm ∧
+                                            δ <
+                                              |GaussianRounds.testLoss cp cm - GaussianRounds.bestTest (d k) -
+                                                  (u ^ 2 + (GaussianRounds.best u - √(2 / Real.pi)) ^ 2)|})
+                                  Filter.atTop (nhds 0) ∧
+                                Filter.Tendsto
+                                    (fun k =>
+                                      (Access.Exposure.gmat (Fin (n k)) (Fin (d k)))
+                                        {X |
+                                          ∃ q,
+                                            GaussianRounds.TopScore 0 X q ∧
+                                              δ ≤ |(⨅ i, |(X * q) i 0|) - u ^ 2 / GaussianRounds.best u|})
+                                    Filter.atTop (nhds 0) ∧
+                                  Filter.Tendsto
+                                    (fun k =>
+                                      (Access.Exposure.gmat (Fin (n k)) (Fin (d k)))
+                                        {X |
+                                          ∃ cp cm,
+                                            GaussianRounds.TopGain 0 X cp cm ∧
+                                              δ ≤
+                                                |(⨅ i,
+                                                      Metric.infDist (GaussianRounds.rows X i)
+                                                        (GaussianRounds.bisector cp cm)) -
+                                                    u ^ 2 / GaussianRounds.best u|})
+                                    Filter.atTop (nhds 0)
+@GaussianRounds.limit_law : ∀ {u : ℝ}, GaussianRounds.PressureFormula → 0 < u → ∃! ν, GaussianRounds.LimitLaw u ν
+@GaussianRounds.final_width : ∀ {R : ℝ → ℝ} {u : ℝ},
+  GaussianRounds.Best u R → 0 < u → R 1 = u ^ 2 / GaussianRounds.best u
+@GaussianRounds.best_test : ∀ {d : ℕ}, 1 ≤ d → GaussianRounds.bestTest d = ↑d - 2 / Real.pi
 def GaussianRounds.PressureFormula : Prop :=
 ∀ (c α : ℝ) (n d : ℕ → ℕ) [∀ (k : ℕ), NeZero (n k)] (σ : (k : ℕ) → MeasureTheory.Measure (Matrix (Fin (d k)) (Fin 1) ℝ))
   [∀ (k : ℕ), MeasureTheory.IsProbabilityMeasure (σ k)],
@@ -245,6 +310,24 @@ def GaussianRounds.PressureFormula : Prop :=
                       ∀ᵐ (ω : Ω) ∂μ,
                         Filter.Tendsto (Projection.Law.logZ σ H (fun x x_1 => 0) fun k => X k ω) Filter.atTop
                           (nhds (Projection.Law.formula α (MeasureTheory.Measure.dirac 0) H))
+def Access.Stable : {n d : ℕ → ℕ} → {w r : ℕ} → ℕ → ((k : ℕ) → Access.Procedure Unit (n k) (d k) w r) → Prop :=
+fun {n d} {w r} m P =>
+  Filter.Tendsto
+    (fun ρ =>
+      Filter.limsup
+        (fun k =>
+          ∫⁻ (x : Matrix (Fin (n k)) (Fin (d k)) ℝ × Matrix (Fin (n k)) (Fin (d k)) ℝ),
+            ENNReal.ofReal
+              (Access.gap ((P k).output m () x.1)
+                ((P k).output m ()
+                  (ρ • x.1 +
+                    √(1 - ρ ^ 2) •
+                      x.2))) ∂(Access.Exposure.gmat (Fin (n k)) (Fin (d k))).prod
+              (Access.Exposure.gmat (Fin (n k)) (Fin (d k))))
+        Filter.atTop)
+    (nhdsWithin 1 (Set.Iio 1)) (nhds 0)
+def Access.gap : {d r : ℕ} → Matrix (Fin d) (Fin r) ℝ → Matrix (Fin d) (Fin r) ℝ → ℝ :=
+fun {d r} A B => ∑ i, ∑ s, (A i s - B i s) ^ 2
 def GaussianRounds.best : ℝ → ℝ :=
 fun u => sInf {v | ∃ R, GaussianRounds.Rate R ∧ v = GaussianRounds.total u R}
 def GaussianRounds.Best : ℝ → (ℝ → ℝ) → Prop :=
@@ -365,6 +448,97 @@ def GaussianRounds.sabs : ℝ → ℝ → ℝ :=
 fun r x => r⁻¹ * Real.log (2 * Real.cosh (r * x))
 def GaussianRounds.th : ℝ → ℝ → ℝ :=
 fun r x => Real.sinh (r * x) / Real.cosh (r * x)
+def GaussianRounds.TopScore : ℝ → {n d : ℕ} → Matrix (Fin n) (Fin d) ℝ → Matrix (Fin d) (Fin 1) ℝ → Prop :=
+fun ε {n d} X q =>
+  q.transpose * q = 1 ∧
+    ∀ (q' : Matrix (Fin d) (Fin 1) ℝ),
+      q'.transpose * q' = 1 → GaussianRounds.absScore (X * q') - ε ≤ GaussianRounds.absScore (X * q)
+def GaussianRounds.TopGain : ℝ →
+  {n d : ℕ} → Matrix (Fin n) (Fin d) ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → Prop :=
+fun ε {n d} X cp cm =>
+  ∀ (cp' cm' : EuclideanSpace ℝ (Fin d)),
+    GaussianRounds.trained (GaussianRounds.rows X) cp' cm' - ε ≤ GaussianRounds.trained (GaussianRounds.rows X) cp cm
+def GaussianRounds.Placed : ℝ →
+  MeasureTheory.Measure ℝ →
+    ℝ → {n d : ℕ} → Matrix (Fin n) (Fin d) ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → Prop :=
+fun u ν δ {n d} X cp cm =>
+  ∃ q r,
+    ‖q‖ = 1 ∧
+      0 < r ∧
+        cp - cm = r • q ∧
+          (∀ (S : Finset (Fin n)),
+              GaussianRounds.Nearest (GaussianRounds.rows X) cp cm S → |GaussianRounds.share S - 1 / 2| ≤ δ) ∧
+            ‖cp - (GaussianRounds.middle (GaussianRounds.rows X) + GaussianRounds.best u • q)‖ ≤ δ ∧
+              ‖cm - (GaussianRounds.middle (GaussianRounds.rows X) - GaussianRounds.best u • q)‖ ≤ δ ∧
+                |inner ℝ q (GaussianRounds.middle (GaussianRounds.rows X))| ≤ δ ∧
+                  GaussianRounds.best u - δ ≤ GaussianRounds.absScore (X * GaussianRounds.single q) ∧
+                    Access.W2 (Access.rowLaw (X * GaussianRounds.single q)) (GaussianRounds.upright ν) ≤
+                      ENNReal.ofReal δ
+def GaussianRounds.Nearest.{u_1} : {E : Type u_1} →
+  [NormedAddCommGroup E] → {n : ℕ} → (Fin n → E) → E → E → Finset (Fin n) → Prop :=
+fun {E} [NormedAddCommGroup E] {n} x cp cm S => (∀ i ∈ S, ‖x i - cm‖ ≤ ‖x i - cp‖) ∧ ∀ i ∉ S, ‖x i - cp‖ ≤ ‖x i - cm‖
+def GaussianRounds.share : {n : ℕ} → Finset (Fin n) → ℝ :=
+fun {n} S => ↑S.card / ↑n
+def GaussianRounds.bisector.{u_1} : {E : Type u_1} → [NormedAddCommGroup E] → E → E → Set E :=
+fun {E} [NormedAddCommGroup E] cp cm => {z | ‖z - cp‖ = ‖z - cm‖}
+def GaussianRounds.testLoss : {d : ℕ} → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ :=
+fun {d} cp cm =>
+  ∫ (z : EuclideanSpace ℝ (Fin d)),
+    min (‖z - cp‖ ^ 2) (‖z - cm‖ ^ 2) ∂ProbabilityTheory.stdGaussian (EuclideanSpace ℝ (Fin d))
+def GaussianRounds.bestTest : ℕ → ℝ :=
+fun d => ⨅ c, GaussianRounds.testLoss c.1 c.2
+structure GaussianRounds.LimitLaw (u : ℝ) (ν : MeasureTheory.Measure ℝ) : Prop
+number of parameters: 2
+fields:
+  GaussianRounds.LimitLaw.prob : MeasureTheory.IsProbabilityMeasure ν
+  GaussianRounds.LimitLaw.dens : ν ≤ ENNReal.ofReal (1 / √(2 * Real.pi)) • MeasureTheory.volume
+  GaussianRounds.LimitLaw.supp : ν.support = {x | u ^ 2 / GaussianRounds.best u ≤ |x|}
+  GaussianRounds.LimitLaw.even : MeasureTheory.Measure.map (fun x => -x) ν = ν
+  GaussianRounds.LimitLaw.sq : MeasureTheory.Integrable (fun x => x ^ 2) ν
+  GaussianRounds.LimitLaw.gathers : ∀ η > 0,
+      ∃ ε > 0,
+        ∀ (ψ : ℝ → ℝ),
+          GaussianRounds.Lip 1 ψ →
+            (∀ (x : ℝ), 0 ≤ ψ x) → (∀ (x : ℝ), ψ x ≤ 1) → GaussianRounds.Gathers u ε ψ (∫ (x : ℝ), ψ x ∂ν) η
+constructor:
+  GaussianRounds.LimitLaw.mk {u : ℝ} {ν : MeasureTheory.Measure ℝ} (prob : MeasureTheory.IsProbabilityMeasure ν)
+    (dens : ν ≤ ENNReal.ofReal (1 / √(2 * Real.pi)) • MeasureTheory.volume)
+    (supp : ν.support = {x | u ^ 2 / GaussianRounds.best u ≤ |x|})
+    (even : MeasureTheory.Measure.map (fun x => -x) ν = ν) (sq : MeasureTheory.Integrable (fun x => x ^ 2) ν)
+    (gathers :
+      ∀ η > 0,
+        ∃ ε > 0,
+          ∀ (ψ : ℝ → ℝ),
+            GaussianRounds.Lip 1 ψ →
+              (∀ (x : ℝ), 0 ≤ ψ x) → (∀ (x : ℝ), ψ x ≤ 1) → GaussianRounds.Gathers u ε ψ (∫ (x : ℝ), ψ x ∂ν) η) :
+    GaussianRounds.LimitLaw u ν
+def GaussianRounds.Gathers : ℝ → ℝ → (ℝ → ℝ) → ℝ → ℝ → Prop :=
+fun u ε ψ a η =>
+  ∀ (n d : ℕ → ℕ),
+    Access.Growing n d u →
+      Filter.Tendsto
+        (fun k => (Access.Exposure.gmat (Fin (n k)) (Fin (d k))) (GaussianRounds.Miss u ε ψ a η (n k) (d k)))
+        Filter.atTop (nhds 0)
+def GaussianRounds.Miss : ℝ → ℝ → (ℝ → ℝ) → ℝ → ℝ → (n d : ℕ) → Set (Matrix (Fin n) (Fin d) ℝ) :=
+fun u ε ψ a η n d =>
+  {X |
+    ∃ q,
+      q.transpose * q = 1 ∧
+        GaussianRounds.best u - ε ≤ GaussianRounds.absScore (X * q) ∧ η < |GaussianRounds.meanOf ψ (X * q) - a|}
+def GaussianRounds.meanOf : (ℝ → ℝ) → {n : ℕ} → Matrix (Fin n) (Fin 1) ℝ → ℝ :=
+fun g {n} Y => (↑n)⁻¹ * ∑ i, g (Y i 0)
+def GaussianRounds.Lip : ℝ → (ℝ → ℝ) → Prop :=
+fun L f => ∀ (x y : ℝ), |f x - f y| ≤ L * |x - y|
+def GaussianRounds.upright : MeasureTheory.Measure ℝ → MeasureTheory.Measure (Fin 1 → ℝ) :=
+fun μ => MeasureTheory.Measure.map (fun x x_1 => x) μ
+def Access.rowLaw : {n r : ℕ} → Matrix (Fin n) (Fin r) ℝ → MeasureTheory.Measure (Fin r → ℝ) :=
+fun {n r} Y => MeasureTheory.Measure.map (fun i => Y i) (Access.unif n)
+def Access.W2.{u_1} : {ι : Type u_1} →
+  [Fintype ι] → MeasureTheory.Measure (ι → ℝ) → MeasureTheory.Measure (ι → ℝ) → ENNReal :=
+fun {ι} [Fintype ι] μ ν =>
+  (⨅ γ ∈ {γ | MeasureTheory.Measure.map Prod.fst γ = μ ∧ MeasureTheory.Measure.map Prod.snd γ = ν},
+      ∫⁻ (p : (ι → ℝ) × (ι → ℝ)), ENNReal.ofReal ((p.1 - p.2) ⬝ᵥ (p.1 - p.2)) ∂γ) ^
+    (1 / 2)
 structure Access.Growing (n d : ℕ → ℕ) (u : ℝ) : Prop
 number of parameters: 3
 fields:

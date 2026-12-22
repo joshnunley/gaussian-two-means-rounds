@@ -2,7 +2,7 @@
 
 This guide follows *Gaussian Two-Means and the Cost of Product Rounds*. All names are in namespace `GaussianRounds` unless another one is given. The [statement listing](logs/statements.log) shows the complete types of the main results and of every definition in them. There are no numerical inputs, simulations or external certificates.
 
-The library has two parts. The first proves Theorem 3 without hypotheses and Theorem 1 from one named hypothesis. The second is a set of separate analytical reductions for steps of the written proof, most of which now matter only for Theorem 2.
+The library has two parts. The first proves Theorem 3 without hypotheses and Theorems 1 and 2 from one named hypothesis. The second is a set of separate analytical reductions for steps of the written proof.
 
 ## Main results
 
@@ -10,7 +10,8 @@ The library has two parts. The first proves Theorem 3 without hypotheses and The
 |---|---|---|
 | Theorem 1, limits of the largest absolute score, sign score and training gain | `optimization` in [RoundFree](lean/RoundFree.lean) | Proved from `PressureFormula` |
 | Theorem 1, attainment by a deterministic procedure with a fixed number of products of one column, and the signs it returns | `optimization` | Proved from the same hypothesis |
-| Theorem 1, stability of the direction and the operation count | | Written proof |
+| Theorem 1, stability of the direction of that procedure | `optimization`, from `Access.rounds_stable` in [RoundSteady](lean/RoundSteady.lean) | Proved, the second without hypotheses |
+| Theorem 1, count of $O(nd)$ real operations | | Written proof |
 | Section 3, a unique optimal price with contact at every time, equation (7) | `exists_best`, `best_unique`, `contact_all` | Proved, no hypothesis |
 | Section 4, inequality (8) with $\ge$ in place of $>$, for finitely many constant slopes and a smoothed absolute value | `smooth_curved` in [RoundAhead](lean/RoundAhead.lean) | Proved, no hypothesis |
 | Section 4, the shape that (8) gives in an interval of constant slope, for the absolute value itself | `swing` in [RoundSwing](lean/RoundSwing.lean) | Proved, no hypothesis |
@@ -18,22 +19,32 @@ The library has two parts. The first proves Theorem 3 without hypotheses and The
 | Theorem 3, meaning of $G_m$ for procedures that return the direction, equation $G_m=u^2+H_m^2$ | `gain_upper`, `gain_attained` in [RoundTrain](lean/RoundTrain.lean) | Proved, no hypothesis |
 | Theorem 3, bounds for procedures that return the centers within the budget | `centers_upper`, `centers_attained` in [RoundReturn](lean/RoundReturn.lean) | Proved, no hypothesis |
 | Theorem 3, $m(A-A_m)\to C_u$, $m(u^2+A^2-G_m)\to2AC_u$ and $0<C_u<\infty$, and the same limit with returned centers | `product_rounds` in [RoundReturn](lean/RoundReturn.lean), from `round_loss` and `gain_loss` | Proved, no hypothesis |
-| Theorem 2, every near optimum | `combinedResidual`, `edgeIdentity`, `excludeLargeProjection`, `movedMargin` and others below | Selected steps only |
+| Theorem 2, every near optimum | `near_optima` in [RoundOptima](lean/RoundOptima.lean) | Proved from `PressureFormula` |
+| Theorem 2, the limiting law is the only one with these properties | `limit_law` in [RoundShadow](lean/RoundShadow.lean) | Proved from the same hypothesis |
+| Section 5, $R(1)=u^2/A$ | `final_width` in [RoundHalf](lean/RoundHalf.lean) | Proved, no hypothesis |
+| Section 7, the least test loss of two centers is $d-2/\pi$ | `best_test` in [RoundTest](lean/RoundTest.lean) | Proved, no hypothesis |
+| Theorem 2, description (10) of the limiting law by a diffusion | | Written proof |
 
 ### The hypothesis
 
-`PressureFormula` in [RoundPressure](lean/RoundPressure.lean) is Theorem 1 of the companion paper *Gaussian projection pursuit with several fitted scores* (Hexagon 2612.05214) for one projection without marks. It gives the free energy of a bounded Lipschitz test of the projections in a random direction. It is a proposition that appears as an assumption of `optimization`. It is not an axiom, and nothing in the library proves it. It enters only the upper bounds over all directions, splits and centers.
+`PressureFormula` in [RoundPressure](lean/RoundPressure.lean) is Theorem 1 of the companion paper *Gaussian projection pursuit with several fitted scores* (Hexagon 2612.05214) for one projection without marks. It gives the free energy of a bounded Lipschitz test of the projections in a random direction. It is a proposition that appears as an assumption of `optimization`, `near_optima` and `limit_law`. It is not an axiom, and nothing in the library proves it. It enters only through bounds that hold for all directions, splits and centers at once.
 
 ### How to read the statements
 
 * `Access.Growing n d u` says that $n$ is positive, $d\to\infty$ and $\sqrt{d/n}\to u$. Probabilities are taken under `gmat`, the law of an $n\times d$ matrix of independent standard Gaussians.
 * `absScore (X * q)` is $L(q)$, `signScore X s` is $\|\mathbf X^\top s\|/n$ and `trained (rows X) cp cm` is $G(c_+,c_-)$. Orthonormal frames with one column are unit vectors.
+* `Access.Stable m P` is the definition of a stable direction in the paper. For independent matrices $\mathbf X,\mathbf X'$ it takes the mean squared distance (`Access.gap`) of the directions returned for $\mathbf X$ and $\rho\mathbf X+\sqrt{1-\rho^2}\,\mathbf X'$, its upper limit in the dimension, and then the limit $\rho\uparrow1$.
 * `Rate R` says that $R$ is continuous, concave, nonincreasing and nonnegative on $[0,1]$, positive before one, with integrable reciprocal. `total u R` is $\mathcal F(R)$ in (5), `best u` is $A(u)$, and `Best u R` says that $R$ is a minimizer. `best_gt` proves $A(u)>u$.
 * The sign term of $\mathcal F$ is `value R`. It is the limit over grids of a finite backward recursion of logarithmic Gaussian averages. This replaces the partial differential equation and the diffusion of the paper. For each piecewise linear price the recursion is exact.
 * `Access.Procedure` is a randomized adaptive procedure. In each round it requests a product with $\mathbf X$ and then one with $\mathbf X^\top$, both of a given width, and it returns a unit vector after `m` rounds. `Access.roundRegion 1 m u` is the region $\mathcal L_{1,m}(u)$ in (3). `roundBest u m` is $A_m$ in (4).
 * `splitBest u m` is $H_m$ in (4). A split of a law $\nu$ is given by the conditional mean `s (x 0)` in $[-1,1]$ of the sign $S$ at the observation, which determines both $\mathbb E S$ and $\mathbb E SY$. `Rule` says that the sign is not almost surely constant, and `covar` is the covariance divided by the standard deviation of the sign. `gainBest u m` is $G_m=u^2+H_m^2$.
 * `gain_upper` allows any two centers whose difference is a multiple of the returned direction. In `gain_attained` the centers lie on the line through the mean at two fixed distances. A `Fitter` is a procedure that returns two centers as arbitrary measurable functions of its seed and all replies.
 * `leading u R` is $C_u$, written with the derivative of $R$, which exists almost everywhere.
+* In `near_optima` the limits $o_p(1)$ are written out. For every accuracy $\delta$ there is a tolerance $\varepsilon$ such that, with probability tending to one, the conclusion holds up to $\delta$ for all choices within $\varepsilon$ of the maximum at once. `TopScore` and `TopGain` measure this tolerance from the maximum over the same sample. With tolerance zero they describe exact maximizers.
+* `Placed u ν δ X cp cm` collects the claims on the two centers. The vector $q$ points from $c_-$ to $c_+$, every assignment to nearest centers has shares within $\delta$ of one half (`Nearest` allows any choice at ties), $c_\pm$ is within $\delta$ of $\bar X\pm Aq$, $|\bar X^\top q|\le\delta$, and the empirical law of $\mathbf Xq$ is within $\delta$ of $\nu$ in $W_2$.
+* `Access.rowLaw (X * q)` is the empirical law of $\mathbf Xq$ and `Access.W2` is the quadratic Wasserstein distance. Both are defined for laws of vectors, here with one coordinate, and `upright` turns a law on the line into such a law.
+* `testLoss cp cm` is the expected squared loss of two fixed centers on an independent standard Gaussian vector, and `bestTest d` is its least value. The bound holds for the centers fitted to a sample, whose randomness is separate from the new observation. `Metric.infDist` with `bisector` is the distance of a point to the hyperplane between two centers.
+* `LimitLaw u ν` lists the properties of the limiting law. The last one, `gathers`, says that the averages of bounded Lipschitz functions over the projections on every near optimal direction approach the averages under $\nu$.
 
 The procedures, the region of laws and the theorems that connect the two come from the companion paper on projection access (Hexagon 2612.05496). They are proved in its [repository](https://github.com/joshnunley/projection-access). The modules used here are fetched at a pinned commit and rebuilt with this library.
 
@@ -49,6 +60,7 @@ The procedures, the region of laws and the theorems that connect the two come fr
 | Inequality (8) along an interval, and the limit to the absolute value | RoundTally, RoundAhead, RoundSwing |
 | Contact at every time | RoundPattern, RoundIdentity, RoundShape |
 | Upper bounds over all directions | RoundUpper, RoundSystem, RoundSphere, RoundPressure |
+| Stability of the procedures of the companion paper, by running them on two matrices close in operator norm | RoundNudge, RoundBeside, RoundCouple, RoundSteady |
 | A displacement that collects the optimum, and its realization by products | RoundGain, RoundLower, RoundOptimum, RoundValue |
 | Two free centers, with unequal and rare groups | RoundSkew, RoundUneven, RoundSplit, RoundMinor, RoundFree |
 | Theorem 3, loss of every schedule | RoundFinal, RoundAnchor, RoundCells, RoundPaced, RoundCellsLow, RoundLead, RoundRound, RoundLinear, RoundRefine, RoundCoarse, RoundTransfer |
@@ -57,8 +69,25 @@ The procedures, the region of laws and the theorems that connect the two come fr
 | Unequal groups on every grid, with a loss that does not depend on the grid | RoundSemi, RoundFar, RoundApart, RoundStrict, RoundLopsided, RoundRise |
 | Theorem 3, loss of every schedule for any two groups | RoundSkewLoss, RoundSkewRate |
 | Theorem 3, splits of a law, the limit for the training gain, and procedures | RoundRule, RoundSkewCost, RoundTrain, RoundReturn |
+| Theorem 2, near optimal directions lose no second moment | RoundSparse, RoundKeep, RoundStay |
+| Theorem 2, near optimal displacements end close to one path, and near optimal directions have the same averages | RoundReply, RoundSettle, RoundTrail, RoundGather |
+| Theorem 2, weak limits of the laws of these paths, their density and support | RoundLimit, RoundFloor, RoundLaw |
+| Theorem 2, the final value of the price and the limiting law | RoundGroup, RoundLate, RoundEscort, RoundLoad, RoundWidth, RoundHalf, RoundShadow |
+| Theorem 2, convergence in Wasserstein distance | RoundWeak, RoundWass |
+| Theorem 2, centers near the largest gain, and their test loss | RoundEven, RoundFit, RoundPlaced, RoundTest |
+| Theorem 2, margins of exact fits, and the theorem as one statement | RoundMargin, RoundExact, RoundOptima |
 
 The Lean proof differs from the written one in one respect that matters for a reader. It works on finite grids throughout and uses no stochastic calculus. Near optimal signs are compared directly through `RoundSame`, which gives convergence of their predictions without passing to a limiting diffusion.
+
+### The proof of Theorem 2
+
+The Lean proof reaches the statement of the paper by a partly different route. It uses no stochastic calculus and no description of the limit by a diffusion.
+
+* *Second moments.* In place of Lemma 4, a small group of rows is compared with the same number of extra rows. These can raise the largest score only by a known small amount, so no small group carries a fixed part of the second moment of a near optimal direction (`no_escape`).
+* *Uniqueness.* A displacement whose cost nearly meets the duality bound is close in mean square to one linear function of the sign (RoundReply). Near optimal displacements therefore end close to one path, uniformly over the grids. Testing with $|x|$ plus a small multiple of a bounded function, the pressure formula shows that all near optimal directions have nearly the same averages (`Gathers`). The limiting law is the one with these averages.
+* *Support.* The law puts no mass in $|x|<R(1)$ and positive mass on every interval outside. The value $R(1)=u^2/A$ follows from a change of time. A nearly optimal sign is played at a slightly different speed, its score is still at most the optimal value, and the derivative in the speed gives the identity. This replaces the martingale identity of Section 5.
+* *Centers.* Groups whose share is away from one half lose a fixed amount of contrast by the strict form of the comparison used for Theorem 3 (`skew_strict`). The exact identity for the gain then gives the balance and the positions of the centers (`fit_shape`). The least test loss uses the inequality $(\mathbb E|Z-t|)^2\le t^2+2/\pi$ for a standard Gaussian $Z$ (`fold_sq`).
+* *Exact fits.* For the direction, flipping one sign gives the bound of the paper. For two centers, one point changes its group and both centers move by twice its distance divided by $n$. This replaces the refitted centers of the paper and gives the same limit (`stay_gap`). The support of the law gives the matching upper bounds.
 
 ### The proof of inequality (8)
 
@@ -68,7 +97,7 @@ At one time, `Site.main` in [RoundSite](lean/RoundSite.lean) integrates by parts
 
 # Separate analytical reductions
 
-The rest of this guide describes the 22 modules of the first release. Each checks a deterministic step of the written proof, with its inputs as hypotheses. The main results above do not use them, except for the center identities in RoundBalance, RoundCenters and RoundAssigned and the elementary limits in RoundLimits. For Theorems 1 and 3, the written links named below are now covered by the main results, including those of Section 4.
+The rest of this guide describes the 22 modules of the first release. Each checks a deterministic step of the written proof, with its inputs as hypotheses. The main results above do not use them, except for the center identities in RoundBalance, RoundCenters and RoundAssigned, the sign flip in RoundFlip and the elementary limits in RoundLimits. The written links named below are now covered by the main results, sometimes by another argument. The exceptions are the diffusion, its martingale identities and the strict form of (8).
 
 In paper notation $d/n\to u^2>0$, $R$ is the minimizing reciprocal price, $k=1/R$, $\gamma=-R'_+$, $M=\Gamma'$, and $c=R(1)$. The letter $m$ denotes a plateau height in §4, mean sign in §6 and round count in §8. All limits of performance in §8 take dimension first. Norms and inner products below can use a general real Hilbert space, including the space of square-integrable random variables with its expectation inner product.
 

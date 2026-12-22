@@ -147,7 +147,7 @@ theorem free_upper (hP : PressureFormula) (hR : Rate R) (hA : u < total u R) (hu
       have a := contrast_small hn hS mτ p1 (by rw [sc]; linarith) hq
       rw [sc] at a
       linarith [hδ _ w0 w1]
-    · obtain ⟨θ, θ0, hθ, key⟩ := contrast_skew (x := rows X) hn hS hc
+    · obtain ⟨θ, θ0, -, hθ, key⟩ := contrast_skew (x := rows X) hn hS hc
       have θ1 : θ ≤ Real.arsinh (1 / ρ) := by
         rw [← Real.sinh_le_sinh, Real.sinh_arsinh]; exact hθ ρ ρ0 hw
       obtain ⟨θ', h3, h4⟩ := ht θ ⟨θ0, θ1⟩
@@ -177,7 +177,8 @@ theorem free_upper (hP : PressureFormula) (hR : Rate R) (hA : u < total u R) (hu
 and the largest normalized length of a signed sum of rows converge to `best u` in probability, the
 largest training gain of two centers converges to `u ^ 2 + best u ^ 2`, and for every accuracy one
 deterministic procedure with a fixed number of matrix products, one column each, attains all three.
-Its direction gives the signs, and the centers at distance `best u` from the mean on its line. -/
+Its direction is stable, in the sense that it is nearly the same on two Gaussian samples of correlation
+near one. The direction gives the signs, and the centers at distance `best u` from the mean on its line. -/
 theorem optimization (hP : PressureFormula) (hu : 0 < u)
     (hg : Access.Growing n d u) (hd : ∀ k, 1 ≤ d k) {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun k => gmat (Fin (n k)) (Fin (d k))
@@ -188,7 +189,7 @@ theorem optimization (hP : PressureFormula) (hu : 0 < u)
         atTop (𝓝 0) ∧
       Tendsto (fun k => gmat (Fin (n k)) (Fin (d k))
         {X | ∃ cp cm, u ^ 2 + best u ^ 2 + ε ≤ trained (rows X) cp cm}) atTop (𝓝 0) ∧
-      ∃ (m : ℕ) (P : ∀ k, Access.Procedure Unit (n k) (d k) 1 1),
+      ∃ (m : ℕ) (P : ∀ k, Access.Procedure Unit (n k) (d k) 1 1), Access.Stable m P ∧
         Tendsto (fun k => gmat (Fin (n k)) (Fin (d k))
           {X | absScore (X * (P k).output m () X) < best u - ε ∨
             signScore X (fun i => sgn ((X * (P k).output m () X) i 0)) < best u - ε ∨
@@ -207,8 +208,8 @@ theorem optimization (hP : PressureFormula) (hu : 0 < u)
   have η0 : 0 < η := by positivity
   have η1 : η * (4 * A + 1) = ε := by simp only [η]; field_simp
   have ηε : η ≤ ε := by nlinarith
-  obtain ⟨m, P, h⟩ := (absolute_score hP hu hg hd η0).2
-  refine ⟨m, P, ?_⟩
+  obtain ⟨m, P, sP, h⟩ := (absolute_score hP hu hg hd η0).2
+  refine ⟨m, P, sP, ?_⟩
   have lim := h.add (middle_limit hu hg η0)
   rw [add_zero] at lim
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds lim (fun _ => bot_le) fun k =>

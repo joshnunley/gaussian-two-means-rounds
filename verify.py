@@ -25,7 +25,7 @@ ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 REDUCTIONS = 22  # leading modules of modules.txt that hold the separate analytical reductions
 MAIN = ["optimization", "round_upper", "round_attained", "round_loss", "gain_upper", "gain_attained",
         "gain_loss", "centers_upper", "centers_attained", "product_rounds",
-        "contact_all", "smooth_curved", "swing"]
+        "contact_all", "smooth_curved", "swing", "near_optima", "limit_law", "final_width", "best_test"]
 
 
 class BadCheck(Exception):

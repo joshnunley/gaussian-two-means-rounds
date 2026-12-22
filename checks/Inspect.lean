@@ -21,6 +21,7 @@ import RoundTaper
 import RoundSchedule
 import RoundLimits
 import RoundReturn
+import RoundOptima
 import Std.Data.HashSet
 open Lean
 /-! Visits every constant of this library and of the companion modules that it uses, and then every

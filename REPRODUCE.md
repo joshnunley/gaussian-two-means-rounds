@@ -19,8 +19,8 @@ The [driver](verify.py) does the following.
 Successful output ends with
 
 ```text
-PASS 236 modules, 5793 entries, 4711 theorem entries, axioms #[propext, Classical.choice, Quot.sound]
-472 axiom reports, all with allowed axioms only.
+PASS 266 modules, 6531 entries, 5371 theorem entries, axioms #[propext, Classical.choice, Quot.sound]
+531 axiom reports, all with allowed axioms only.
 ```
 
 For offline use, set `MATHLIB_PACKAGES` to the absolute path of a Lake packages directory with the nine pinned repositories and their compiled libraries, and `COMPANIONS` to a directory with clones of the two companion repositories under their own names. The [reference environment](logs/environment.txt) used this mode on Linux x86-64. Compiler and Mathlib objects are trusted. The reference run rebuilds all project and companion objects from source. It does not test installation on an empty machine or fetching the remote cache.

@@ -633,6 +633,18 @@ Checking RoundShape
 Checking RoundGain
 'GaussianRounds.track' depends on axioms: [propext, Classical.choice, Quot.sound]
 'GaussianRounds.gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundNudge
+'Access.gs_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Access.Plan.combine_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Access.Plan.Track.near_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundBeside
+'Access.Plan.Beside.left_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Access.Plan.Beside.frames_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundCouple
+'Access.Plan.output_steady' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Access.Plan.change_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundSteady
+'Access.rounds_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking RoundLower
 'GaussianRounds.products_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking RoundLinear
@@ -707,3 +719,80 @@ Checking RoundReturn
 'GaussianRounds.centers_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
 'GaussianRounds.centers_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
 'GaussianRounds.product_rounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundSparse
+'GaussianRounds.high_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundKeep
+'GaussianRounds.trade' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.net_sees' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundStay
+'GaussianRounds.no_escape' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundReply
+'GaussianRounds.Walk.dual_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.Walk.answer_close' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundSettle
+'GaussianRounds.Walk.abs_slack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.Walk.answer_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.settle' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundTrail
+'GaussianRounds.tilt_tested' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundGather
+'GaussianRounds.gather' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.meet' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundLimit
+'GaussianRounds.trail_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.trail_spread' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.ball_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.weak_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundFloor
+'GaussianRounds.after_low' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.trail_after' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.trail_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundLaw
+'GaussianRounds.dense_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.law_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.push_lim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.core_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundGroup
+'GaussianRounds.Walk.pos_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.Walk.group_load' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.ready' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundLate
+'GaussianRounds.Walk.early_Gam' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.Walk.last_part' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundEscort
+'GaussianRounds.pay_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.last_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundLoad
+'GaussianRounds.load_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundWidth
+'GaussianRounds.regroup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.speed_change' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundHalf
+'GaussianRounds.final_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundShadow
+'GaussianRounds.LimitLaw.density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.limit_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundWeak
+'GaussianRounds.few_tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundWass
+'GaussianRounds.law_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundEven
+'GaussianRounds.contrast_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.contrast_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundFit
+'GaussianRounds.fit_shape' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundPlaced
+'GaussianRounds.centers_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundTest
+'GaussianRounds.fold_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.best_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.test_excess' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundMargin
+'GaussianRounds.flip_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.bisector_dist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.fit_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundExact
+'GaussianRounds.direction_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussianRounds.center_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoundOptima
+'GaussianRounds.near_optima' depends on axioms: [propext, Classical.choice, Quot.sound]

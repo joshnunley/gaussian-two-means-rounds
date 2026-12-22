@@ -1,4 +1,5 @@
 import RoundReturn
+import RoundOptima
 /-! The main results with the definitions and the named hypothesis in their statements. -/
 #check @GaussianRounds.optimization
 #check @GaussianRounds.round_upper
@@ -13,7 +14,13 @@ import RoundReturn
 #check @GaussianRounds.contact_all
 #check @GaussianRounds.smooth_curved
 #check @GaussianRounds.swing
+#check @GaussianRounds.near_optima
+#check @GaussianRounds.limit_law
+#check @GaussianRounds.final_width
+#check @GaussianRounds.best_test
 #print GaussianRounds.PressureFormula
+#print Access.Stable
+#print Access.gap
 #print GaussianRounds.best
 #print GaussianRounds.Best
 #print GaussianRounds.total
@@ -43,6 +50,22 @@ import RoundReturn
 #print GaussianRounds.sgn
 #print GaussianRounds.sabs
 #print GaussianRounds.th
+#print GaussianRounds.TopScore
+#print GaussianRounds.TopGain
+#print GaussianRounds.Placed
+#print GaussianRounds.Nearest
+#print GaussianRounds.share
+#print GaussianRounds.bisector
+#print GaussianRounds.testLoss
+#print GaussianRounds.bestTest
+#print GaussianRounds.LimitLaw
+#print GaussianRounds.Gathers
+#print GaussianRounds.Miss
+#print GaussianRounds.meanOf
+#print GaussianRounds.Lip
+#print GaussianRounds.upright
+#print Access.rowLaw
+#print Access.W2
 #print Access.Growing
 #print Access.Procedure
 #print Access.roundRegion
